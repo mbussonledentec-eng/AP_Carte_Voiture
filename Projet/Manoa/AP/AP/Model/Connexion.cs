@@ -4,7 +4,7 @@ using System.Text;
 
 namespace AP.Model
 {
-    internal class Class1
+    internal class Connexion
     {
     }
 }

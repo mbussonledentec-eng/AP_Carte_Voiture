@@ -3,8 +3,16 @@
   "WorkspaceRootPath": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\model\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\model\\class1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\ap.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\ap.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vuemodel\\connexionvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vuemodel\\connexionvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\model\\connexion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\model\\connexion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,8 +22,34 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 5,
+          "SelectedChildIndex": 0,
           "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "AP",
+              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\AP.csproj",
+              "RelativeDocumentMoniker": "AP\\AP.csproj",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\AP.csproj*",
+              "RelativeToolTip": "AP\\AP.csproj*",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2026-09-22T12:06:07.925Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ConnexionVueModel.cs",
+              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\ConnexionVueModel.cs",
+              "RelativeDocumentMoniker": "AP\\VueModel\\ConnexionVueModel.cs",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\ConnexionVueModel.cs*",
+              "RelativeToolTip": "AP\\VueModel\\ConnexionVueModel.cs*",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-22T12:05:33.848Z",
+              "EditorCaption": ""
+            },
             {
               "$type": "Bookmark",
               "Name": "ST:129:0:{75188d03-9892-4ae2-abf1-207126247ce5}"
@@ -38,12 +72,12 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Class1.cs",
-              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Model\\Class1.cs",
-              "RelativeDocumentMoniker": "AP\\Model\\Class1.cs",
-              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Model\\Class1.cs",
-              "RelativeToolTip": "AP\\Model\\Class1.cs",
+              "DocumentIndex": 2,
+              "Title": "Connexion.cs",
+              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Model\\Connexion.cs",
+              "RelativeDocumentMoniker": "AP\\Model\\Connexion.cs",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Model\\Connexion.cs",
+              "RelativeToolTip": "AP\\Model\\Connexion.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-09-15T14:28:03.518Z",
