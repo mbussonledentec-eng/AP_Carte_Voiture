@@ -1,13 +1,10 @@
 namespace AP.Model;
 
-public class Connexion : ContentPage
+public class Connexion
 {
 	private int id;
     private string nom;
-    public class Test : IDisposable
-    {
-
-    }
+	private string password;
     public Connexion()
 	{
 	}
