@@ -3,16 +3,24 @@
   "WorkspaceRootPath": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vuemodel\\faussepageaccueilvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vuemodel\\faussepageaccueilvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vuemodel\\connexionvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vuemodel\\connexionvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vue\\faussepageaccueil.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
       "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vue\\faussepageaccueil.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vue\\connexion.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
-      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vue\\connexion.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vue\\connexion.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vue\\connexion.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vue\\connexion.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}",
+      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vue\\connexion.xaml||{F11ACC28-31D1-4C80-A34B-F4E09D3D753C}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vue\\faussepageaccueil.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
@@ -25,10 +33,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\model\\connexion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\model\\connexion.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\ap\\ap\\vuemodel\\faussepageaccueilvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CFE1D7A6-DC4E-D105-4F12-D4E1992C07AA}|AP\\AP.csproj|solutionrelative:ap\\vuemodel\\faussepageaccueilvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -38,7 +42,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 8,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Bookmark",
@@ -62,20 +66,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "Connexion.xaml",
-              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\Connexion.xaml",
-              "RelativeDocumentMoniker": "AP\\Vue\\Connexion.xaml",
-              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\Connexion.xaml",
-              "RelativeToolTip": "AP\\Vue\\Connexion.xaml",
-              "ViewState": "AgIAAAkAAAAAAAAAAAAAAB4AAAAqAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-09-25T13:49:56.437Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "Connexion.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\Connexion.xaml.cs",
               "RelativeDocumentMoniker": "AP\\Vue\\Connexion.xaml.cs",
@@ -83,12 +74,60 @@
               "RelativeToolTip": "AP\\Vue\\Connexion.xaml.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-25T13:49:54.673Z",
+              "WhenOpened": "2026-09-25T13:49:54.673Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "FaussePageaccueil.xaml",
+              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\FaussePageaccueil.xaml",
+              "RelativeDocumentMoniker": "AP\\Vue\\FaussePageaccueil.xaml",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\FaussePageaccueil.xaml",
+              "RelativeToolTip": "AP\\Vue\\FaussePageaccueil.xaml",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAABgAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-09-25T13:49:19.388Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "FaussePageaccueilVueModel.cs",
+              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\FaussePageaccueilVueModel.cs",
+              "RelativeDocumentMoniker": "AP\\VueModel\\FaussePageaccueilVueModel.cs",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\FaussePageaccueilVueModel.cs",
+              "RelativeToolTip": "AP\\VueModel\\FaussePageaccueilVueModel.cs",
+              "ViewState": "AgIAABQAAAAAAAAAAAAgwB0AAAAmAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-25T13:49:09.37Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 1,
+              "Title": "ConnexionVueModel.cs",
+              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\ConnexionVueModel.cs",
+              "RelativeDocumentMoniker": "AP\\VueModel\\ConnexionVueModel.cs",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\ConnexionVueModel.cs",
+              "RelativeToolTip": "AP\\VueModel\\ConnexionVueModel.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABMAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-09-25T13:52:19.448Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Connexion.xaml",
+              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\Connexion.xaml",
+              "RelativeDocumentMoniker": "AP\\Vue\\Connexion.xaml",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\Connexion.xaml",
+              "RelativeToolTip": "AP\\Vue\\Connexion.xaml",
+              "ViewState": "AgIAAAkAAAAAAAAAAAAAABwAAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
+              "WhenOpened": "2026-09-25T13:49:56.437Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
               "Title": "FaussePageaccueil.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\FaussePageaccueil.xaml.cs",
               "RelativeDocumentMoniker": "AP\\Vue\\FaussePageaccueil.xaml.cs",
@@ -96,38 +135,11 @@
               "RelativeToolTip": "AP\\Vue\\FaussePageaccueil.xaml.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-25T13:49:32.513Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-09-25T13:49:32.513Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "FaussePageaccueil.xaml",
-              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\FaussePageaccueil.xaml",
-              "RelativeDocumentMoniker": "AP\\Vue\\FaussePageaccueil.xaml",
-              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Vue\\FaussePageaccueil.xaml*",
-              "RelativeToolTip": "AP\\Vue\\FaussePageaccueil.xaml*",
-              "ViewState": "AgIAABIAAAAAAAAAAAAAABkAAAAdAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-09-25T13:49:19.388Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "FaussePageaccueilVueModel.cs",
-              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\FaussePageaccueilVueModel.cs",
-              "RelativeDocumentMoniker": "AP\\VueModel\\FaussePageaccueilVueModel.cs",
-              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\VueModel\\FaussePageaccueilVueModel.cs",
-              "RelativeToolTip": "AP\\VueModel\\FaussePageaccueilVueModel.cs",
-              "ViewState": "AgIAAA0AAAAAAAAAAAAQwAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-25T13:49:09.37Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 7,
               "Title": "Connexion.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\Model\\Connexion.cs",
               "RelativeDocumentMoniker": "AP\\Model\\Connexion.cs",
@@ -135,12 +147,11 @@
               "RelativeToolTip": "AP\\Model\\Connexion.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-09-25T13:49:06.927Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-09-25T13:49:06.927Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 6,
               "Title": "AppShell.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\AppShell.xaml",
               "RelativeDocumentMoniker": "AP\\AppShell.xaml",
@@ -148,8 +159,7 @@
               "RelativeToolTip": "AP\\AppShell.xaml",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAkAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003549|",
-              "WhenOpened": "2026-09-25T13:45:38.777Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-09-25T13:45:38.777Z"
             }
           ]
         }
