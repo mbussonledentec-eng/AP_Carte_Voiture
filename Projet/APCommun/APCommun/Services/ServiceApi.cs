@@ -19,6 +19,10 @@ namespace APCommun.Services
                 "https://api-cartes-g4.fldsio.com/");
             client.Timeout = TimeSpan.FromSeconds(15);
         }
+        public static ServiceApi Instance
+        {
+            get { return instance; }
+        }
 
     }
 }
