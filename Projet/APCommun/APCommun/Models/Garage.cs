@@ -1,7 +1,8 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
-using Newtonsoft.Json;
 
 namespace APCommun.Models
 {
@@ -9,9 +10,7 @@ namespace APCommun.Models
     {
         #region Attributs
 
-        private string identifiant = "";
-        private Carte carte = new Carte();
-        private decimal valeurActuelle = 0;
+        private ObservableCollection<CartePossedee> cartesPossedees = new ObservableCollection<CartePossedee>();
 
         #endregion
 
@@ -21,25 +20,11 @@ namespace APCommun.Models
 
         #region Getter/Setter
 
-        [JsonProperty("id")]
-        public string Identifiant
+        [JsonProperty("positions")]
+        public ObservableCollection<CartePossedee> CartesPossedees
         {
-            get { return identifiant; }
-            set { identifiant = value; }
-        }
-
-        [JsonProperty("card")]
-        public Carte Carte
-        {
-            get { return carte; }
-            set { carte = value; }
-        }
-
-        [JsonProperty("currentValue")]
-        public decimal ValeurActuelle
-        {
-            get { return valeurActuelle; }
-            set { valeurActuelle = value; }
+            get { return cartesPossedees; }
+            set { cartesPossedees = value; }
         }
 
         #endregion
