@@ -26,13 +26,13 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property.EntryPointFilePath = 
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = APCommun
-build_property.ProjectDir = C:\Users\leleb\OneDrive\Bureau\Git Hub\AP_Carte_Voiture\Projet\APCommun\APCommun\
+build_property.ProjectDir = C:\Users\dimit\Documents\GitHub\AP_Carte_Voiture\Projet\APCommun\APCommun\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[C:/Users/leleb/OneDrive/Bureau/Git Hub/AP_Carte_Voiture/Projet/APCommun/APCommun/App.xaml]
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/App.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.App.xaml
 build_metadata.AdditionalFiles.TargetPath = App.xaml
@@ -42,7 +42,7 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
-[C:/Users/leleb/OneDrive/Bureau/Git Hub/AP_Carte_Voiture/Projet/APCommun/APCommun/AppShell.xaml]
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/AppShell.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.AppShell.xaml
 build_metadata.AdditionalFiles.TargetPath = AppShell.xaml
@@ -52,7 +52,7 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
-[C:/Users/leleb/OneDrive/Bureau/Git Hub/AP_Carte_Voiture/Projet/APCommun/APCommun/MainPage.xaml]
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/MainPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.MainPage.xaml
 build_metadata.AdditionalFiles.TargetPath = MainPage.xaml
@@ -62,7 +62,7 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
-[C:/Users/leleb/OneDrive/Bureau/Git Hub/AP_Carte_Voiture/Projet/APCommun/APCommun/Resources/Styles/Colors.xaml]
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Resources/Styles/Colors.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Resources.Styles.Colors.xaml
 build_metadata.AdditionalFiles.TargetPath = Resources\Styles\Colors.xaml
@@ -72,7 +72,7 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
-[C:/Users/leleb/OneDrive/Bureau/Git Hub/AP_Carte_Voiture/Projet/APCommun/APCommun/Resources/Styles/Styles.xaml]
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Resources/Styles/Styles.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Resources.Styles.Styles.xaml
 build_metadata.AdditionalFiles.TargetPath = Resources\Styles\Styles.xaml
