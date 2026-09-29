@@ -17,10 +17,11 @@ namespace AP.VueModel
             password = string.Empty;
         }
         [RelayCommand]
-        private async Task Valider(string nom)
+        private async Task Valider(string nom,string password)
         {
             Dictionary<string, object> parametre = new Dictionary<string, object>();
             parametre.Add("user", nom);
+            parametre.Add("pass", password);
             await Shell.Current.GoToAsync("FaussePageaccueil", parametre);
         }
     }

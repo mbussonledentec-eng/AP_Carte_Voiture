@@ -22,24 +22,12 @@ namespace AP.VueModel
             Nom = query.TryGetValue("user", out object? value)
                 ? value?.ToString() ?? string.Empty
                 : string.Empty;
-            Password = query.TryGetValue("password", out object? value1)
-                ? value1?.ToString() ?? string.Empty
-                : string.Empty;
-            if (Nom == "User" )
-            {
-                if(Password == "Pass")
-                {
-
-                }
-                Console.WriteLine($"Bienvenue {Nom}");
-            }
-            else
-            {
-                Console.WriteLine("Vous n'êtes pas authentifié");
-            }
             Nom = string.Equals(Nom, "User", StringComparison.Ordinal)
                 ? $"Bienvenue {Nom}"
                 : "Vous n'êtes pas authentifié";
+            Password = query.TryGetValue("pass", out object? value1)
+                ? value1?.ToString() ?? string.Empty
+                : string.Empty;
             Password = string.Equals(Password, "Pass", StringComparison.Ordinal)
                 ? $"Bienvenue {Password}"
                 : "Vous n'êtes pas authentifié";

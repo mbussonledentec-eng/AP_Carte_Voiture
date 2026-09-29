@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "V8IK9iJzNX0=",
+  "dgSpecHash": "Jy6PlQqNSs0=",
   "success": true,
   "projectFilePath": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\AP\\AP\\AP.csproj",
   "expectedPackageFiles": [
@@ -43,6 +43,7 @@
     "C:\\Users\\manoa\\.nuget\\packages\\microsoft.windowsappsdk.runtime\\1.8.260529003\\microsoft.windowsappsdk.runtime.1.8.260529003.nupkg.sha512",
     "C:\\Users\\manoa\\.nuget\\packages\\microsoft.windowsappsdk.widgets\\1.8.251231004\\microsoft.windowsappsdk.widgets.1.8.251231004.nupkg.sha512",
     "C:\\Users\\manoa\\.nuget\\packages\\microsoft.windowsappsdk.winui\\1.8.260528001\\microsoft.windowsappsdk.winui.1.8.260528001.nupkg.sha512",
+    "C:\\Users\\manoa\\.nuget\\packages\\newtonsoft.json\\13.0.4\\newtonsoft.json.13.0.4.nupkg.sha512",
     "C:\\Users\\manoa\\.nuget\\packages\\system.numerics.tensors\\9.0.0\\system.numerics.tensors.9.0.0.nupkg.sha512",
     "C:\\Users\\manoa\\.nuget\\packages\\xamarin.android.glide\\4.16.0.14\\xamarin.android.glide.4.16.0.14.nupkg.sha512",
     "C:\\Users\\manoa\\.nuget\\packages\\xamarin.android.glide.annotations\\4.16.0.14\\xamarin.android.glide.annotations.4.16.0.14.nupkg.sha512",
