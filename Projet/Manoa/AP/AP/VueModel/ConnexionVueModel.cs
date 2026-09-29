@@ -1,71 +1,28 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using AP.Services;
-using AP.Vue;
-
-namespace AP.VueModel;
-
-public partial class ConnexionVueModele : ObservableObject
+namespace AP.VueModel
 {
-    #region Attributs
-
-    private AuthService authservice = AuthService.Instance;
-
-    [ObservableProperty]
-    private string identifiant = "";
-
-    [ObservableProperty]
-    private string motDePasse = "";
-
-    [ObservableProperty]
-    private string message = "";
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EstDisponible))]
-    private bool estOccupe;
-
-    #endregion
-
-    #region Proprietes
-
-    public bool EstDisponible => !EstOccupe;
-
-    #endregion
-
-    #region Commandes
-
-    [RelayCommand]
-    private async Task SeConnecterAsync()
+    public partial class ConnexionVueModel : ObservableObject
     {
-        if (EstOccupe)
-            return;
-
-        if (string.IsNullOrWhiteSpace(Identifiant) ||
-            string.IsNullOrWhiteSpace(MotDePasse))
+        [ObservableProperty]
+        private string nom;
+        [ObservableProperty]
+        private string password;
+        public ConnexionVueModel()
         {
-            Message = "Saisissez les deux identifiants.";
-            return;
+            nom = string.Empty;
+            password = string.Empty;
         }
-
-        EstOccupe = true;
-        Message = "";
-        try
+        [RelayCommand]
+        private async Task Valider(string nom,string password)
         {
-            await authservice.SeConnecterAsync(
-                Identifiant.Trim(), MotDePasse);
-            MotDePasse = "";
-            await Application.Current!.Windows[0].Page!
-                .Navigation.PushAsync(new CartesPage());
-        }
-        catch (Exception erreur)
-        {
-            Message = erreur.Message;
-        }
-        finally
-        {
-            EstOccupe = false;
+            Dictionary<string, object> parametre = new Dictionary<string, object>();
+            parametre.Add("user", nom);
+            parametre.Add("pass", password);
+            await Shell.Current.GoToAsync("FaussePageaccueil", parametre);
         }
     }
-
-    #endregion
 }
