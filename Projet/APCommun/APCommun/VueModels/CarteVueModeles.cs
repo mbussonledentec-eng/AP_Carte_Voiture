@@ -1,6 +1,7 @@
 ﻿using APCommun.Models;
 using APCommun.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,30 @@ namespace APCommun.VueModels
         public bool EstDisponible => !EstOccupe;
 
         #endregion
-        
+        [RelayCommand]
+        private async Task ChargerCartesAsync()
+        {
+            if (EstOccupe)
+                return;
+
+            EstOccupe = true;
+            Message = "";
+            try
+            {
+                CarteSelectionnee = null;
+                CartesPossedees =
+                    await serviceApi.RecupererCartesPossedeesAsync();
+                if (CartesPossedees.Count == 0)
+                    Message = "Votre compte ne possède aucune carte.";
+            }
+            catch (Exception erreur)
+            {
+                Message = erreur.Message;
+            }
+            finally
+            {
+                EstOccupe = false;
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Text;
 
 namespace APCommun.Services
@@ -54,6 +55,21 @@ namespace APCommun.Services
 
             return json;
         }
+        public async Task<ObservableCollection<CartePossedee>>
+        RecupererCartesPossedeesAsync()
+        {
+            using HttpResponseMessage reponse =
+                await client.GetAsync("portfolio");
+            string json = await LireReponseAsync(reponse);
+            Garage? garage = JsonConvert
+                .DeserializeObject<Garage>(json);
+
+            if (garage == null)
+                throw new Exception("Le portefeuille est absent.");
+
+            return garage.CartesPossedees;
+        }
+
 
     }
 }
