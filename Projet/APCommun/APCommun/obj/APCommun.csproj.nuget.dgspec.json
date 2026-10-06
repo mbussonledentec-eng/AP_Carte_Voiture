@@ -1,24 +1,24 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj": {}
+    "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj": {}
   },
   "projects": {
-    "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj": {
+    "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj",
+        "projectUniqueName": "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj",
         "projectName": "APCommun",
-        "projectPath": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj",
-        "packagesPath": "C:\\Users\\dimit\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\obj\\",
+        "projectPath": "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\APCommun.csproj",
+        "packagesPath": "C:\\Users\\leleb\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\obj\\",
         "projectStyle": "PackageReference",
         "crossTargeting": true,
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\dimit\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Users\\leleb\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
