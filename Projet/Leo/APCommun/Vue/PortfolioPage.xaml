@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ScreenPage x:Class="APCommun.Vue.PortfolioPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:loc="clr-namespace:APCommun.Vue.Controles" xmlns:pages="clr-namespace:APCommun.Vue" xmlns:vm="clr-namespace:APCommun.VueModeles" x:DataType="vm:PortfolioViewModel"
+                  Title="{loc:T Portfolio.Title}">
+    <Grid RowDefinitions="Auto,*">
+        <loc:ScreenChrome Grid.Row="0" />
+        <Grid Grid.Row="1">
+            <RefreshView IsVisible="{Binding IsContent}" IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+                <CollectionView ItemsSource="{Binding Positions}">
+                    <CollectionView.ItemsLayout><LinearItemsLayout Orientation="Vertical" ItemSpacing="10" /></CollectionView.ItemsLayout>
+                    <CollectionView.Header>
+                        <Border Style="{StaticResource Card}" Margin="12,4,12,10" SemanticProperties.Description="{Binding AccessibleSummary}">
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="{loc:T Portfolio.TotalValue}" Style="{StaticResource Muted}" />
+                                <Label Text="{Binding TotalValueText}" FontSize="28" FontAttributes="Bold" />
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                    <VerticalStackLayout Grid.Column="0">
+                                        <Label Text="{loc:T Portfolio.TotalCost}" Style="{StaticResource Muted}" />
+                                        <Label Text="{Binding TotalCostText}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1">
+                                        <Label Text="{Binding PerformanceLabel}" Style="{StaticResource Muted}" />
+                                        <Label Text="{Binding PerformanceText}" FontAttributes="Bold" />
+                                        <Label Text="{Binding PerformancePercentText}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Label Text="{Binding UpdatedText}" Style="{StaticResource Muted}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </CollectionView.Header>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PositionItemViewModel">
+                            <Border Style="{StaticResource Card}" Margin="12,0" SemanticProperties.Description="{Binding AccessibleDescription}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PortfolioViewModel}}, Path=OpenCardCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="12">
+                                    <Image Grid.Column="0" Source="{Binding ImageUrl}" WidthRequest="64" HeightRequest="48" Aspect="AspectFill" AutomationProperties.IsInAccessibleTree="False" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" MaxLines="2" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding QuantityText}" Style="{StaticResource Muted}" />
+                                        <Label Text="{Binding CostText}" Style="{StaticResource Muted}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" HorizontalOptions="End" Spacing="2">
+                                        <Label Text="{Binding ValueText}" Style="{StaticResource Price}" HorizontalTextAlignment="End" />
+                                        <Label Text="{Binding GainText}" HorizontalTextAlignment="End" />
+                                        <Label Text="{Binding GainPercentText}" Style="{StaticResource Muted}" HorizontalTextAlignment="End" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+            <loc:StateOverlay IsVisible="{Binding IsContent, Converter={StaticResource Invert}}" EmptyText="{loc:T Portfolio.Empty}" />
+        </Grid>
+    </Grid>
+</pages:ScreenPage>

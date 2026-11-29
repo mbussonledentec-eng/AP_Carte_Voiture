@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="APCommun.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:loc="clr-namespace:APCommun.Vue.Controles"
+       xmlns:pages="clr-namespace:APCommun.Vue"
+       FlyoutBehavior="Disabled">
+
+    <!-- Navigation principale : cinq onglets (UX001). Les écrans de détail sont des routes enregistrées dans AppShell.xaml.cs. -->
+    <TabBar>
+        <ShellContent Title="{loc:T Tab.Catalog}" ContentTemplate="{DataTemplate pages:CatalogPage}" Route="catalog">
+            <ShellContent.Icon><FontImageSource Glyph="▦" Size="24" Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource TextDark}}" /></ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="{loc:T Tab.Portfolio}" ContentTemplate="{DataTemplate pages:PortfolioPage}" Route="portfolio">
+            <ShellContent.Icon><FontImageSource Glyph="◈" Size="24" Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource TextDark}}" /></ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="{loc:T Tab.Orders}" ContentTemplate="{DataTemplate pages:OrdersPage}" Route="orders">
+            <ShellContent.Icon><FontImageSource Glyph="⇄" Size="24" Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource TextDark}}" /></ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="{loc:T Tab.Activity}" ContentTemplate="{DataTemplate pages:ActivityPage}" Route="activityTab">
+            <ShellContent.Icon><FontImageSource Glyph="☰" Size="24" Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource TextDark}}" /></ShellContent.Icon>
+        </ShellContent>
+        <ShellContent Title="{loc:T Tab.Profile}" ContentTemplate="{DataTemplate pages:ProfilePage}" Route="profile">
+            <ShellContent.Icon><FontImageSource Glyph="☺" Size="24" Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource TextDark}}" /></ShellContent.Icon>
+        </ShellContent>
+    </TabBar>
+</Shell>

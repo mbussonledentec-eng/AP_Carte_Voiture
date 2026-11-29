@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView x:Class="APCommun.Vue.Controles.StateOverlay"
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:loc="clr-namespace:APCommun.Vue.Controles"
+             x:Name="Root">
+    <!-- États explicites Chargement / Vide / Erreur / Hors ligne (UX002) avec action de reprise (UX003). -->
+    <Grid>
+        <VerticalStackLayout IsVisible="{Binding IsLoading}" VerticalOptions="Center" Spacing="12" Padding="24">
+            <ActivityIndicator IsRunning="{Binding IsLoading}" />
+            <Label Text="{loc:T State.Loading}" HorizontalTextAlignment="Center" Style="{StaticResource Muted}"
+                   SemanticProperties.Description="{loc:T State.Loading}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout IsVisible="{Binding IsEmpty}" VerticalOptions="Center" Spacing="14" Padding="24">
+            <Label Text="∅" FontSize="40" HorizontalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
+            <Label Text="{Binding EmptyText, Source={x:Reference Root}}" HorizontalTextAlignment="Center" />
+            <Button Text="{Binding EmptyActionText, Source={x:Reference Root}}"
+                    Command="{Binding EmptyActionCommand, Source={x:Reference Root}}"
+                    IsVisible="{Binding EmptyActionText, Source={x:Reference Root}, Converter={StaticResource NotEmpty}}"
+                    Style="{StaticResource Secondary}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout IsVisible="{Binding IsError}" VerticalOptions="Center" Spacing="14" Padding="24">
+            <Label Text="⚠" FontSize="40" HorizontalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
+            <Label Text="{Binding ErrorTitle}" Style="{StaticResource Heading}" HorizontalTextAlignment="Center" />
+            <Label Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" />
+            <Button Text="{Binding ErrorAction}" Command="{Binding RetryCommand}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout IsVisible="{Binding IsOffline}" VerticalOptions="Center" Spacing="14" Padding="24">
+            <Label Text="○" FontSize="40" HorizontalTextAlignment="Center" AutomationProperties.IsInAccessibleTree="False" />
+            <Label Text="{Binding ErrorTitle}" Style="{StaticResource Heading}" HorizontalTextAlignment="Center" />
+            <Label Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" />
+            <Button Text="{Binding ErrorAction}" Command="{Binding RetryCommand}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

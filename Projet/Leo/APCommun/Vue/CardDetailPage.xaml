@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<pages:ScreenPage x:Class="APCommun.Vue.CardDetailPage" xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:loc="clr-namespace:APCommun.Vue.Controles" xmlns:pages="clr-namespace:APCommun.Vue" xmlns:vm="clr-namespace:APCommun.VueModeles" x:DataType="vm:CardDetailViewModel"
+                  Title="{loc:T Card.Title}">
+    <Grid RowDefinitions="Auto,*">
+        <loc:ScreenChrome Grid.Row="0" />
+        <Grid Grid.Row="1">
+            <ScrollView IsVisible="{Binding IsContent}">
+                <VerticalStackLayout Padding="12" Spacing="14">
+
+                    <!-- En-tête : cours en direct ou dernière valeur connue, jamais présentée comme actuelle si le flux est coupé (EF020, EF040) -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Image Source="{Binding Header.ImageUrl}" HeightRequest="150" Aspect="AspectFill" AutomationProperties.IsInAccessibleTree="False" />
+                            <Label Text="{Binding Header.Name}" Style="{StaticResource Title}" />
+                            <Label Text="{Binding Header.RarityText}" Style="{StaticResource Muted}" />
+                            <Label Text="{Binding Year, StringFormat='{0}'}" IsVisible="{Binding HasYear}" Style="{StaticResource Muted}" />
+                            <Label Text="{Binding CirculationText}" IsVisible="{Binding HasCirculation}" Style="{StaticResource Muted}" />
+                            <Label Text="{Binding Variant}" IsVisible="{Binding HasVariant}" Style="{StaticResource Muted}" />
+                            <Label Text="{Binding Header.PriceText}" FontSize="32" FontAttributes="Bold" />
+                            <Label Text="{Binding Header.ChangeText}" IsVisible="{Binding Header.HasPrice}" />
+                            <Label Text="{Binding LiveBadge}" FontAttributes="Bold" />
+                            <Label Text="{Binding Header.UpdatedText}" Style="{StaticResource Muted}" />
+                            <Label Text="{loc:T Card.StaleHelp}" IsVisible="{Binding Header.ShowStale}" Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Historique des cours (EF021) -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{loc:T Card.History}" Style="{StaticResource Heading}" />
+                            <Picker ItemsSource="{Binding Ranges}" SelectedItem="{Binding SelectedRange, Mode=TwoWay}" Title="{loc:T Card.Range}"
+                                    ItemDisplayBinding="{Binding Label, x:DataType=vm:HistoryRange}" SemanticProperties.Description="{loc:T Card.Range}" />
+                            <GraphicsView x:Name="Chart" HeightRequest="180" IsVisible="{Binding HasHistory}"
+                                          SemanticProperties.Description="{Binding HistoryRangeText}" />
+                            <Label Text="{Binding HistoryBounds}" IsVisible="{Binding HasHistory}" Style="{StaticResource Muted}" />
+                            <Label Text="{Binding HistoryRangeText}" IsVisible="{Binding HasHistory}" Style="{StaticResource Muted}" />
+                            <Label Text="{loc:T Card.NoHistory}" IsVisible="{Binding HasHistory, Converter={StaticResource Invert}}" Style="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Actions de la carte -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{loc:T Card.Actions}" Style="{StaticResource Heading}" />
+                            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="8">
+                                <Button Grid.Row="0" Grid.Column="0" Text="{loc:T Card.Sell}" Command="{Binding SellCommand}" />
+                                <Button Grid.Row="0" Grid.Column="1" Text="{loc:T Card.Gift}" Command="{Binding GiftCommand}" Style="{StaticResource Secondary}" />
+                                <Button Grid.Row="1" Grid.Column="0" Text="{loc:T Card.CreateBuyOrder}" Command="{Binding CreateBuyOrderCommand}" Style="{StaticResource Secondary}" />
+                                <Button Grid.Row="1" Grid.Column="1" Text="{loc:T Card.CreateSellOrder}" Command="{Binding CreateSellOrderCommand}" Style="{StaticResource Secondary}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Offres (EF030 à EF036) -->
+                    <Label Text="{loc:T Card.Offers}" Style="{StaticResource Heading}" />
+                    <Label Text="{loc:T Card.NoOffers}" IsVisible="{Binding HasOffers, Converter={StaticResource Invert}}" Style="{StaticResource Muted}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Offers}" Spacing="10">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:OfferItemViewModel">
+                                <Border Style="{StaticResource Card}" SemanticProperties.Description="{Binding AccessibleDescription}">
+                                    <VerticalStackLayout Spacing="6">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Grid.Column="0" Text="{Binding PriceText}" Style="{StaticResource Price}" />
+                                            <Label Grid.Column="1" Text="{Binding StatusText}" />
+                                        </Grid>
+                                        <Label Text="{Binding SellerText}" Style="{StaticResource Muted}" />
+                                        <Label Text="{Binding ReservationText}" IsVisible="{Binding ShowRemaining}" FontAttributes="Bold" />
+                                        <Label Text="{Binding ReservationText}" IsVisible="{Binding IsReservedByOther}" Style="{StaticResource Muted}" />
+                                        <Label Text="{loc:T Card.OfferUnavailable}" IsVisible="{Binding IsUnavailable}" Style="{StaticResource Muted}" />
+                                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" RowDefinitions="Auto,Auto" RowSpacing="8">
+                                            <Button Grid.Row="0" Grid.Column="0" Text="{loc:T Card.Buy}" IsVisible="{Binding CanBuy}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CardDetailViewModel}}, Path=BuyCommand}" CommandParameter="{Binding .}" />
+                                            <Button Grid.Row="0" Grid.Column="1" Text="{loc:T Card.Reserve}" IsVisible="{Binding CanReserve}" Style="{StaticResource Secondary}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CardDetailViewModel}}, Path=ReserveCommand}" CommandParameter="{Binding .}" />
+                                            <Button Grid.Row="0" Grid.Column="1" Text="{loc:T Card.CancelReservation}" IsVisible="{Binding CanCancelReservation}" Style="{StaticResource Secondary}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CardDetailViewModel}}, Path=CancelReservationCommand}" CommandParameter="{Binding .}" />
+                                            <Button Grid.Row="1" Grid.Column="0" Text="{loc:T Offer.Edit}" IsVisible="{Binding CanEdit}" Style="{StaticResource Secondary}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CardDetailViewModel}}, Path=EditOfferCommand}" CommandParameter="{Binding .}" />
+                                            <Button Grid.Row="1" Grid.Column="1" Text="{loc:T Offer.Withdraw}" IsVisible="{Binding CanWithdraw}" Style="{StaticResource Destructive}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CardDetailViewModel}}, Path=WithdrawOfferCommand}" CommandParameter="{Binding .}" />
+                                        </Grid>
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+            <loc:StateOverlay IsVisible="{Binding IsContent, Converter={StaticResource Invert}}" EmptyText="{loc:T Catalog.Empty}" />
+        </Grid>
+    </Grid>
+</pages:ScreenPage>

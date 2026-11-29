@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>APCommun.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
+    <!-- Mêmes dépendances que le projet MAUI pour les fichiers de logique liés ci-dessous. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Le projet APCommun cible Android : un projet de test net10.0 ne peut pas le référencer.
+      On compile donc dans les tests, par lien, uniquement les dossiers de logique (sans MAUI) :
+      Models, Services (hors Plateforme), VueModeles et les deux fichiers de Resources.
+      Les tests s'exécutent ainsi sans émulateur.
+    -->
+    <Compile Include="..\APCommun\Models\**\*.cs" LinkBase="Lien\Models" />
+    <Compile Include="..\APCommun\Services\**\*.cs" Exclude="..\APCommun\Services\Plateforme\**" LinkBase="Lien\Services" />
+    <Compile Include="..\APCommun\VueModeles\**\*.cs" LinkBase="Lien\VueModeles" />
+    <Compile Include="..\APCommun\Resources\*.cs" LinkBase="Lien\Resources" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.Globalization" />
+    <Using Include="System.Text.Json" />
+    <Using Include="System.Net" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Using Include="APCommun" />
+    <Using Include="APCommun.Models" />
+    <Using Include="APCommun.Services" />
+    <Using Include="APCommun.Services.Abstractions" />
+    <Using Include="APCommun.Services.Infrastructure" />
+    <Using Include="APCommun.VueModeles" />
+    <Using Include="APCommun.Tests.Support" />
+  </ItemGroup>
+
+</Project>
