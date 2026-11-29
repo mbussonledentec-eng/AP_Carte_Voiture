@@ -18,7 +18,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ApVoiture")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+ad057d71e75e7037f669e752a400cea7657ac888")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+18bae2f15c92dd0e9159f7d831ec0e62f0ee59ce")]
 [assembly: System.Reflection.AssemblyProductAttribute("ApVoiture")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ApVoiture")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

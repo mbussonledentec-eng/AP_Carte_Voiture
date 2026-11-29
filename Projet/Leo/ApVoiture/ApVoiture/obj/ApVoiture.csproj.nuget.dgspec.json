@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\leleb\\OneDrive\\Bureau\\Git Hub\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj": {}
+    "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj": {}
   },
   "projects": {
-    "C:\\Users\\leleb\\OneDrive\\Bureau\\Git Hub\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj": {
+    "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\leleb\\OneDrive\\Bureau\\Git Hub\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj",
+        "projectUniqueName": "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj",
         "projectName": "ApVoiture",
-        "projectPath": "C:\\Users\\leleb\\OneDrive\\Bureau\\Git Hub\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj",
+        "projectPath": "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\ApVoiture.csproj",
         "packagesPath": "C:\\Users\\leleb\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\leleb\\OneDrive\\Bureau\\Git Hub\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\obj\\",
+        "outputPath": "C:\\Users\\leleb\\source\\repos\\AP_Carte_Voiture\\Projet\\Leo\\ApVoiture\\ApVoiture\\obj\\",
         "projectStyle": "PackageReference",
         "crossTargeting": true,
         "fallbackFolders": [
