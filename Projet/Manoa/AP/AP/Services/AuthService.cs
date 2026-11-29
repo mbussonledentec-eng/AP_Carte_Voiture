@@ -1,7 +1,7 @@
+using Newtonsoft.Json;
 using System.Collections.ObjectModel;
 using System.Net.Http.Headers;
 using System.Text;
-using Newtonsoft.Json;
 using AP.Model;
 
 namespace AP.Services;
@@ -91,21 +91,6 @@ public class AuthService
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue(
                 "Bearer", connexion.JetonAcces);
-    }
-
-    public async Task<ObservableCollection<CartePossedee>>
-        RecupererCartesPossedeesAsync()
-    {
-        using HttpResponseMessage reponse =
-            await client.GetAsync("portfolio");
-        string json = await LireReponseAsync(reponse);
-        Portefeuille? portefeuille = JsonConvert
-            .DeserializeObject<Portefeuille>(json);
-
-        if (portefeuille == null)
-            throw new Exception("Le portefeuille est absent.");
-
-        return portefeuille.CartesPossedees;
-    }
     #endregion
+    }
 }

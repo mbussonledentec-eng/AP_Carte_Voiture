@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace AP.Models;
+namespace AP.Model;
 
 public class ErreurApi
 {

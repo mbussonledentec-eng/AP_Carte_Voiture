@@ -18,7 +18,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("APCommun")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+b1d64f24a47b35828b933e644f2feeeae31d1468")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+324069a970913e8cba8a83c927b1a2d603b31bc7")]
 [assembly: System.Reflection.AssemblyProductAttribute("APCommun")]
 [assembly: System.Reflection.AssemblyTitleAttribute("APCommun")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

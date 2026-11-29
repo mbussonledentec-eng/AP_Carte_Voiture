@@ -1,28 +1,70 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-namespace AP.VueModel
+using AP.Services;
+
+namespace AP.VueModel;
+
+public partial class ConnexionVueModel : ObservableObject
 {
-    public partial class ConnexionVueModel : ObservableObject
+    #region Attributs
+
+    private AuthService serviceApi = AuthService.Instance;
+
+    [ObservableProperty]
+    private string identifiant = "";
+
+    [ObservableProperty]
+    private string motDePasse = "";
+
+    [ObservableProperty]
+    private string message = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EstDisponible))]
+    private bool estOccupe;
+
+    #endregion
+
+    #region Proprietes
+
+    public bool EstDisponible => !EstOccupe;
+
+    #endregion
+
+    #region Commandes
+
+    [RelayCommand]
+    private async Task SeConnecterAsync()
     {
-        [ObservableProperty]
-        private string nom;
-        [ObservableProperty]
-        private string password;
-        public ConnexionVueModel()
+        if (EstOccupe)
+            return;
+
+        if (string.IsNullOrWhiteSpace(Identifiant) ||
+            string.IsNullOrWhiteSpace(MotDePasse))
         {
-            nom = string.Empty;
-            password = string.Empty;
+            Message = "Saisissez les deux identifiants.";
+            return;
         }
-        [RelayCommand]
-        private async Task Valider(string nom,string password)
+
+        EstOccupe = true;
+        Message = "";
+        try
         {
-            Dictionary<string, object> parametre = new Dictionary<string, object>();
-            parametre.Add("user", nom);
-            parametre.Add("pass", password);
-            await Shell.Current.GoToAsync("FaussePageaccueil", parametre);
+            await serviceApi.SeConnecterAsync(
+                Identifiant.Trim(), MotDePasse);
+            MotDePasse = "";
+            await Application.Current!.Windows[0].Page!
+                .Navigation.PushAsync(new ConnexionVueModel());
+        }
+        catch (Exception erreur)
+        {
+            Message = erreur.Message;
+        }
+        finally
+        {
+            EstOccupe = false;
         }
     }
+
+    #endregion
 }
