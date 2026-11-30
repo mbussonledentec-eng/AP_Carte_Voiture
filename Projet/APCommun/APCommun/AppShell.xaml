@@ -5,24 +5,39 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vue="clr-namespace:APCommun.Vues"
     Title="APCommun"
+    FlyoutBehavior="Disabled"
     Shell.BackgroundColor="#0B1020"
     Shell.ForegroundColor="White"
     Shell.TitleColor="White"
+    Shell.UnselectedColor="#6B7299"
     Shell.TabBarBackgroundColor="#0F1430"
     Shell.TabBarTitleColor="#A78BFA"
     Shell.TabBarForegroundColor="#A78BFA"
     Shell.TabBarUnselectedColor="#6B7299">
 
-    <TabBar>
-        <ShellContent Title="Marché" Icon="tab_marche.png"
+    <!-- 1) Page affichée au lancement -->
+    <ShellContent Route="Connexion" ContentTemplate="{DataTemplate vue:ConnexionPage}" />
+
+    <!-- 2) Application : barre du bas avec les icônes seules (pas de texte).
+         Windows n'affiche pas les icônes des onglets : on y garde donc le texte. -->
+    <TabBar Route="Principal">
+        <ShellContent Icon="tab_marche.png" Title="{OnPlatform WinUI=Marché}"
                       ContentTemplate="{DataTemplate vue:CartePage}" Route="CartePage" />
-        <ShellContent Title="Vendre" Icon="tab_vendre.png"
-                      ContentTemplate="{DataTemplate vue:VentePage}" Route="VentePage" />
-        <ShellContent Title="Réservations" Icon="tab_reservations.png"
-                      ContentTemplate="{DataTemplate vue:ReservationsPage}" Route="ReservationsPage" />
-        <ShellContent Title="Ordres" Icon="tab_ordres.png"
-                      ContentTemplate="{DataTemplate vue:OrdresPage}" Route="OrdresPage" />
-        <ShellContent Title="Plus" Icon="tab_plus.png"
+
+        <ShellContent Icon="tab_garage.png" Title="{OnPlatform WinUI=Garage}"
+                      ContentTemplate="{DataTemplate vue:GaragePage}" Route="GaragePage" />
+
+        <!-- Échanges : sous-onglets en texte en haut de l'écran -->
+        <Tab Icon="tab_echanges.png" Title="{OnPlatform WinUI=Échanges}" Route="Echanges">
+            <ShellContent Title="Vendre"
+                          ContentTemplate="{DataTemplate vue:VentePage}" Route="VentePage" />
+            <ShellContent Title="Réservations"
+                          ContentTemplate="{DataTemplate vue:ReservationsPage}" Route="ReservationsPage" />
+            <ShellContent Title="Ordres"
+                          ContentTemplate="{DataTemplate vue:OrdresPage}" Route="OrdresPage" />
+        </Tab>
+
+        <ShellContent Icon="tab_plus.png" Title="{OnPlatform WinUI=Plus}"
                       ContentTemplate="{DataTemplate vue:PlusPage}" Route="PlusPage" />
     </TabBar>
 </Shell>

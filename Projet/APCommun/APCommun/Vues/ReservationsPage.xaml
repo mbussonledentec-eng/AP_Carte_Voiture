@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     x:Class="APCommun.Vues.ReservationsPage"
+    xmlns:vues="clr-namespace:APCommun.Vues"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:models="clr-namespace:APCommun.Models"
@@ -9,6 +10,11 @@
     Title="Réservations"
     BackgroundColor="#0B1020"
     Shell.BackgroundColor="#0B1020" Shell.TitleColor="White" Shell.ForegroundColor="White">
+
+    <Shell.TitleView>
+        <vues:BarreTitre Titre="Réservations" />
+    </Shell.TitleView>
+
 
     <RefreshView Command="{Binding ChargerCommand}" IsRefreshing="{Binding EstOccupe, Mode=OneWay}" RefreshColor="#7C5CFF">
         <ScrollView>

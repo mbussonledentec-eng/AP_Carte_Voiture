@@ -30,24 +30,23 @@ namespace APCommun.Services
         private const string CleReservations = "reservations_locales";
 
         private static readonly SemaphoreSlim verrouAuth = new(1, 1);
-        private AuthentificationRequete? identifiants;
 
         /// <summary>Cartes déjà vues (marché, portefeuille) : sert aux listes déroulantes.</summary>
         public Dictionary<Guid, Carte> CartesConnues { get; } = new();
         public Moi? Profil { get; private set; }
 
+        /// <summary>
+        /// Jeton expiré : on se reconnecte avec les identifiants saisis sur la page de connexion.
+        /// Sans connexion préalable, renvoie false (l'utilisateur doit passer par ConnexionPage).
+        /// </summary>
         public async Task<bool> AssurerAuthentificationAsync()
         {
             if (EstAuthentifie) return true;
+            if (identifiants == null) return false;
             await verrouAuth.WaitAsync();
             try
             {
                 if (EstAuthentifie) return true;
-                identifiants ??= new AuthentificationRequete
-                {
-                    NomUtilisateur = "alice",
-                    MotDePasse = "C@rtes-g4-3c42a19f"
-                };
                 return await AuthentifierAsync(identifiants);
             }
             finally { verrouAuth.Release(); }
@@ -65,6 +64,7 @@ namespace APCommun.Services
                 DisplayName = Texte(u, "displayName", "name"),
                 Solde = Nombre(u, "balance", "solde", "credits")
             };
+            Session.Instance.MettreAJour(Profil);   // met à jour le solde en haut à droite
             return Profil;
         }
         #endregion
@@ -106,10 +106,40 @@ namespace APCommun.Services
                     Id = Id(p, "copyId", "id", "identifiant") ?? "",
                     Carte = c,
                     Quantite = (int?)Nombre(p, "quantity", "qty", "count") ?? 1,
-                    ValeurActuelle = Nombre(p, "currentValue", "value", "marketValue")
+                    ValeurActuelle = Nombre(p, "currentValue", "value", "marketValue"),
+                    CoutAcquisition = Nombre(p, "purchasePrice", "acquisitionPrice", "acquisitionCost",
+                                             "boughtPrice", "buyPrice", "pricePaid", "paidPrice", "cost")
                 });
             }
             return liste;
+        }
+
+        /// <summary>
+        /// Prix d'achat de chaque exemplaire, lu dans l'historique (GET /transactions) :
+        /// la transaction la plus récente sur un exemplaire est celle qui me l'a fait acquérir.
+        /// Clé = copyId. Si la route ne répond pas, renvoie un dictionnaire vide.
+        /// </summary>
+        public async Task<Dictionary<string, double>> RecupererCoutsAchatAsync()
+        {
+            Dictionary<string, double> couts = new();
+            try
+            {
+                JToken? t = Analyser(await EnvoyerAsync(HttpMethod.Get, "transactions"));
+                var transactions = Liste(t)
+                    .Select(tr => new
+                    {
+                        Copie = Id(tr, "copyId") ?? Id(Cle(tr, "copy"), "id"),
+                        Prix = Nombre(tr, "price", "amount", "total"),
+                        Date = Date(tr, "createdAt", "date", "executedAt", "timestamp") ?? DateTime.MinValue
+                    })
+                    .Where(tr => tr.Copie != null && tr.Prix != null)
+                    .OrderBy(tr => tr.Date);
+
+                foreach (var tr in transactions)
+                    couts[tr.Copie!] = tr.Prix!.Value;   // la plus récente écrase les anciennes
+            }
+            catch { /* historique indisponible : le coût restera inconnu */ }
+            return couts;
         }
 
         /// <summary>

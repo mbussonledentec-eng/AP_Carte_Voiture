@@ -128,6 +128,8 @@ namespace APCommun.Models
         public Carte Carte { get; set; } = new();
         public int Quantite { get; set; } = 1;
         public double? ValeurActuelle { get; set; }
+        /// <summary>Prix payé pour cet exemplaire (null si l'API ne le fournit pas).</summary>
+        public double? CoutAcquisition { get; set; }
 
         public string Libelle => Quantite > 1 ? $"{Carte.NomComplet} · {Carte.Annee} (×{Quantite})" : $"{Carte.NomComplet} · {Carte.Annee}";
         public override string ToString() => Libelle;

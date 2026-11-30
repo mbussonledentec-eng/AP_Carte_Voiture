@@ -1,3 +1,4 @@
+using APCommun.Services;
 using APCommun.Vues;
 
 namespace APCommun
@@ -8,9 +9,17 @@ namespace APCommun
         {
             InitializeComponent();
             // Pages ouvertes « par-dessus » un onglet
+            Routing.RegisterRoute(nameof(InscriptionPage), typeof(InscriptionPage));
             Routing.RegisterRoute(nameof(CarteDetailPage), typeof(CarteDetailPage));
             Routing.RegisterRoute(nameof(AchatPage), typeof(AchatPage));
             Routing.RegisterRoute(nameof(BientotPage), typeof(BientotPage));
+        }
+
+        // À chaque changement de page, on relit le solde affiché en haut à droite.
+        protected override async void OnNavigated(ShellNavigatedEventArgs args)
+        {
+            base.OnNavigated(args);
+            await Session.Instance.ActualiserAsync();
         }
     }
 }

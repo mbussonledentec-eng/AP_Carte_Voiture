@@ -18,7 +18,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("APManoa")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+8ae5b3675ad5d5dd7ec3aba06810717f96f94cb9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+2eb6abaf3e29bd276272343adfe4b3a2638f19b0")]
 [assembly: System.Reflection.AssemblyProductAttribute("APManoa")]
 [assembly: System.Reflection.AssemblyTitleAttribute("APManoa")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
