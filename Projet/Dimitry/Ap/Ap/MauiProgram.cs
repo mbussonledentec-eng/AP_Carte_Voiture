@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 
-namespace Ap
+namespace APCommun
 {
     public static class MauiProgram
     {

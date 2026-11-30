@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace APCommun.Models
+{
+    public class PointCours
+    {
+        public DateTime Date { get; set; }
+        public double Prix { get; set; }
+    }
+
+    public class Offre
+    {
+        public string Id { get; set; } = "";
+        public string Vendeur { get; set; } = "Vendeur anonyme";
+        public string? VendeurId { get; set; }
+        public string? VendeurUsername { get; set; }
+        public double Prix { get; set; }
+        public int? Quantite { get; set; }
+        public string Devise { get; set; }
+        public DateTime? ExpireLe { get; set; }
+        public Guid? CarteId { get; set; }
+        public string NomCarte { get; set; } = "";
+
+        public string PrixAffiche => Affichage.Prix(Prix, Devise);
+        public string QuantiteAffichee => Quantite is int q ? $"Quantité : {q}" : "Offre disponible";
+        public bool Expiree => ExpireLe is DateTime d && d <= DateTime.Now;
+        public string ExpirationAffichee =>
+            ExpireLe is DateTime d ? (d <= DateTime.Now ? "Expirée" : "Expire dans " + Affichage.Compte(d - DateTime.Now)) : "";
+        public string Resume => string.IsNullOrEmpty(ExpirationAffichee) ? QuantiteAffichee : QuantiteAffichee + " · " + ExpirationAffichee;
+    }
+
+    public class DetailCarte
+    {
+        public double? PrixActuel { get; set; }
+        public double? Variation { get; set; }          // en %
+        public DateTime? MiseAJour { get; set; }
+        public List<PointCours> Historique { get; set; } = new();
+        public List<Offre> Offres { get; set; } = new();
+    }
+
+    public static class Affichage
+    {
+        public static readonly CultureInfo Fr = new CultureInfo("fr-FR");
+
+        public static string Prix(double valeur, string devise)
+        {
+            string symbole = devise?.ToUpperInvariant() switch
+            {
+                "EUR" => "€",
+                "USD" => "$",
+                "GBP" => "£",
+                null or "" => "CRD",
+                _ => devise
+            };
+            return valeur.ToString("#,##0.##", Fr) + " " + symbole;
+        }
+
+        /// <summary>Durée lisible : « 12:05 » (moins d'une heure) ou « 2 h 05 min ».</summary>
+        public static string Compte(TimeSpan t)
+        {
+            if (t < TimeSpan.Zero) t = TimeSpan.Zero;
+            return t.TotalHours >= 1
+                ? $"{(int)t.TotalHours} h {t.Minutes:00} min"
+                : $"{t.Minutes:00}:{t.Seconds:00}";
+        }
+
+        public static bool TryPrix(string? texte, out double prix)
+        {
+            prix = 0;
+            if (string.IsNullOrWhiteSpace(texte)) return false;
+            string s = texte.Replace(" ", "").Replace(',', '.');
+            return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out prix) && prix > 0;
+        }
+    }
+}

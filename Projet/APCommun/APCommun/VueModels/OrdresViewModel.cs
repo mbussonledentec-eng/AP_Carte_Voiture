@@ -1,0 +1,186 @@
+using APCommun.Models;
+using APCommun.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
+
+namespace APCommun.VueModels
+{
+    public partial class OrdresViewModel : ObservableObject
+    {
+        private const string Achat = "Achat automatique";
+        private const string Vente = "Vente automatique";
+        private static readonly Color Rouge = Color.FromArgb("#F87171");
+        private static readonly Color Vert = Color.FromArgb("#34D399");
+
+        private readonly ServiceApi api = ServiceApi.Instance;
+        private OrdreAuto? ordreEnEdition;
+
+        public IReadOnlyList<string> Types { get; } = new[] { Achat, Vente };
+
+        [ObservableProperty] private ObservableCollection<OrdreAuto> ordres = new();
+        [ObservableProperty] private ObservableCollection<Carte> cartesDisponibles = new();
+
+        [ObservableProperty] private ObservableCollection<PositionPortefeuille> exemplaires = new();
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AfficherChoixAchat))]
+        [NotifyPropertyChangedFor(nameof(AfficherChoixVente))]
+        private string? typeChoisi = Achat;
+        [ObservableProperty] private Carte? carteChoisie;
+        [ObservableProperty] private PositionPortefeuille? exemplaireChoisi;
+        [ObservableProperty] private string infoEdition = "";
+        [ObservableProperty] private string seuilTexte = "";
+        [ObservableProperty] private DateTime dateExpiration = DateTime.Today.AddDays(7);
+
+        [ObservableProperty] private string aideSeuil = "L'ordre achète automatiquement quand le cours passe sous le seuil.";
+        [ObservableProperty] private string titreFormulaire = "Nouvel ordre automatique";
+        [ObservableProperty] private string boutonTexte = "Créer l'ordre";
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AfficherChoixAchat))]
+        [NotifyPropertyChangedFor(nameof(AfficherChoixVente))]
+        [NotifyPropertyChangedFor(nameof(PeutChoisirType))]
+        private bool enEdition;
+        [ObservableProperty] private bool estOccupe;
+        [ObservableProperty] private bool aucunOrdre;
+        [ObservableProperty] [NotifyPropertyChangedFor(nameof(AMessage))] private string message = "";
+        [ObservableProperty] private Color couleurMessage = Vert;
+
+        public bool AMessage => !string.IsNullOrEmpty(Message);
+        public bool PeutChoisirType => !EnEdition;
+        public bool AfficherChoixAchat => !EnEdition && TypeChoisi != Vente;
+        public bool AfficherChoixVente => !EnEdition && TypeChoisi == Vente;
+
+        partial void OnTypeChoisiChanged(string? value) =>
+            AideSeuil = value == Vente
+                ? "L'ordre vend automatiquement quand le cours atteint ou dépasse le seuil."
+                : "L'ordre achète automatiquement quand le cours passe sous le seuil.";
+
+        private void Info(string t) { CouleurMessage = Vert; Message = t; }
+        private void Erreur(Exception ex)
+        {
+            CouleurMessage = Rouge;
+            Message = ex is ApiException a ? (a.Message != a.Titre ? $"{a.Titre} — {a.Message}" : a.Titre) : ex.Message;
+        }
+
+        [RelayCommand]
+        private async Task ChargerAsync()
+        {
+            if (EstOccupe) return;
+            try
+            {
+                EstOccupe = true;
+                Message = "";
+
+                if (api.CartesConnues.Count == 0)
+                {
+                    try { await api.AssurerAuthentificationAsync(); await api.RecupererCartesAsync(); }
+                    catch (Exception ex) { Erreur(ex); }
+                }
+                CartesDisponibles = new ObservableCollection<Carte>(
+                    api.CartesConnues.Values.OrderBy(c => c.NomComplet, StringComparer.Create(Affichage.Fr, true)));
+
+                try
+                {
+                    var pos = await api.RecupererPortefeuilleAsync();
+                    Exemplaires = new ObservableCollection<PositionPortefeuille>(pos);
+                    CartesDisponibles = new ObservableCollection<Carte>(
+                        api.CartesConnues.Values.OrderBy(c => c.NomComplet, StringComparer.Create(Affichage.Fr, true)));
+                }
+                catch (Exception ex) { Erreur(ex); }
+
+                await RechargerOrdresAsync();
+            }
+            finally { EstOccupe = false; }
+        }
+
+        private async Task RechargerOrdresAsync()
+        {
+            try
+            {
+                var liste = await api.RecupererOrdresAsync();
+                Ordres = new ObservableCollection<OrdreAuto>(liste);
+                AucunOrdre = liste.Count == 0;
+            }
+            catch (Exception ex) { Erreur(ex); }
+        }
+
+        [RelayCommand]
+        private async Task EnregistrerAsync()
+        {
+            if (EstOccupe) return;
+            if (!Affichage.TryPrix(SeuilTexte, out double seuil))
+            { Erreur(new Exception("Saisissez un seuil de déclenchement supérieur à 0.")); return; }
+            if (DateExpiration.Date < DateTime.Today)
+            { Erreur(new Exception("La date d'expiration doit être aujourd'hui ou plus tard.")); return; }
+
+            bool achat = TypeChoisi != Vente;
+            if (!EnEdition)
+            {
+                if (achat && CarteChoisie == null) { Erreur(new Exception("Choisissez la carte à acheter.")); return; }
+                if (!achat && ExemplaireChoisi == null) { Erreur(new Exception("Choisissez l'exemplaire à vendre.")); return; }
+            }
+            try
+            {
+                EstOccupe = true;
+                if (EnEdition && ordreEnEdition != null)
+                {
+                    await api.ModifierOrdreAsync(ordreEnEdition, seuil, DateExpiration);
+                    Info("Ordre modifié.");
+                }
+                else
+                {
+                    Carte carte = achat ? CarteChoisie! : ExemplaireChoisi!.Carte;
+                    await api.CreerOrdreAsync(carte, achat ? null : ExemplaireChoisi, achat, seuil, DateExpiration);
+                    Info("Ordre créé.");
+                }
+                ReinitialiserFormulaire();
+            }
+            catch (Exception ex) { Erreur(ex); return; }
+            finally { EstOccupe = false; }
+
+            await RechargerOrdresAsync();
+        }
+
+        private void ReinitialiserFormulaire()
+        {
+            ordreEnEdition = null;
+            EnEdition = false;
+            SeuilTexte = "";
+            CarteChoisie = null;
+            ExemplaireChoisi = null;
+            InfoEdition = "";
+            DateExpiration = DateTime.Today.AddDays(7);
+            TitreFormulaire = "Nouvel ordre automatique";
+            BoutonTexte = "Créer l'ordre";
+        }
+
+        [RelayCommand]
+        private void AnnulerEdition() => ReinitialiserFormulaire();
+
+        public void Modifier(OrdreAuto ordre)
+        {
+            ordreEnEdition = ordre;
+            EnEdition = true;
+            TypeChoisi = ordre.EstAchat ? Achat : Vente;
+            InfoEdition = $"{ordre.TypeLibelle} · {ordre.NomCarte} (seuil et expiration modifiables)";
+            SeuilTexte = ordre.Seuil.ToString("0.##", Affichage.Fr);
+            DateExpiration = ordre.ExpireLe?.Date >= DateTime.Today ? ordre.ExpireLe.Value.Date : DateTime.Today.AddDays(7);
+            TitreFormulaire = "Modifier l'ordre";
+            BoutonTexte = "Enregistrer les modifications";
+            Message = "";
+        }
+
+        public async Task AnnulerOrdreAsync(OrdreAuto ordre)
+        {
+            try
+            {
+                EstOccupe = true;
+                await api.AnnulerOrdreAsync(ordre);
+                Info("Ordre annulé.");
+            }
+            catch (Exception ex) { Erreur(ex); return; }
+            finally { EstOccupe = false; }
+            await RechargerOrdresAsync();
+        }
+    }
+}

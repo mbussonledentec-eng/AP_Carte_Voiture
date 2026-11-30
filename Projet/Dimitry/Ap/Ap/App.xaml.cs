@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 
-namespace Ap
+namespace APCommun
 {
     public partial class App : Application
     {

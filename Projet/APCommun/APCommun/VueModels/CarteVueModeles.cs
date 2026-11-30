@@ -28,6 +28,8 @@ namespace APCommun.VueModels
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(EstDisponible))]
         private bool estOccupe;
+        [ObservableProperty]
+        private string recherche;
 
         #endregion
 

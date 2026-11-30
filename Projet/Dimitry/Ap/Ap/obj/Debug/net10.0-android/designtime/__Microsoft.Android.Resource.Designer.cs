@@ -6,7 +6,7 @@
 using System;
 using System.CodeDom.Compiler;
 
-namespace Ap {
+namespace APCommun {
 	#pragma warning disable IDE0002
 	/// <summary>
 	/// Android Resource Designer class.

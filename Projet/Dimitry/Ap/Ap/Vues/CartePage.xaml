@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage
+    x:Class="APCommun.Vues.CartePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Title="Toutes les cartes">
+
+    <CollectionView ItemsSource="{Binding Cartes}">
+
+        <CollectionView.ItemTemplate>
+
+            <DataTemplate>
+
+                <Border
+                    Margin="10"
+                    Padding="10">
+
+                    <VerticalStackLayout>
+
+                        <!--
+                            TODO :
+                            Lorsque tu connaîtras le nom du champ image
+                            dans le JSON/API, remplace ImageUrl
+                            par la propriété correspondante.
+                        -->
+
+                        <Image
+                            Source="{Binding ImageUrl}"
+                            HeightRequest="200"
+                            Aspect="AspectFit"/>
+
+                        <Label
+                            Text="{Binding Marque}"
+                            FontAttributes="Bold"
+                            FontSize="20"/>
+
+                        <Label
+                            Text="{Binding Modele}"/>
+
+                        <Label
+                            Text="{Binding Annee}"/>
+
+                        <Label
+                            Text="{Binding Rarete}"/>
+
+                    </VerticalStackLayout>
+
+                </Border>
+
+            </DataTemplate>
+
+        </CollectionView.ItemTemplate>
+
+    </CollectionView>
+
+</ContentPage>

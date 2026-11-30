@@ -21,21 +21,18 @@ namespace APCommun.Models
 
         #region Getter/Setter
 
-        [JsonProperty("id")]
         public string Identifiant
         {
             get { return identifiant; }
             set { identifiant = value; }
         }
 
-        [JsonProperty("card")]
         public Carte Carte
         {
             get { return carte; }
             set { carte = value; }
         }
 
-        [JsonProperty("currentValue")]
         public decimal ValeurActuelle
         {
             get { return valeurActuelle; }

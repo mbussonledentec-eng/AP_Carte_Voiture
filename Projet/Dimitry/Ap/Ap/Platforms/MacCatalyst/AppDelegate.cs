@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace Ap
+namespace APCommun
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

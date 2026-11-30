@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="APCommun.Vues.BientotPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#0B1020"
+    Shell.BackgroundColor="#0B1020" Shell.TitleColor="White" Shell.ForegroundColor="White">
+
+    <VerticalStackLayout Padding="28,60" Spacing="14" MaximumWidthRequest="560">
+        <Label x:Name="Emoji" FontSize="56" HorizontalOptions="Center" />
+        <Label x:Name="Titre" Style="{StaticResource Titre}" HorizontalOptions="Center" />
+        <Border Style="{StaticResource Tuile}" HorizontalOptions="Center" Padding="14,6">
+            <Label Text="Bientôt disponible" TextColor="#A78BFA" FontAttributes="Bold" />
+        </Border>
+        <Label x:Name="Details" TextColor="#8B93B8" FontSize="14" HorizontalTextAlignment="Center" />
+    </VerticalStackLayout>
+</ContentPage>

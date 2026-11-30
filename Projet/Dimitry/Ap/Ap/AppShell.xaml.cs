@@ -1,4 +1,4 @@
-﻿namespace Ap
+﻿namespace APCommun
 {
     public partial class AppShell : Shell
     {

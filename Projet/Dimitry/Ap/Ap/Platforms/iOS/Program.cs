@@ -1,7 +1,7 @@
 ﻿using ObjCRuntime;
 using UIKit;
 
-namespace Ap
+namespace APCommun
 {
     public class Program
     {
