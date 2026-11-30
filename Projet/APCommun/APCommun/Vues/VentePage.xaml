@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="APCommun.Vues.VentePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:APCommun.Models"
+    xmlns:vm="clr-namespace:APCommun.VueModels"
+    x:DataType="vm:VenteViewModel"
+    Title="Vendre"
+    BackgroundColor="#0B1020"
+    Shell.BackgroundColor="#0B1020" Shell.TitleColor="White" Shell.ForegroundColor="White">
+
+    <RefreshView Command="{Binding ChargerCommand}" IsRefreshing="{Binding EstOccupe, Mode=OneWay}" RefreshColor="#7C5CFF">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,4,16,30" Spacing="14" MaximumWidthRequest="720">
+                <Label Text="Vendre une carte" Style="{StaticResource Titre}" />
+
+                <Border IsVisible="{Binding AMessage}" Style="{StaticResource Tuile}">
+                    <Label Text="{Binding Message}" TextColor="{Binding CouleurMessage}" FontSize="13" />
+                </Border>
+
+                <!-- Confirmation de suppression -->
+                <Border IsVisible="{Binding AOffreASupprimer}" Style="{StaticResource Tuile}" Stroke="#EF4444">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding SuppressionTexte}" TextColor="White" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="Supprimer" Style="{StaticResource BoutonDanger}" Command="{Binding ConfirmerSuppressionCommand}" />
+                            <Button Grid.Column="1" Text="Garder" Style="{StaticResource BoutonSecondaire}" Command="{Binding AnnulerSuppressionCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Formulaire : choix de la carte, prix, création / modification -->
+                <Border Style="{StaticResource Tuile}" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding TitreFormulaire}" Style="{StaticResource Section}" Margin="0" />
+
+                        <Border Style="{StaticResource Champ}" IsVisible="{Binding PeutChoisirCarte}">
+                            <Picker Title="Choisir une carte possédée" ItemsSource="{Binding Positions}"
+                                    SelectedItem="{Binding PositionChoisie}" TextColor="White" TitleColor="#8B93B8"
+                                    BackgroundColor="Transparent" FontSize="14" HeightRequest="46" />
+                        </Border>
+                        <Label Text="{Binding CoursIndicatif}" TextColor="#8B93B8" FontSize="12" />
+
+                        <Border Style="{StaticResource Champ}">
+                            <Entry Text="{Binding PrixTexte}" Placeholder="Prix de vente" PlaceholderColor="#6B7299"
+                                   Keyboard="Numeric" TextColor="White" BackgroundColor="Transparent" HeightRequest="46" />
+                        </Border>
+
+                        <Button Text="{Binding BoutonTexte}" Style="{StaticResource BoutonPrimaire}" Command="{Binding EnregistrerCommand}" />
+                        <Button Text="Annuler la modification" Style="{StaticResource BoutonSecondaire}"
+                                IsVisible="{Binding EnEdition}" Command="{Binding AnnulerEditionCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Mes offres -->
+                <Label Text="Mes offres en cours" Style="{StaticResource Section}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding MesOffres}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:Offre">
+                            <Border Style="{StaticResource Tuile}">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <VerticalStackLayout>
+                                            <Label Text="{Binding NomCarte}" TextColor="White" FontAttributes="Bold" FontSize="15" />
+                                            <Label Text="{Binding Resume}" TextColor="#8B93B8" FontSize="12" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding PrixAffiche}" TextColor="#A78BFA" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                        <Button Text="Modifier" Style="{StaticResource BoutonSecondaire}" HeightRequest="38" Clicked="OnModifier" />
+                                        <Button Grid.Column="1" Text="Supprimer" Style="{StaticResource BoutonSecondaire}" TextColor="#F87171" HeightRequest="38" Clicked="OnSupprimer" />
+                                    </Grid>
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label Text="Vous n'avez aucune offre en cours." IsVisible="{Binding AucuneOffre}"
+                       TextColor="#8B93B8" FontSize="13" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>
