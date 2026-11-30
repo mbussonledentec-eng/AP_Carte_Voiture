@@ -1,0 +1,99 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="DiagrammeContexte">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="app"
+                value="Application Cartes Automobiles&#10;(.NET MAUI)"
+                style="rounded=1;whiteSpace=wrap;html=1;"
+                vertex="1"
+                parent="1">
+          <mxGeometry x="320" y="180" width="220" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="user"
+                value="Utilisateur"
+                style="shape=umlActor;html=1;"
+                vertex="1"
+                parent="1">
+          <mxGeometry x="80" y="170" width="60" height="120" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="api"
+                value="API REST&#10;api-cartes-g4.fldsio.com"
+                style="rounded=1;whiteSpace=wrap;html=1;"
+                vertex="1"
+                parent="1">
+          <mxGeometry x="700" y="60" width="220" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="realtime"
+                value="Canal Temps Réel&#10;SignalR / WebSocket"
+                style="rounded=1;whiteSpace=wrap;html=1;"
+                vertex="1"
+                parent="1">
+          <mxGeometry x="700" y="190" width="220" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="storage"
+                value="SecureStorage&#10;AccessToken&#10;RefreshToken"
+                style="rounded=1;whiteSpace=wrap;html=1;"
+                vertex="1"
+                parent="1">
+          <mxGeometry x="700" y="320" width="220" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="device"
+                value="Appareil Mobile&#10;Android / iOS"
+                style="rounded=1;whiteSpace=wrap;html=1;"
+                vertex="1"
+                parent="1">
+          <mxGeometry x="320" y="400" width="220" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1"
+                edge="1"
+                parent="1"
+                source="user"
+                target="app">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e2"
+                edge="1"
+                parent="1"
+                source="app"
+                target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e3"
+                edge="1"
+                parent="1"
+                source="app"
+                target="realtime">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e4"
+                edge="1"
+                parent="1"
+                source="app"
+                target="storage">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e5"
+                edge="1"
+                parent="1"
+                source="app"
+                target="device">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

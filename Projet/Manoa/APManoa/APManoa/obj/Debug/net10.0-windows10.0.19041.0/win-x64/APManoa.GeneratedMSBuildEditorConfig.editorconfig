@@ -83,3 +83,43 @@ build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/manoa/Desktop/Cours/GitHub/AP_Carte_Voiture/Projet/Manoa/APManoa/APManoa/Vue/AccueilPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APManoa.Vue.AccueilPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vue\AccueilPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vue\AccueilPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/manoa/Desktop/Cours/GitHub/AP_Carte_Voiture/Projet/Manoa/APManoa/APManoa/Vue/ConnexionPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APManoa.Vue.ConnexionPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vue\ConnexionPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vue\ConnexionPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/manoa/Desktop/Cours/GitHub/AP_Carte_Voiture/Projet/Manoa/APManoa/APManoa/Vue/InscriptionPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APManoa.Vue.InscriptionPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vue\InscriptionPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vue\InscriptionPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/manoa/Desktop/Cours/GitHub/AP_Carte_Voiture/Projet/Manoa/APManoa/APManoa/Vue/ProfilPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APManoa.Vue.ProfilPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vue\ProfilPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vue\ProfilPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 

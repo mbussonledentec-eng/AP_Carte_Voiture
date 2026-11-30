@@ -1,0 +1,67 @@
+<mxfile host="65bd71144e">
+    <diagram name="DiagrammeClassesV2" id="0">
+        <mxGraphModel dx="2394" dy="2436" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="user" parent="1" style="swimlane;html=1;" value="Utilisateur&#xa;----------------&#xa;Id&#xa;Username&#xa;DisplayName" vertex="1">
+                    <mxGeometry height="130" width="220" x="40" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="portfolio" parent="1" style="swimlane;html=1;" value="Portefeuille&#xa;----------------&#xa;ValeurTotale&#xa;Gain&#xa;Perte" vertex="1">
+                    <mxGeometry height="130" width="220" x="340" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="copy" parent="1" style="swimlane;html=1;" value="Exemplaire&#xa;----------------&#xa;Id&#xa;Etat" vertex="1">
+                    <mxGeometry height="120" width="220" x="660" y="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="card" parent="1" style="swimlane;html=1;" value="CarteAutomobile&#xa;----------------&#xa;Id&#xa;Marque&#xa;Modele&#xa;Variante&#xa;Annee&#xa;Rarete&#xa;Circulation" vertex="1">
+                    <mxGeometry height="190" width="260" x="920" y="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="quote" parent="1" style="swimlane;html=1;" value="Cours&#xa;----------------&#xa;Prix&#xa;Devise&#xa;Variation&#xa;Horodatage" vertex="1">
+                    <mxGeometry height="150" width="220" x="940" y="250" as="geometry"/>
+                </mxCell>
+                <mxCell id="offer" parent="1" style="swimlane;html=1;" value="Offre&#xa;----------------&#xa;Id&#xa;Prix&#xa;Statut&#xa;DateCreation" vertex="1">
+                    <mxGeometry height="140" width="220" x="660" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="reservation" parent="1" style="swimlane;html=1;" value="Reservation&#xa;----------------&#xa;Id&#xa;Expiration&#xa;Statut" vertex="1">
+                    <mxGeometry height="140" width="220" x="660" y="440" as="geometry"/>
+                </mxCell>
+                <mxCell id="order" parent="1" style="swimlane;html=1;" value="OrdreConditionnel&#xa;----------------&#xa;Id&#xa;Type&#xa;Seuil&#xa;Quantite&#xa;Expiration&#xa;Statut" vertex="1">
+                    <mxGeometry height="170" width="240" x="340" y="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="transaction" parent="1" style="swimlane;html=1;" value="Transaction&#xa;----------------&#xa;Id&#xa;Type&#xa;Montant&#xa;Date&#xa;Statut&#xa;Idempotence" vertex="1">
+                    <mxGeometry height="170" width="240" x="40" y="280" as="geometry"/>
+                </mxCell>
+                <mxCell id="notification" parent="1" style="swimlane;html=1;" value="Notification&#xa;----------------&#xa;Id&#xa;Type&#xa;Message&#xa;Date&#xa;EtatLu" vertex="1">
+                    <mxGeometry height="150" width="240" x="-320" y="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel1" edge="1" parent="1" source="user" target="portfolio">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel2" edge="1" parent="1" source="portfolio" target="copy">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel3" edge="1" parent="1" source="copy" target="card">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel4" edge="1" parent="1" source="card" target="quote">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel5" edge="1" parent="1" source="copy" target="offer">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel6" edge="1" parent="1" source="offer" target="reservation">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel7" edge="1" parent="1" source="user" target="order">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel8" edge="1" parent="1" source="user" target="transaction">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="rel9" edge="1" parent="1" source="user" target="notification">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

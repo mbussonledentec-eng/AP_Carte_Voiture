@@ -3,14 +3,6 @@
   "WorkspaceRootPath": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{4FFAB4F4-0DC6-A4A8-F7E2-C9F9BBB12C3A}|APManoa\\APManoa.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\apmanoa\\apmanoa\\analyse.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
-      "RelativeMoniker": "D:0:0:{4FFAB4F4-0DC6-A4A8-F7E2-C9F9BBB12C3A}|APManoa\\APManoa.csproj|solutionrelative:apmanoa\\analyse.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{4FFAB4F4-0DC6-A4A8-F7E2-C9F9BBB12C3A}|APManoa\\APManoa.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\apmanoa\\apmanoa\\doc.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}",
-      "RelativeMoniker": "D:0:0:{4FFAB4F4-0DC6-A4A8-F7E2-C9F9BBB12C3A}|APManoa\\APManoa.csproj|solutionrelative:apmanoa\\doc.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}"
-    },
-    {
       "AbsoluteMoniker": "D:0:0:{4FFAB4F4-0DC6-A4A8-F7E2-C9F9BBB12C3A}|APManoa\\APManoa.csproj|c:\\users\\manoa\\desktop\\cours\\github\\ap_carte_voiture\\projet\\manoa\\apmanoa\\apmanoa\\vuemodel\\profilvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{4FFAB4F4-0DC6-A4A8-F7E2-C9F9BBB12C3A}|APManoa\\APManoa.csproj|solutionrelative:apmanoa\\vuemodel\\profilvuemodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -117,7 +109,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 6,
+          "SelectedChildIndex": 8,
           "Children": [
             {
               "$type": "Bookmark",
@@ -145,33 +137,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "analyse.md",
-              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\analyse.md",
-              "RelativeDocumentMoniker": "APManoa\\analyse.md",
-              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\analyse.md",
-              "RelativeToolTip": "APManoa\\analyse.md",
-              "ViewState": "AgIAAFQAAAAAAAAAAAAowF8AAAAPAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
-              "WhenOpened": "2026-11-25T00:24:12.133Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
               "DocumentIndex": 1,
-              "Title": "doc.md",
-              "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\doc.md",
-              "RelativeDocumentMoniker": "APManoa\\doc.md",
-              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\doc.md",
-              "RelativeToolTip": "APManoa\\doc.md",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
-              "WhenOpened": "2026-11-24T15:57:52.283Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
               "Title": "AccueilVueModel.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\VueModel\\AccueilVueModel.cs",
               "RelativeDocumentMoniker": "APManoa\\VueModel\\AccueilVueModel.cs",
@@ -184,7 +150,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 4,
               "Title": "AccueilPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\AccueilPage.xaml.cs",
               "RelativeDocumentMoniker": "APManoa\\Vue\\AccueilPage.xaml.cs",
@@ -197,20 +163,20 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "ProfilVueModel.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\VueModel\\ProfilVueModel.cs",
               "RelativeDocumentMoniker": "APManoa\\VueModel\\ProfilVueModel.cs",
-              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\VueModel\\ProfilVueModel.cs",
-              "RelativeToolTip": "APManoa\\VueModel\\ProfilVueModel.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAAAiAAAAAAAAAA==",
+              "ToolTip": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\VueModel\\ProfilVueModel.cs*",
+              "RelativeToolTip": "APManoa\\VueModel\\ProfilVueModel.cs*",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAlAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-24T15:36:04.179Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 5,
               "Title": "AccueilPage.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\AccueilPage.xaml",
               "RelativeDocumentMoniker": "APManoa\\Vue\\AccueilPage.xaml",
@@ -223,7 +189,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 7,
               "Title": "ConnexionPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\ConnexionPage.xaml.cs",
               "RelativeDocumentMoniker": "APManoa\\Vue\\ConnexionPage.xaml.cs",
@@ -236,7 +202,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 3,
               "Title": "ProfilPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\ProfilPage.xaml.cs",
               "RelativeDocumentMoniker": "APManoa\\Vue\\ProfilPage.xaml.cs",
@@ -249,7 +215,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 2,
               "Title": "AuthServices.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Services\\AuthServices.cs",
               "RelativeDocumentMoniker": "APManoa\\Services\\AuthServices.cs",
@@ -262,7 +228,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 8,
               "Title": "ProfilPage.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\ProfilPage.xaml",
               "RelativeDocumentMoniker": "APManoa\\Vue\\ProfilPage.xaml",
@@ -275,7 +241,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 6,
               "Title": "ConnexionVueModel.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\VueModel\\ConnexionVueModel.cs",
               "RelativeDocumentMoniker": "APManoa\\VueModel\\ConnexionVueModel.cs",
@@ -288,7 +254,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 9,
               "Title": "InscriptionPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\InscriptionPage.xaml.cs",
               "RelativeDocumentMoniker": "APManoa\\Vue\\InscriptionPage.xaml.cs",
@@ -301,7 +267,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 12,
               "Title": "MainPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\MainPage.xaml.cs",
               "RelativeDocumentMoniker": "APManoa\\MainPage.xaml.cs",
@@ -314,7 +280,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 11,
               "Title": "MauiProgram.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\MauiProgram.cs",
               "RelativeDocumentMoniker": "APManoa\\MauiProgram.cs",
@@ -327,7 +293,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 13,
               "Title": "ErreurApi.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Model\\ErreurApi.cs",
               "RelativeDocumentMoniker": "APManoa\\Model\\ErreurApi.cs",
@@ -339,7 +305,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 10,
               "Title": "InscriptionVueModel.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\VueModel\\InscriptionVueModel.cs",
               "RelativeDocumentMoniker": "APManoa\\VueModel\\InscriptionVueModel.cs",
@@ -352,7 +318,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 16,
               "Title": "DemandeConnexion.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Model\\DemandeConnexion.cs",
               "RelativeDocumentMoniker": "APManoa\\Model\\DemandeConnexion.cs",
@@ -364,7 +330,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 14,
               "Title": "DemandeRegistre.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Model\\DemandeRegistre.cs",
               "RelativeDocumentMoniker": "APManoa\\Model\\DemandeRegistre.cs",
@@ -376,7 +342,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 15,
               "Title": "ReponseConnexion.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Model\\ReponseConnexion.cs",
               "RelativeDocumentMoniker": "APManoa\\Model\\ReponseConnexion.cs",
@@ -388,7 +354,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 17,
               "Title": "AppShell.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\AppShell.xaml.cs",
               "RelativeDocumentMoniker": "APManoa\\AppShell.xaml.cs",
@@ -400,7 +366,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 19,
               "Title": "InscriptionPage.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\InscriptionPage.xaml",
               "RelativeDocumentMoniker": "APManoa\\Vue\\InscriptionPage.xaml",
@@ -412,7 +378,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 18,
               "Title": "ConnexionPage.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\Vue\\ConnexionPage.xaml",
               "RelativeDocumentMoniker": "APManoa\\Vue\\ConnexionPage.xaml",
@@ -424,7 +390,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 20,
               "Title": "App.xaml.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\App.xaml.cs",
               "RelativeDocumentMoniker": "APManoa\\App.xaml.cs",
@@ -436,7 +402,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 21,
               "Title": "MainPage.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\MainPage.xaml",
               "RelativeDocumentMoniker": "APManoa\\MainPage.xaml",
@@ -448,7 +414,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 23,
               "Title": "App.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\App.xaml",
               "RelativeDocumentMoniker": "APManoa\\App.xaml",
@@ -460,7 +426,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 22,
               "Title": "AppShell.xaml",
               "DocumentMoniker": "C:\\Users\\manoa\\Desktop\\Cours\\GitHub\\AP_Carte_Voiture\\Projet\\Manoa\\APManoa\\APManoa\\AppShell.xaml",
               "RelativeDocumentMoniker": "APManoa\\AppShell.xaml",
@@ -472,7 +438,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 24,
               "Title": "Marshal.cs",
               "DocumentMoniker": "C:\\Users\\manoa\\AppData\\Local\\SourceServer\\7840fb9f196b905dd14f26417ad09f06c2a8db235bb31217f439af51249b172b\\src\\runtime\\src\\libraries\\System.Private.CoreLib\\src\\System\\Runtime\\InteropServices\\Marshal.cs",
               "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\..\\..\\AppData\\Local\\SourceServer\\7840fb9f196b905dd14f26417ad09f06c2a8db235bb31217f439af51249b172b\\src\\runtime\\src\\libraries\\System.Private.CoreLib\\src\\System\\Runtime\\InteropServices\\Marshal.cs",
