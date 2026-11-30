@@ -1,0 +1,166 @@
+using APCommun.Models;
+using APCommun.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
+
+namespace APCommun.VueModels
+{
+    public partial class VenteViewModel : ObservableObject
+    {
+        private static readonly Color Rouge = Color.FromArgb("#F87171");
+        private static readonly Color Vert = Color.FromArgb("#34D399");
+
+        private readonly ServiceApi api = ServiceApi.Instance;
+        private Offre? offreEnEdition;
+
+        [ObservableProperty] private ObservableCollection<PositionPortefeuille> positions = new();
+        [ObservableProperty] private PositionPortefeuille? positionChoisie;
+        [ObservableProperty] private ObservableCollection<Offre> mesOffres = new();
+        [ObservableProperty] private string prixTexte = "";
+        [ObservableProperty] private string coursIndicatif = "";
+        [ObservableProperty] private bool estOccupe;
+        [ObservableProperty] private bool aucuneOffre;
+
+        [ObservableProperty] [NotifyPropertyChangedFor(nameof(PeutChoisirCarte))] private bool enEdition;
+        [ObservableProperty] private string titreFormulaire = "Créer une offre";
+        [ObservableProperty] private string boutonTexte = "Publier l'offre";
+
+        [ObservableProperty] [NotifyPropertyChangedFor(nameof(AMessage))] private string message = "";
+        [ObservableProperty] private Color couleurMessage = Vert;
+
+        [ObservableProperty] private bool aOffreASupprimer;
+        [ObservableProperty] private string suppressionTexte = "";
+        private Offre? offreASupprimer;
+
+        public bool PeutChoisirCarte => !EnEdition;
+        public bool AMessage => !string.IsNullOrEmpty(Message);
+
+        partial void OnPositionChoisieChanged(PositionPortefeuille? value) =>
+            CoursIndicatif = value == null ? "" : "Cours actuel : " + value.Carte.PrixAffiche;
+
+        private void Info(string texte) { CouleurMessage = Vert; Message = texte; }
+        private void Erreur(Exception ex)
+        {
+            CouleurMessage = Rouge;
+            Message = ex is ApiException a && a.Message != a.Titre ? $"{a.Titre} — {a.Message}"
+                    : ex is ApiException b ? b.Titre : ex.Message;
+        }
+
+        [RelayCommand]
+        private async Task ChargerAsync()
+        {
+            if (EstOccupe) return;
+            try
+            {
+                EstOccupe = true;
+                Message = "";
+                try
+                {
+                    var pos = await api.RecupererPortefeuilleAsync();
+                    Positions = new ObservableCollection<PositionPortefeuille>(pos);
+                }
+                catch (Exception ex) { Erreur(ex); }
+
+                await RechargerOffresAsync();
+            }
+            finally { EstOccupe = false; }
+        }
+
+        [RelayCommand]
+        private async Task EnregistrerAsync()
+        {
+            if (EstOccupe) return;
+            if (!Affichage.TryPrix(PrixTexte, out double prix))
+            {
+                Erreur(new Exception("Saisissez un prix de vente supérieur à 0."));
+                return;
+            }
+            if (!EnEdition && PositionChoisie == null)
+            {
+                Erreur(new Exception("Choisissez d'abord une carte à vendre."));
+                return;
+            }
+            try
+            {
+                EstOccupe = true;
+                if (EnEdition && offreEnEdition != null)
+                {
+                    await api.ModifierOffreAsync(offreEnEdition, prix);
+                    Info("Offre modifiée.");
+                }
+                else
+                {
+                    await api.CreerOffreAsync(PositionChoisie!, prix);
+                    Info("Offre publiée sur le marché.");
+                }
+                ReinitialiserFormulaire();
+            }
+            catch (Exception ex) { Erreur(ex); return; }
+            finally { EstOccupe = false; }
+
+            await RechargerOffresAsync();
+        }
+
+        private async Task RechargerOffresAsync()
+        {
+            try
+            {
+                var offres = await api.RecupererMesOffresAsync(Positions.Select(p => p.Carte));
+                MesOffres = new ObservableCollection<Offre>(offres);
+                AucuneOffre = offres.Count == 0;
+            }
+            catch (Exception ex) { Erreur(ex); }
+        }
+
+        private void ReinitialiserFormulaire()
+        {
+            offreEnEdition = null;
+            EnEdition = false;
+            PrixTexte = "";
+            PositionChoisie = null;
+            TitreFormulaire = "Créer une offre";
+            BoutonTexte = "Publier l'offre";
+        }
+
+        // Appelées depuis le code-behind (boutons des lignes de la liste)
+        public void Modifier(Offre offre)
+        {
+            offreEnEdition = offre;
+            EnEdition = true;
+            PrixTexte = offre.Prix.ToString("0.##", Affichage.Fr);
+            CoursIndicatif = "Offre : " + offre.NomCarte;
+            TitreFormulaire = "Modifier l'offre";
+            BoutonTexte = "Enregistrer le nouveau prix";
+            Message = "";
+        }
+
+        public void DemanderSuppression(Offre offre)
+        {
+            offreASupprimer = offre;
+            SuppressionTexte = $"Supprimer l'offre « {offre.NomCarte} » à {offre.PrixAffiche} ?";
+            AOffreASupprimer = true;
+        }
+
+        [RelayCommand]
+        private void AnnulerEdition() { ReinitialiserFormulaire(); CoursIndicatif = ""; }
+
+        [RelayCommand]
+        private void AnnulerSuppression() { offreASupprimer = null; AOffreASupprimer = false; }
+
+        [RelayCommand]
+        private async Task ConfirmerSuppressionAsync()
+        {
+            if (offreASupprimer == null || EstOccupe) return;
+            try
+            {
+                EstOccupe = true;
+                await api.SupprimerOffreAsync(offreASupprimer);
+                Info("Offre supprimée.");
+            }
+            catch (Exception ex) { Erreur(ex); }
+            finally { EstOccupe = false; offreASupprimer = null; AOffreASupprimer = false; }
+            await RechargerOffresAsync();
+        }
+    }
+}
