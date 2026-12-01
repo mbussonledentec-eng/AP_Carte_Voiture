@@ -9,12 +9,16 @@ namespace APCommun.VueModels
     // Étapes : 0 liste des offres · 1 confirmation · 2 reçu · 3 erreur · 4 réservation confirmée
     public partial class AchatViewModel : ObservableObject, IQueryAttributable
     {
-        private readonly IServiceApi api;
+        private readonly IAuthentificationService authService;
+        private readonly ICatalogueService catalogueService;
+        private readonly ITransactionService transactionService;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public AchatViewModel(IServiceApi api)
+        public AchatViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService)
         {
-            this.api = api;
+            this.authService = authService;
+            this.catalogueService = catalogueService;
+            this.transactionService = transactionService;
         }
 
         // RM006 : même clé d'idempotence tant que l'intention d'achat n'a pas reçu de réponse définitive.
@@ -29,6 +33,7 @@ namespace APCommun.VueModels
         [ObservableProperty] private string erreurDetail = "";
         [ObservableProperty] private string soldeTexte = "";
         [ObservableProperty] private bool estOccupe;
+        [ObservableProperty] private bool coursPerime;
         [ObservableProperty] private bool aucuneOffre;
         [ObservableProperty] private bool etapeListe = true;
         [ObservableProperty] private bool etapeConfirmation;
@@ -68,7 +73,7 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
-                List<Offre> liste = await api.RecupererOffresAsync(Carte);
+                List<Offre> liste = await catalogueService.RecupererOffresAsync(Carte);
                 Offres = new ObservableCollection<Offre>(liste);
                 AucuneOffre = liste.Count == 0;
                 await ActualiserSoldeAsync();
@@ -81,16 +86,19 @@ namespace APCommun.VueModels
         {
             try
             {
-                Moi moi = await api.RecupererMoiAsync();
+                Moi moi = await authService.RecupererMoiAsync();
                 SoldeTexte = moi.Solde is decimal s ? "Votre solde : " + Affichage.Prix(s, Carte.Devise) : "";
             }
             catch { SoldeTexte = ""; }
         }
 
+        public string AvertissementCours => Textes.Achat_CoursPerime;
+
         public void Choisir(Offre offre)
         {
             if (OffreChoisie?.Id != offre.Id) cleAchat = null;   // nouvelle intention = nouvelle clé
             OffreChoisie = offre;
+            CoursPerime = Carte.EstPerime;   // EF023 : prévenir si le cours de référence n'est plus à jour
             Aller(1);
         }
 
@@ -118,12 +126,12 @@ namespace APCommun.VueModels
                 MontrerErreur(new ApiException(410, "Cette offre a expiré avant la confirmation."));
                 return;
             }
-            if (api.Profil != null && api.Profil.EstVendeur(OffreChoisie))
+            if (authService.Profil != null && authService.Profil.EstVendeur(OffreChoisie))
             {
                 MontrerErreur(new ApiException(400, "Vous ne pouvez pas acheter votre propre offre."));
                 return;
             }
-            if (api.Profil?.Solde is decimal solde && solde < OffreChoisie.Prix)
+            if (authService.Profil?.Solde is decimal solde && solde < OffreChoisie.Prix)
             {
                 MontrerErreur(new ApiException(402,
                     "Il vous manque " + Affichage.Prix(OffreChoisie.Prix - solde, OffreChoisie.Devise) + " pour acheter cette offre."));
@@ -132,8 +140,11 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
+                // Nouvelle intention : on relit l'offre avant de payer (elle a pu être vendue ou changer de prix).
+                // Nouvel essai après une réponse inconnue (clé gardée) : on renvoie la même demande sans relire.
+                if (cleAchat == null && !await OffreToujoursValideAsync()) return;
                 cleAchat ??= Guid.NewGuid().ToString("N");
-                Recu = await api.AcheterAsync(OffreChoisie, Carte, cleAchat);
+                Recu = await transactionService.AcheterAsync(OffreChoisie, Carte, cleAchat);
                 cleAchat = null;   // succès : l'intention est terminée
                 Aller(2);
                 await ActualiserSoldeAsync();
@@ -152,6 +163,42 @@ namespace APCommun.VueModels
             finally { EstOccupe = false; }
         }
 
+        /// <summary>
+        /// Resynchronisation avant paiement : l'offre existe-t-elle encore, au même prix ?
+        /// Évite d'acheter sur une information périmée (section 7.3).
+        /// </summary>
+        private async Task<bool> OffreToujoursValideAsync()
+        {
+            if (OffreChoisie == null) return false;
+            try
+            {
+                List<Offre> fraiches = await catalogueService.RecupererOffresAsync(Carte);
+                Offre? actuelle = fraiches.FirstOrDefault(o => o.Id == OffreChoisie.Id);
+                Offres = new ObservableCollection<Offre>(fraiches);
+                AucuneOffre = fraiches.Count == 0;
+
+                if (actuelle == null)
+                {
+                    OffreChoisie = null;
+                    MontrerErreur(new ApiException(409, Textes.Achat_OffreDisparue));
+                    return false;
+                }
+                if (actuelle.Prix != OffreChoisie.Prix)
+                {
+                    string ancien = OffreChoisie.PrixAffiche;
+                    OffreChoisie = actuelle;
+                    MontrerErreur(new ApiException(409, string.Format(Textes.Achat_PrixChange, ancien, actuelle.PrixAffiche)));
+                    return false;
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                MontrerErreur(ex);   // réseau coupé : on n'achète pas à l'aveugle
+                return false;
+            }
+        }
+
         [RelayCommand]
         private async Task ReserverAsync()
         {
@@ -159,7 +206,7 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
-                Reservation = await api.ReserverAsync(OffreChoisie);
+                Reservation = await transactionService.ReserverAsync(OffreChoisie);
                 Aller(4);
             }
             catch (Exception ex) { MontrerErreur(ex); }

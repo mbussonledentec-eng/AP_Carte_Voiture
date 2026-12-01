@@ -85,7 +85,7 @@ namespace APCommun.Services
                 DisplayName = Texte(u, "displayName", "name"),
                 Solde = Nombre(u, "balance", "solde", "credits")
             };
-            Session.Instance.MettreAJour(Profil);   // met à jour le solde en haut à droite
+            session.MettreAJour(Profil);   // met à jour le solde en haut à droite
             return Profil;
         }
         #endregion

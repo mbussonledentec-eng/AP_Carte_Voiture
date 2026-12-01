@@ -63,17 +63,23 @@ Architecture **MVVM** avec **injection de dépendances** (section 13 du cahier d
 ```
 APCommun/
 ├── Models/        Entités et objets d'échange (Carte, CoursCarte, Offre, Reservation, OrdreAuto…)
-├── Services/      IServiceApi / ServiceApi (REST), ITempsReel / ServiceTempsReel (SignalR),
-│                  Session (joueur connecté), ConfigurationApi, Journal
+├── Services/      Interfaces par domaine + ServiceApi (REST), ITempsReel / ServiceTempsReel (SignalR),
+│                  ISession / Session (joueur connecté), ConfigurationApi, Journal, Textes, ServiceTheme
 ├── VueModels/     Un ViewModel par écran (logique, états, commandes)
 ├── Vues/          Pages XAML (affichage seulement) et composants (BarreTitre, BarreNavigation)
 ├── docs/          Guide utilisateur, procédure de démonstration, analyse de sécurité
 └── MauiProgram.cs Enregistrement des services, ViewModels et pages
 ```
 
-- **Injection de dépendances** : `MauiProgram.cs` enregistre les services (singleton), les ViewModels
-  et les pages (transient). Une page reçoit son ViewModel par son constructeur ; un ViewModel reçoit
-  `IServiceApi` et `ITempsReel`. On peut donc remplacer l'API par un double de test.
+- **Injection de dépendances** : `MauiProgram.cs` enregistre les services (singleton), les ViewModels,
+  les pages et `AppShell` (transient). Aucun code ne va chercher un service tout seul
+  (plus de `ServiceApi.Instance`) : tout arrive par les constructeurs.
+- **Interfaces par domaine** : `IAuthentificationService`, `ICatalogueService`, `ITransactionService`,
+  `IOrdreService`, `IActiviteService` (toutes dans `Services/IServiceApi.cs`, implémentées par `ServiceApi`).
+  Chaque ViewModel ne reçoit que celles qu'il utilise : par exemple `HistoriqueViewModel` ne reçoit que
+  `IActiviteService`. Pour un test, on remplace cette petite interface par un double.
+- **Session** : `ISession` (solde, nom, bandeaux) est injectée dans le code ; les vues XAML lisent la même
+  instance avec `{x:Static services:Session.Instance}`, car une vue XAML n'a pas de constructeur injecté.
 - **Code-behind minimal** : les pages ne contiennent pas de logique métier ni d'appel réseau.
 - **Montants en `decimal`** (RM012) : le JSON est lu avec `FloatParseHandling.Decimal`.
 - **Dates** : reçues en UTC, affichées dans le fuseau de l'appareil (RM011).
@@ -96,7 +102,10 @@ APCommun/
 - La connexion est coupée quand l'application passe en arrière-plan, puis relancée au retour.
 - Un événement plus ancien que la valeur affichée (numéro de version) est ignoré.
 - **Secours** : si le temps réel est coupé, la fiche relit le cours toutes les 10 s par REST et
-  affiche « ⚠ Cours périmé » au-delà de 60 s sans valeur récente.
+  affiche « ⚠ Cours périmé » au-delà de 60 s sans valeur récente (délai réglé dans `ConfigurationApi`).
+- **Périmé partout (EF023)** : le Marché affiche un badge « ⚠ Périmé » sur une carte dont le cours a plus
+  de 60 s (réévalué toutes les 10 s) ; l'écran d'achat prévient aussi, et relit l'offre juste avant de payer
+  (toujours disponible ? même prix ?) pour ne jamais acheter sur une information périmée.
 
 ## 6. Fonctionnalités et exigences couvertes
 
@@ -112,7 +121,7 @@ APCommun/
 | Historique (global, ou d'une seule carte depuis le garage) | EF054, EF062 |
 | Notifications | EF063, EF064 |
 | Cadeau | EF060, EF061, RM009 |
-| Paramètres | EF004, UX008 (thème clair / sombre), compte, état des connexions, données de l'appareil |
+| Paramètres | UX008 (changer le thème), EF004 (déconnexion) |
 
 ## 7. Limitations connues
 

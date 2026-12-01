@@ -23,13 +23,15 @@ namespace APCommun.VueModels
         };
         public IReadOnlyList<string> Tris => OptionsTri;
 
-        private readonly IServiceApi serviceApi;
+        private readonly IAuthentificationService authService;
+        private readonly ICatalogueService catalogueService;
         private readonly ITempsReel tempsReel;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public CarteListeViewModel(IServiceApi serviceApi, ITempsReel tempsReel)
+        public CarteListeViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITempsReel tempsReel)
         {
-            this.serviceApi = serviceApi;
+            this.authService = authService;
+            this.catalogueService = catalogueService;
             this.tempsReel = tempsReel;
         }
         private readonly List<Carte> toutes = new();
@@ -56,6 +58,7 @@ namespace APCommun.VueModels
 
         // ───────────── Temps réel (EF021 : cours à jour sans rechargement) ─────────────
         private bool actif;
+        private CancellationTokenSource? arretFraicheur;
 
         /// <summary>Appelé quand la page s'affiche.</summary>
         public void Activer()
@@ -64,6 +67,22 @@ namespace APCommun.VueModels
             actif = true;
             tempsReel.CoursMisAJour += OnCoursMisAJour;
             tempsReel.Resynchronisation += OnResynchronisation;
+
+            arretFraicheur = new CancellationTokenSource();
+            _ = SurveillerFraicheurAsync(arretFraicheur.Token);
+        }
+
+        // EF023 : un cours vieillit même sans nouvel événement → badge « périmé » réévalué toutes les 10 s.
+        // La boucle reprend sur le thread d'interface (la page l'a démarrée depuis OnAppearing).
+        private async Task SurveillerFraicheurAsync(CancellationToken jeton)
+        {
+            try
+            {
+                using PeriodicTimer minuteur = new(TimeSpan.FromSeconds(10));
+                while (await minuteur.WaitForNextTickAsync(jeton))
+                    foreach (Carte c in toutes) c.ReevaluerFraicheur();
+            }
+            catch (OperationCanceledException) { /* page quittée */ }
         }
 
         /// <summary>Appelé quand la page disparaît (ENF010).</summary>
@@ -73,6 +92,9 @@ namespace APCommun.VueModels
             actif = false;
             tempsReel.CoursMisAJour -= OnCoursMisAJour;
             tempsReel.Resynchronisation -= OnResynchronisation;
+
+            arretFraicheur?.Cancel();
+            arretFraicheur = null;
         }
 
         private void OnCoursMisAJour(object? sender, CoursRecu cours)
@@ -90,7 +112,7 @@ namespace APCommun.VueModels
             if (EstOccupe || toutes.Count == 0) return;
             try
             {
-                List<Carte> fraiches = await serviceApi.RecupererCartesAsync();
+                List<Carte> fraiches = await catalogueService.RecupererCartesAsync();
                 foreach (Carte f in fraiches)
                 {
                     Carte? existante = toutes.FirstOrDefault(c => c.Id == f.Id);
@@ -122,7 +144,7 @@ namespace APCommun.VueModels
                 EstOccupe = true;
                 Message = "";
 
-                if (!await serviceApi.AssurerAuthentificationAsync())
+                if (!await authService.AssurerAuthentificationAsync())
                 {
                     Message = "Connexion à l'API impossible.";
                     return;
@@ -132,7 +154,7 @@ namespace APCommun.VueModels
                 int page = 1, totalPages = 1;
                 while (page <= totalPages)
                 {
-                    var (items, total) = await serviceApi.RecupererPageCartesAsync(page, TaillePageApi);
+                    var (items, total) = await catalogueService.RecupererPageCartesAsync(page, TaillePageApi);
                     toutes.AddRange(items);
                     totalPages = total;
 

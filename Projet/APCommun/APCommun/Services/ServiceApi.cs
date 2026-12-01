@@ -12,7 +12,8 @@ namespace APCommun.Services
     /// <summary>
     /// Client REST de l'API (implémente <see cref="IServiceApi"/>).
     /// Une seule instance pour toute l'application : elle est enregistrée dans l'injection
-    /// de dépendances (MauiProgram) et fournie aux ViewModels par leur constructeur.
+    /// de dépendances (MauiProgram) et fournie aux ViewModels par leur constructeur,
+    /// sous la forme de petites interfaces par domaine (IAuthentificationService, ICatalogueService…).
     /// </summary>
     public partial class ServiceApi : IServiceApi
     {
@@ -23,23 +24,22 @@ namespace APCommun.Services
         #endregion
 
         #region Attributs
-        private static ServiceApi instance = new ServiceApi();
-        private HttpClient client;
-        private Uri urlBase;
+        private readonly HttpClient client;
+        private readonly Uri urlBase;
+        private readonly ISession session;
         private string jeton = string.Empty;
         private string jetonRenouvellement = string.Empty;
         private const string CleStockageJeton = "auth.access";
         private const string CleStockageRenouvellement = "auth.refresh";
         #endregion
 
-        private ServiceApi()
+        // Créé par l'injection de dépendances (MauiProgram), qui fournit la session (solde, bandeaux).
+        public ServiceApi(ISession session)
         {
-            client = new HttpClient();
+            this.session = session;
+            client = new HttpClient { Timeout = ConfigurationApi.DelaiRequete };
             urlBase = new Uri(ConfigurationApi.UrlBase);
-            client.Timeout = ConfigurationApi.DelaiRequete;
         }
-
-        public static ServiceApi Instance => instance;
 
         public bool EstAuthentifie => !string.IsNullOrWhiteSpace(jeton);
 

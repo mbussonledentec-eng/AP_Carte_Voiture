@@ -81,5 +81,4 @@ En cas de problème (solde insuffisant, offre expirée, offre déjà vendue), un
 
 - **Plus → Historique** : achats, ventes, réservations et cadeaux, avec date, montant et statut.
 - **Plus → Notifications** : activité du compte, avec **Marquer comme lue**.
-- **Plus → Paramètres** : compte, **Changer le thème** (clair ou sombre, choix mémorisé), état des connexions,
-  données gardées sur l'appareil et déconnexion.
+- **Plus → Paramètres** : **Changer le thème** (clair ou sombre, choix mémorisé) et **Déconnexion**.

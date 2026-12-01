@@ -155,6 +155,10 @@
                                     <!-- Variation : flèche + signe, pas seulement la couleur (UX003) -->
                                     <Label Text="{Binding VariationAffichee}" FontSize="11" FontAttributes="Bold"
                                            TextColor="{Binding VariationColor}" />
+                                    <!-- EF023 : cours non rafraîchi depuis plus de 60 s -->
+                                    <Label Text="{x:Static services:Textes.Cours_PerimeCourt}" IsVisible="{Binding EstPerime}"
+                                           FontSize="11" FontAttributes="Bold" TextColor="{DynamicResource TexteAlerte}"
+                                           SemanticProperties.Description="{x:Static services:Textes.Cours_Perime}" />
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>

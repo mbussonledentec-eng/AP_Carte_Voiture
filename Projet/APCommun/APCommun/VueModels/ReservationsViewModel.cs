@@ -8,13 +8,13 @@ namespace APCommun.VueModels
 {
     public partial class ReservationsViewModel : ObservableObject
     {
-        private readonly IServiceApi api;
+        private readonly ITransactionService transactionService;
         private readonly ITempsReel tempsReel;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public ReservationsViewModel(IServiceApi api, ITempsReel tempsReel)
+        public ReservationsViewModel(ITransactionService transactionService, ITempsReel tempsReel)
         {
-            this.api = api;
+            this.transactionService = transactionService;
             this.tempsReel = tempsReel;
         }
         private readonly HashSet<string> expireesSignalees = new();   // évite de recharger en boucle
@@ -34,7 +34,7 @@ namespace APCommun.VueModels
             {
                 EstOccupe = true;
                 Message = "";
-                var liste = await api.RecupererReservationsAsync();
+                var liste = await transactionService.RecupererReservationsAsync();
                 Reservations = new ObservableCollection<Reservation>(liste);
                 // Celles déjà expirées au chargement ont leur état serveur : pas besoin de recharger.
                 foreach (Reservation r in liste.Where(r => r.Expiree)) expireesSignalees.Add(r.Id);
@@ -98,7 +98,7 @@ namespace APCommun.VueModels
             try
             {
                 Message = "";
-                await api.AnnulerReservationAsync(reservation);
+                await transactionService.AnnulerReservationAsync(reservation);
                 reservation.StatutBrut = "cancelled";
                 reservation.Actualiser();
             }

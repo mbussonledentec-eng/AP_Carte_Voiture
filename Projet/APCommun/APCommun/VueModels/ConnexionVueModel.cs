@@ -10,13 +10,13 @@ public partial class ConnexionVueModel : ObservableObject
 {
     #region Attributs
 
-    private readonly IServiceApi serviceApi;
+    private readonly IAuthentificationService authService;
     private readonly ITempsReel tempsReel;
 
     // Services fournis par l'injection de dépendances (MauiProgram)
-    public ConnexionVueModel(IServiceApi serviceApi, ITempsReel tempsReel)
+    public ConnexionVueModel(IAuthentificationService authService, ITempsReel tempsReel)
     {
-        this.serviceApi = serviceApi;
+        this.authService = authService;
         this.tempsReel = tempsReel;
     }
 
@@ -62,7 +62,7 @@ public partial class ConnexionVueModel : ObservableObject
         Message = "";
         try
         {
-            await serviceApi.SeConnecterAsync(Identifiant.Trim(), MotDePasse);
+            await authService.SeConnecterAsync(Identifiant.Trim(), MotDePasse);
             MotDePasse = "";
             await tempsReel.DemarrerAsync();   // section 7.2 : connexion temps réel après authentification
             // Ouvre l'application (barre d'onglets), onglet Marché.
@@ -81,11 +81,11 @@ public partial class ConnexionVueModel : ObservableObject
     /// <summary>REC01 : au lancement, reprend la session mémorisée sans repasser par le formulaire.</summary>
     public async Task RestaurerSessionAsync()
     {
-        if (EstOccupe || serviceApi.EstAuthentifie) return;
+        if (EstOccupe || authService.EstAuthentifie) return;
         EstOccupe = true;
         try
         {
-            if (await serviceApi.RestaurerSessionAsync())
+            if (await authService.RestaurerSessionAsync())
             {
                 await tempsReel.DemarrerAsync();
                 await Shell.Current.GoToAsync("//CartePage");

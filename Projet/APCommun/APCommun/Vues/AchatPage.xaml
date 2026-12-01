@@ -63,6 +63,8 @@
                     <Grid ColumnDefinitions="*,Auto"><Label Text="Vendeur" Style="{StaticResource TuileTitre}" /><Label Grid.Column="1" Text="{Binding OffreChoisie.Vendeur}" TextColor="{DynamicResource TextePrincipal}" /></Grid>
                     <Grid ColumnDefinitions="*,Auto"><Label Text="Validité" Style="{StaticResource TuileTitre}" /><Label Grid.Column="1" Text="{Binding OffreChoisie.ExpirationAffichee}" TextColor="{DynamicResource TextePrincipal}" /></Grid>
                     <Label Text="{Binding SoldeTexte}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
+                    <Label Text="{Binding AvertissementCours}" IsVisible="{Binding CoursPerime}"
+                           TextColor="{DynamicResource TexteAlerte}" FontSize="12" FontAttributes="Bold" />
                     <BoxView HeightRequest="1" Color="{DynamicResource Bordure}" />
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Text="Total à payer" TextColor="{DynamicResource TexteSecondaire}" VerticalOptions="Center" />

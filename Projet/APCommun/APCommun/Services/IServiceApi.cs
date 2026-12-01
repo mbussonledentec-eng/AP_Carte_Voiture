@@ -3,18 +3,16 @@ using System.Collections.ObjectModel;
 
 namespace APCommun.Services
 {
-    /// <summary>
-    /// Contrat du client REST de l'API (section 13 : services derrière des interfaces testables).
-    /// Les ViewModels ne connaissent que cette interface : on peut la remplacer par un double de test
-    /// ou par un serveur simulé sans toucher au code des écrans.
-    /// Implémentation : <see cref="ServiceApi"/>.
-    /// </summary>
-    public interface IServiceApi
+    // Contrats du client REST (section 13 : services derrière des interfaces testables).
+    // Un écran ne dépend que du domaine dont il a besoin : pour le tester, on remplace
+    // seulement cette petite interface par un double, et non une API de 35 méthodes.
+    // Implémentation unique : ServiceApi.
+
+    /// <summary>Connexion, session, profil et solde.</summary>
+    public interface IAuthentificationService
     {
-        #region Session
         bool EstAuthentifie { get; }
         Moi? Profil { get; }
-        Dictionary<Guid, Carte> CartesConnues { get; }
 
         Task SeConnecterAsync(string identifiant, string motDePasse);
         Task InscriptionAsync(string username, string displayName, string password);
@@ -23,26 +21,32 @@ namespace APCommun.Services
         void Deconnexion();
         Task<Moi> RecupererMoiAsync();
 
+        /// <summary>Relit le solde affiché en haut à droite (au plus une fois toutes les 5 secondes).</summary>
+        Task ActualiserSoldeAsync();
+
         /// <summary>Jeton d'accès valide (renouvelé si besoin), utilisé par le canal temps réel.</summary>
         Task<string?> ObtenirJetonAsync();
-        #endregion
+    }
 
-        #region Catalogue et fiche
+    /// <summary>Catalogue, fiche d'une carte, cours et offres.</summary>
+    public interface ICatalogueService
+    {
+        Dictionary<Guid, Carte> CartesConnues { get; }
         Task<(List<Carte> Items, int TotalPages)> RecupererPageCartesAsync(int page, int taille = 20);
         Task<List<Carte>> RecupererCartesAsync();
         Task<DetailCarte> RecupererDetailAsync(Carte carte);
         Task<CoursCarte?> RecupererCoursAsync(Guid idCarte);
         Task<List<Offre>> RecupererOffresAsync(Carte carte);
-        #endregion
+    }
 
-        #region Achat et réservation
+    /// <summary>Achat, réservation, portefeuille et vente.</summary>
+    public interface ITransactionService
+    {
         Task<Recu> AcheterAsync(Offre offre, Carte? carte, string cleIdempotence);
         Task<Reservation> ReserverAsync(Offre offre);
         Task<List<Reservation>> RecupererReservationsAsync();
         Task AnnulerReservationAsync(Reservation r);
-        #endregion
 
-        #region Portefeuille et vente
         Task<List<PositionPortefeuille>> RecupererPortefeuilleAsync();
         Task<Dictionary<string, decimal>> RecupererCoutsAchatAsync();
         Task<ObservableCollection<CartePossedee>> RecupererCartesPossedeesAsync();
@@ -50,20 +54,28 @@ namespace APCommun.Services
         Task CreerOffreAsync(PositionPortefeuille position, decimal prix);
         Task ModifierOffreAsync(Offre offre, decimal prix);
         Task SupprimerOffreAsync(Offre offre);
-        #endregion
+    }
 
-        #region Ordres automatiques
+    /// <summary>Ordres automatiques (achat / vente à seuil).</summary>
+    public interface IOrdreService
+    {
         Task<List<OrdreAuto>> RecupererOrdresAsync();
         Task CreerOrdreAsync(Carte carte, PositionPortefeuille? copie, bool achat, decimal seuil, DateTime expiration);
         Task ModifierOrdreAsync(OrdreAuto ordre, decimal seuil, DateTime expiration);
         Task AnnulerOrdreAsync(OrdreAuto ordre);
-        #endregion
+    }
 
-        #region Activité et cadeau
+    /// <summary>Historique, notifications et cadeaux.</summary>
+    public interface IActiviteService
+    {
         Task<List<LigneHistorique>> RecupererHistoriqueAsync();
         Task<List<NotificationApi>> RecupererNotificationsAsync();
         Task MarquerNotificationLueAsync(NotificationApi notification);
         Task OffrirCarteAsync(PositionPortefeuille position, string destinataire, string cleIdempotence);
-        #endregion
+    }
+
+    /// <summary>Ensemble des contrats, implémenté par ServiceApi (utilisé seulement pour l'enregistrement).</summary>
+    public interface IServiceApi : IAuthentificationService, ICatalogueService, ITransactionService, IOrdreService, IActiviteService
+    {
     }
 }

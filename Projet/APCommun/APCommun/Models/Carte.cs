@@ -1,3 +1,4 @@
+using APCommun.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
@@ -78,6 +79,7 @@ namespace APCommun.Models
                 OnPropertyChanged(nameof(PrixAffiche));
                 OnPropertyChanged(nameof(VariationAffichee));
                 OnPropertyChanged(nameof(VariationColor));
+                OnPropertyChanged(nameof(EstPerime));
             }
         }
         #endregion
@@ -97,6 +99,14 @@ namespace APCommun.Models
 
         [JsonIgnore]
         public string PrixAffiche => Affichage.Prix(Prix, Devise);
+
+        /// <summary>EF023 : le cours affiché date de plus de 60 s (aucune valeur récente du serveur).</summary>
+        [JsonIgnore]
+        public bool EstPerime =>
+            Cours?.Horodatage is DateTimeOffset h && DateTimeOffset.UtcNow - h > ConfigurationApi.DelaiPeremption;
+
+        /// <summary>Appelée régulièrement par la liste : l'âge du cours change même sans nouvel événement.</summary>
+        public void ReevaluerFraicheur() => OnPropertyChanged(nameof(EstPerime));
 
         /// <summary>Variation du cours en % (fournie par le serveur), ex. « ▲ +0,11 % ».</summary>
         [JsonIgnore]

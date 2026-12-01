@@ -21,5 +21,8 @@ namespace APCommun.Services
 
         /// <summary>Délai maximum d'une requête HTTP.</summary>
         public static readonly TimeSpan DelaiRequete = TimeSpan.FromSeconds(15);
+
+        /// <summary>EF023 : au-delà, un cours non rafraîchi est présenté comme périmé (liste, fiche, achat).</summary>
+        public static readonly TimeSpan DelaiPeremption = TimeSpan.FromSeconds(60);
     }
 }

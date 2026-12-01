@@ -13,13 +13,13 @@ namespace APCommun.VueModels
     public partial class GarageViewModel : ObservableObject
     {
         #region Attributs
-        private readonly IServiceApi api;
+        private readonly ITransactionService transactionService;
         private readonly ITempsReel tempsReel;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public GarageViewModel(IServiceApi api, ITempsReel tempsReel)
+        public GarageViewModel(ITransactionService transactionService, ITempsReel tempsReel)
         {
-            this.api = api;
+            this.transactionService = transactionService;
             this.tempsReel = tempsReel;
         }
 
@@ -51,12 +51,12 @@ namespace APCommun.VueModels
             Message = "";
             try
             {
-                List<PositionPortefeuille> positions = await api.RecupererPortefeuilleAsync();
+                List<PositionPortefeuille> positions = await transactionService.RecupererPortefeuilleAsync();
 
                 // Coûts absents du portefeuille → on les cherche dans l'historique des transactions.
                 if (positions.Any(p => p.CoutAcquisition == null))
                 {
-                    Dictionary<string, decimal> couts = await api.RecupererCoutsAchatAsync();
+                    Dictionary<string, decimal> couts = await transactionService.RecupererCoutsAchatAsync();
                     foreach (PositionPortefeuille p in positions)
                         if (p.CoutAcquisition == null && couts.TryGetValue(p.Id, out decimal c))
                             p.CoutAcquisition = c * p.Quantite;

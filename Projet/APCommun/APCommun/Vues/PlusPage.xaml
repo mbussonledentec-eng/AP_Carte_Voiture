@@ -58,10 +58,6 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
 
-            <Button Text="Se déconnecter" Style="{StaticResource BoutonDanger}" Margin="0,14,0,0"
-                    MinimumHeightRequest="48"
-                    SemanticProperties.Hint="Ferme la session et efface les données privées de l'appareil"
-                    Clicked="OnDeconnexion" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

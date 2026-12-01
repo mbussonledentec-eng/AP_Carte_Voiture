@@ -10,67 +10,26 @@
     BackgroundColor="{DynamicResource FondPage}"
     Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="16,4,16,30" Spacing="12" MaximumWidthRequest="720">
+    <VerticalStackLayout Padding="20" Spacing="15" MaximumWidthRequest="720">
 
-            <Label Text="{x:Static services:Textes.Titre_Parametres}" Style="{StaticResource Titre}" SemanticProperties.HeadingLevel="Level1" />
+        <Label Text="{x:Static services:Textes.Titre_Parametres}" Style="{StaticResource Titre}"
+               SemanticProperties.HeadingLevel="Level1" />
 
-            <!-- Compte -->
-            <Label Text="Mon compte" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
-            <Border Style="{StaticResource Tuile}" Padding="16">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="{Binding NomCompte}" TextColor="{DynamicResource TextePrincipal}" FontSize="17" FontAttributes="Bold" />
-                    <Label Text="{Binding IdentifiantCompte}" TextColor="{DynamicResource TexteSecondaire}" FontSize="13" />
-                    <Label Text="{Binding SoldeTexte, StringFormat='Solde : {0}'}" TextColor="{DynamicResource Accent}" FontSize="15" FontAttributes="Bold" />
-                </VerticalStackLayout>
-            </Border>
+        <!-- Thème clair / sombre (UX008) -->
+        <Label Text="{Binding TexteTheme}" TextColor="{DynamicResource TexteSecondaire}" FontSize="14" />
+        <Button Text="Changer le thème"
+                Command="{Binding ChangerThemeCommand}"
+                Style="{StaticResource BoutonSecondaire}"
+                MinimumHeightRequest="48"
+                SemanticProperties.Hint="Passe du thème sombre au thème clair, ou l'inverse" />
 
-            <!-- Apparence (UX008) -->
-            <Label Text="Apparence" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
-            <Border Style="{StaticResource Tuile}" Padding="16">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="{Binding TexteTheme}" TextColor="{DynamicResource TextePrincipal}" FontSize="14" />
-                    <Button Text="Changer le thème"
-                            Command="{Binding ChangerThemeCommand}"
-                            Style="{StaticResource BoutonSecondaire}"
-                            MinimumHeightRequest="48"
-                            SemanticProperties.Hint="Passe du thème sombre au thème clair, ou l'inverse" />
-                </VerticalStackLayout>
-            </Border>
+        <!-- Déconnexion (EF004) -->
+        <Button Text="Déconnexion"
+                Command="{Binding SeDeconnecterCommand}"
+                Style="{StaticResource BoutonDanger}"
+                MinimumHeightRequest="48"
+                SemanticProperties.Hint="Ferme la session et efface les données privées de l'appareil" />
 
-            <!-- Connexions -->
-            <Label Text="Connexions" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
-            <Border Style="{StaticResource Tuile}" Padding="16">
-                <VerticalStackLayout Spacing="6">
-                    <Label Text="{Binding ReseauTexte}" TextColor="{DynamicResource TextePrincipal}" FontSize="14" />
-                    <Label Text="{Binding TempsReelTexte}" TextColor="{DynamicResource TextePrincipal}" FontSize="14" />
-                    <Label Text="{Binding AdresseApi, StringFormat='Serveur : {0}'}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- Données conservées sur l'appareil (section 12) -->
-            <Label Text="Données sur cet appareil" Style="{StaticResource Section}" SemanticProperties.HeadingLevel="Level2" />
-            <Border Style="{StaticResource Tuile}" Padding="16">
-                <VerticalStackLayout Spacing="6">
-                    <Label TextColor="{DynamicResource TexteDoux}" FontSize="13"
-                           Text="• Jetons de connexion : stockage sécurisé du système, effacés à la déconnexion." />
-                    <Label TextColor="{DynamicResource TexteDoux}" FontSize="13"
-                           Text="• Réservations créées sur cet appareil : propres à votre compte, effacées à la déconnexion." />
-                    <Label TextColor="{DynamicResource TexteDoux}" FontSize="13"
-                           Text="• Aucun mot de passe n'est enregistré sur l'appareil." />
-                </VerticalStackLayout>
-            </Border>
-
-            <Button Text="Se déconnecter"
-                    Command="{Binding SeDeconnecterCommand}"
-                    Style="{StaticResource BoutonDanger}"
-                    MinimumHeightRequest="48"
-                    Margin="0,14,0,0"
-                    SemanticProperties.Hint="Ferme la session et efface les données privées de l'appareil" />
-
-            <ActivityIndicator IsRunning="{Binding EstOccupe}" IsVisible="{Binding EstOccupe}" Color="#7C5CFF" />
-
-            <Label Text="{Binding Version}" TextColor="{DynamicResource TexteDiscret}" FontSize="11" HorizontalOptions="Center" />
-        </VerticalStackLayout>
-    </ScrollView>
+        <ActivityIndicator IsRunning="{Binding EstOccupe}" IsVisible="{Binding EstOccupe}" Color="#7C5CFF" />
+    </VerticalStackLayout>
 </ContentPage>

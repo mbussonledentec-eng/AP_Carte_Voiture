@@ -5,9 +5,11 @@ namespace APCommun.Services
 {
     /// <summary>
     /// Joueur connecté : nom et solde, affichés en haut à droite de chaque page (BarreTitre).
-    /// Une seule instance pour toute l'application.
+    /// Une seule instance pour toute l'application : le code la reçoit par l'injection de
+    /// dépendances (ISession) ; le XAML la lit avec {x:Static services:Session.Instance},
+    /// car une vue XAML n'a pas de constructeur injecté. C'est le même objet.
     /// </summary>
-    public partial class Session : ObservableObject
+    public partial class Session : ObservableObject, ISession
     {
         #region Attributs
         private static Session instance = new Session();
@@ -56,14 +58,8 @@ namespace APCommun.Services
             derniereMiseAJour = DateTime.Now;
         }
 
-        /// <summary>Relit le solde (au plus une fois toutes les 5 secondes).</summary>
-        public async Task ActualiserAsync()
-        {
-            if (!ServiceApi.Instance.EstAuthentifie) return;
-            if (DateTime.Now - derniereMiseAJour < TimeSpan.FromSeconds(5)) return;
-            try { await ServiceApi.Instance.RecupererMoiAsync(); }
-            catch { /* le solde garde sa dernière valeur */ }
-        }
+        /// <summary>Vrai si le solde n'a pas été relu depuis <paramref name="delai"/> (la lecture est faite par IAuthentificationService).</summary>
+        public bool ActualisationDue(TimeSpan delai) => DateTime.Now - derniereMiseAJour >= delai;
 
         /// <summary>
         /// Met à jour le bandeau d'état. Texte + symbole, pas seulement une couleur (UX003).

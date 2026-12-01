@@ -1,5 +1,3 @@
-using APCommun.Services;
-
 namespace APCommun.Vues;
 
 public record EntreeMenu(string Emoji, string Titre, string Resume, string Details, string? Route = null);
@@ -15,30 +13,14 @@ public partial class PlusPage : ContentPage
             "Sélection d'une carte · choix du bénéficiaire · confirmation du transfert", nameof(CadeauPage)),
         new("🔔", "Notifications", "Activité de votre compte",
             "Notifications reçues · ordre exécuté · achat effectué · vente effectuée · cadeau reçu · réservation expirée", nameof(NotificationsPage)),
-        new("⚙️", "Paramètres", "Compte, connexions, données de l'appareil",
-            "Gestion du compte · état des connexions · déconnexion", nameof(ParametresPage)),
+        new("⚙️", "Paramètres", "Thème, déconnexion",
+            "Changer le thème · déconnexion", nameof(ParametresPage)),
     };
 
-    private readonly IServiceApi api;
-    private readonly ITempsReel tempsReel;
-
-    // Services fournis par l'injection de dépendances (MauiProgram)
-    public PlusPage(IServiceApi api, ITempsReel tempsReel)
+    public PlusPage()
     {
         InitializeComponent();
-        this.api = api;
-        this.tempsReel = tempsReel;
         BindingContext = this;
-    }
-
-    private async void OnDeconnexion(object? sender, EventArgs e)
-    {
-        bool confirme = await DisplayAlertAsync("Déconnexion", "Voulez-vous vous déconnecter ?", "Oui", "Non");
-        if (!confirme) return;
-
-        await tempsReel.ArreterAsync();
-        api.Deconnexion();   // EF004 : jetons et cache privé effacés
-        await Shell.Current.GoToAsync("//Connexion");
     }
 
     private async void OnEntreeTapped(object? sender, TappedEventArgs e)

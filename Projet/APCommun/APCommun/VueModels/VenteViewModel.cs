@@ -11,12 +11,12 @@ namespace APCommun.VueModels
         private static readonly Color Rouge = Color.FromArgb("#F87171");
         private static readonly Color Vert = Color.FromArgb("#34D399");
 
-        private readonly IServiceApi api;
+        private readonly ITransactionService transactionService;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public VenteViewModel(IServiceApi api)
+        public VenteViewModel(ITransactionService transactionService)
         {
-            this.api = api;
+            this.transactionService = transactionService;
         }
         private Offre? offreEnEdition;
 
@@ -63,7 +63,7 @@ namespace APCommun.VueModels
                 Message = "";
                 try
                 {
-                    var pos = await api.RecupererPortefeuilleAsync();
+                    var pos = await transactionService.RecupererPortefeuilleAsync();
                     Positions = new ObservableCollection<PositionPortefeuille>(pos);
                 }
                 catch (Exception ex) { Erreur(ex); }
@@ -92,12 +92,12 @@ namespace APCommun.VueModels
                 EstOccupe = true;
                 if (EnEdition && offreEnEdition != null)
                 {
-                    await api.ModifierOffreAsync(offreEnEdition, prix);
+                    await transactionService.ModifierOffreAsync(offreEnEdition, prix);
                     Info("Offre modifiée.");
                 }
                 else
                 {
-                    await api.CreerOffreAsync(PositionChoisie!, prix);
+                    await transactionService.CreerOffreAsync(PositionChoisie!, prix);
                     Info("Offre publiée sur le marché.");
                 }
                 ReinitialiserFormulaire();
@@ -112,7 +112,7 @@ namespace APCommun.VueModels
         {
             try
             {
-                var offres = await api.RecupererMesOffresAsync(Positions.Select(p => p.Carte));
+                var offres = await transactionService.RecupererMesOffresAsync(Positions.Select(p => p.Carte));
                 MesOffres = new ObservableCollection<Offre>(offres);
                 AucuneOffre = offres.Count == 0;
             }
@@ -161,7 +161,7 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
-                await api.SupprimerOffreAsync(offreASupprimer);
+                await transactionService.SupprimerOffreAsync(offreASupprimer);
                 Info("Offre supprimée.");
             }
             catch (Exception ex) { Erreur(ex); }

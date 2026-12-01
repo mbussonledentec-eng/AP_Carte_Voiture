@@ -61,10 +61,10 @@ cours en temps réel, transactions, ordres automatiques, portefeuille et cadeau.
 3. La carte quitte le garage du compte A ; l'historique et les notifications sont mis à jour.
 4. Tenter d'offrir une carte en vente : refus expliqué.
 
-### 8. Déconnexion (≈ 30 s) — EF004
+### 8. Paramètres : thème et déconnexion (≈ 30 s) — UX008, EF004
 
-1. **Plus → Paramètres** : montrer le compte, l'état des connexions et les données gardées sur l'appareil.
-2. **Se déconnecter** : retour à la connexion ; le bouton retour ne rouvre pas l'application.
+1. **Plus → Paramètres** : **Changer le thème** (clair / sombre).
+2. **Déconnexion** : retour à la connexion ; le bouton retour ne rouvre pas l'application.
 
 ## Si quelque chose ne marche pas pendant la démo
 

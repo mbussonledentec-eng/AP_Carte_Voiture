@@ -40,6 +40,10 @@
   <data name="Alerte_UnJoueur" xml:space="preserve"><value>un joueur</value></data>
   <data name="Alerte_ReservationExpiree" xml:space="preserve"><value>⏱ Une de vos réservations a expiré.</value></data>
   <data name="Cours_Perime" xml:space="preserve"><value>⚠ Cours périmé : dernière valeur connue, pas une valeur en direct. Nouvelle tentative…</value></data>
+  <data name="Cours_PerimeCourt" xml:space="preserve"><value>⚠ Périmé</value></data>
+  <data name="Achat_CoursPerime" xml:space="preserve"><value>⚠ Le cours de cette carte n'est plus à jour. Le prix de l'offre est revérifié avant l'achat.</value></data>
+  <data name="Achat_OffreDisparue" xml:space="preserve"><value>Cette offre n'est plus disponible : elle a été vendue, réservée ou retirée.</value></data>
+  <data name="Achat_PrixChange" xml:space="preserve"><value>Le prix de l'offre a changé : {0} → {1}. Vérifiez puis confirmez à nouveau.</value></data>
   <data name="Cours_EnDirect" xml:space="preserve"><value>● En direct (temps réel)</value></data>
   <data name="Cours_Secours" xml:space="preserve"><value>● À jour · temps réel indisponible, vérification toutes les {0} s</value></data>
   <data name="Cours_MisAJour" xml:space="preserve"><value>Mis à jour le {0}</value></data>

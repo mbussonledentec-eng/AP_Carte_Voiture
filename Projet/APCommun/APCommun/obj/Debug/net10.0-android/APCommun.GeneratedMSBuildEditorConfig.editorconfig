@@ -92,16 +92,6 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
-[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/AccueilPage.xaml]
-build_metadata.AdditionalFiles.GenKind = Xaml
-build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.AccueilPage.xaml
-build_metadata.AdditionalFiles.TargetPath = Vues\AccueilPage.xaml
-build_metadata.AdditionalFiles.RelativePath = Vues\AccueilPage.xaml
-build_metadata.AdditionalFiles.Inflator = SourceGen
-build_metadata.AdditionalFiles.NoWarn = 
-build_metadata.AdditionalFiles.EnableDiagnostics = 
-build_metadata.AdditionalFiles.LineInfo = 
-
 [C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/AchatPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.AchatPage.xaml

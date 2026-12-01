@@ -13,12 +13,12 @@ namespace APCommun.VueModels
     public partial class CarteVueModeles : ObservableObject
     {
         #region Instances
-        private readonly IServiceApi serviceApi;
+        private readonly ITransactionService transactionService;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public CarteVueModeles(IServiceApi serviceApi)
+        public CarteVueModeles(ITransactionService transactionService)
         {
-            this.serviceApi = serviceApi;
+            this.transactionService = transactionService;
         }
 
         [ObservableProperty]
@@ -56,7 +56,7 @@ namespace APCommun.VueModels
             {
                 CarteSelectionnee = null;
                 CartesPossedees =
-                    await serviceApi.RecupererCartesPossedeesAsync();
+                    await transactionService.RecupererCartesPossedeesAsync();
                 if (CartesPossedees.Count == 0)
                     Message = "Votre compte ne possède aucune carte.";
             }

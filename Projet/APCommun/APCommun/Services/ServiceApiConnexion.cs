@@ -75,7 +75,15 @@ namespace APCommun.Services
             identifiants = null;
             Profil = null;
             CartesConnues.Clear();   // cache isolé par compte (section 12)
-            Session.Instance.Vider();
+            session.Vider();
+        }
+
+        /// <summary>Relit le solde affiché en haut à droite (au plus une fois toutes les 5 secondes).</summary>
+        public async Task ActualiserSoldeAsync()
+        {
+            if (!EstAuthentifie || !session.ActualisationDue(TimeSpan.FromSeconds(5))) return;
+            try { await RecupererMoiAsync(); }
+            catch { /* le solde garde sa dernière valeur */ }
         }
         #endregion
     }

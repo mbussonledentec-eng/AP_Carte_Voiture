@@ -5,8 +5,12 @@ namespace APCommun
 {
     public partial class AppShell : Shell
     {
-        public AppShell()
+        private readonly IAuthentificationService authService;
+
+        // Créé par l'injection de dépendances (voir App.CreateWindow).
+        public AppShell(IAuthentificationService authService)
         {
+            this.authService = authService;
             InitializeComponent();
             // Pages ouvertes « par-dessus » un onglet
             Routing.RegisterRoute(nameof(InscriptionPage), typeof(InscriptionPage));
@@ -23,7 +27,7 @@ namespace APCommun
         protected override async void OnNavigated(ShellNavigatedEventArgs args)
         {
             base.OnNavigated(args);
-            await Session.Instance.ActualiserAsync();
+            await authService.ActualiserSoldeAsync();
         }
     }
 }

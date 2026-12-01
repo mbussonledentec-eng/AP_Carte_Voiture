@@ -26,14 +26,14 @@ namespace APCommun.Services
         #endregion
 
         #region Attributs
-        private readonly IServiceApi api;
+        private readonly IAuthentificationService api;
         private HubConnection? connexion;
         private CancellationTokenSource? arret;
         private readonly SemaphoreSlim verrou = new(1, 1);
         private EtatTempsReel etat = EtatTempsReel.Deconnecte;
         #endregion
 
-        public ServiceTempsReel(IServiceApi api)
+        public ServiceTempsReel(IAuthentificationService api)
         {
             this.api = api;
         }

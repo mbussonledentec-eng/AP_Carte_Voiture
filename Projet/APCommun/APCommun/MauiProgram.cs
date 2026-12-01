@@ -1,6 +1,7 @@
 ﻿using APCommun.Services;
 using APCommun.VueModels;
 using APCommun.Vues;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace APCommun
@@ -22,8 +23,24 @@ namespace APCommun
 
             // Services : une seule instance pour toute l'application.
             // Les ViewModels ne dépendent que des interfaces : on peut les remplacer par des doubles de test.
-            builder.Services.AddSingleton<IServiceApi>(ServiceApi.Instance);
+            // Joueur connecté (solde, bandeaux) : une seule instance, la même que celle lue par le XAML.
+            builder.Services.AddSingleton<ISession>(Session.Instance);
+
+            // Client REST : une seule instance, exposée par domaine. Un ViewModel ne reçoit que
+            // l'interface dont il a besoin : on peut la remplacer par un double de test.
+            builder.Services.AddSingleton<ServiceApi>();
+            builder.Services.AddSingleton<IServiceApi>(sp => sp.GetRequiredService<ServiceApi>());
+            builder.Services.AddSingleton<IAuthentificationService>(sp => sp.GetRequiredService<ServiceApi>());
+            builder.Services.AddSingleton<ICatalogueService>(sp => sp.GetRequiredService<ServiceApi>());
+            builder.Services.AddSingleton<ITransactionService>(sp => sp.GetRequiredService<ServiceApi>());
+            builder.Services.AddSingleton<IOrdreService>(sp => sp.GetRequiredService<ServiceApi>());
+            builder.Services.AddSingleton<IActiviteService>(sp => sp.GetRequiredService<ServiceApi>());
+
+            // Canal temps réel (SignalR)
             builder.Services.AddSingleton<ITempsReel, ServiceTempsReel>();
+
+            // Fenêtre principale (reçoit IAuthentificationService)
+            builder.Services.AddTransient<AppShell>();
 
             // ViewModels (un nouvel objet par page)
             builder.Services.AddTransient<ConnexionVueModel>();

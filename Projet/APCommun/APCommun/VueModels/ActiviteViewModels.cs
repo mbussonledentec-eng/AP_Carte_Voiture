@@ -34,12 +34,12 @@ namespace APCommun.VueModels
             }
         }
 
-        private readonly IServiceApi api;
+        private readonly IActiviteService activiteService;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public HistoriqueViewModel(IServiceApi api)
+        public HistoriqueViewModel(IActiviteService activiteService)
         {
-            this.api = api;
+            this.activiteService = activiteService;
         }
 
         [ObservableProperty] private ObservableCollection<LigneHistorique> lignes = new();
@@ -56,7 +56,7 @@ namespace APCommun.VueModels
             {
                 EstOccupe = true;
                 Message = "";
-                List<LigneHistorique> liste = await api.RecupererHistoriqueAsync();
+                List<LigneHistorique> liste = await activiteService.RecupererHistoriqueAsync();
 
                 // EF054 : seulement les opérations de la carte choisie dans le garage
                 if (filtreCarte is Guid carte)
@@ -76,13 +76,13 @@ namespace APCommun.VueModels
     // ---------------------------------------------------------------- Notifications (EF063, EF064)
     public partial class NotificationsViewModel : ObservableObject
     {
-        private readonly IServiceApi api;
+        private readonly IActiviteService activiteService;
         private readonly ITempsReel tempsReel;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public NotificationsViewModel(IServiceApi api, ITempsReel tempsReel)
+        public NotificationsViewModel(IActiviteService activiteService, ITempsReel tempsReel)
         {
-            this.api = api;
+            this.activiteService = activiteService;
             this.tempsReel = tempsReel;
         }
 
@@ -100,7 +100,7 @@ namespace APCommun.VueModels
             {
                 EstOccupe = true;
                 Message = "";
-                List<NotificationApi> liste = await api.RecupererNotificationsAsync();
+                List<NotificationApi> liste = await activiteService.RecupererNotificationsAsync();
                 Notifications = new ObservableCollection<NotificationApi>(liste);
                 EstVide = liste.Count == 0;
             }
@@ -136,7 +136,7 @@ namespace APCommun.VueModels
             if (n.Lue) return;
             try
             {
-                await api.MarquerNotificationLueAsync(n);
+                await activiteService.MarquerNotificationLueAsync(n);
                 n.Lue = true;
             }
             catch (Exception ex) { Message = MessagesErreur.Texte(ex); }
@@ -149,12 +149,16 @@ namespace APCommun.VueModels
         private static readonly Color Rouge = Color.FromArgb("#F87171");
         private static readonly Color Vert = Color.FromArgb("#34D399");
 
-        private readonly IServiceApi api;
+        private readonly IAuthentificationService authService;
+        private readonly ITransactionService transactionService;
+        private readonly IActiviteService activiteService;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public CadeauViewModel(IServiceApi api)
+        public CadeauViewModel(IAuthentificationService authService, ITransactionService transactionService, IActiviteService activiteService)
         {
-            this.api = api;
+            this.authService = authService;
+            this.transactionService = transactionService;
+            this.activiteService = activiteService;
         }
         private string? cleCadeau;   // même clé tant que la réponse du serveur est inconnue
 
@@ -179,7 +183,7 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
-                var pos = await api.RecupererPortefeuilleAsync();
+                var pos = await transactionService.RecupererPortefeuilleAsync();
                 Positions = new ObservableCollection<PositionPortefeuille>(pos);
             }
             catch (Exception ex) { Erreur(MessagesErreur.Texte(ex)); }
@@ -193,7 +197,7 @@ namespace APCommun.VueModels
             Message = "";
             if (PositionChoisie == null) { Erreur("Choisissez la carte à offrir."); return; }
             if (string.IsNullOrWhiteSpace(Destinataire)) { Erreur("Saisissez l'identifiant du bénéficiaire."); return; }
-            if (api.Profil != null && string.Equals(api.Profil.Username, Destinataire.Trim(), StringComparison.OrdinalIgnoreCase))
+            if (authService.Profil != null && string.Equals(authService.Profil.Username, Destinataire.Trim(), StringComparison.OrdinalIgnoreCase))
             { Erreur("Vous ne pouvez pas vous offrir une carte à vous-même."); return; }
 
             ConfirmationTexte = $"Offrir « {PositionChoisie.Carte.NomComplet} » à @{Destinataire.Trim()} ? " +
@@ -215,7 +219,7 @@ namespace APCommun.VueModels
             {
                 EstOccupe = true;
                 cleCadeau ??= Guid.NewGuid().ToString("N");
-                await api.OffrirCarteAsync(PositionChoisie, cible, cleCadeau);
+                await activiteService.OffrirCarteAsync(PositionChoisie, cible, cleCadeau);
                 cleCadeau = null;
                 EnConfirmation = false;
                 PositionChoisie = null;

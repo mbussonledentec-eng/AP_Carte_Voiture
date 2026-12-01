@@ -17,11 +17,11 @@ namespace APCommun.VueModels
         // EF021 : le cours est relu toutes les 10 s tant que la fiche est affichée.
         private const int IntervalleSecondes = 10;
         // EF023 : au-delà de 60 s sans cours récent, la valeur affichée est signalée comme périmée.
-        private const int DelaiPeremptionSecondes = 60;
+        private static readonly int DelaiPeremptionSecondes = (int)ConfigurationApi.DelaiPeremption.TotalSeconds;
         // EF024 : les offres sont resynchronisées un tour sur trois (toutes les 30 s).
         private const int ToursEntreOffres = 3;
 
-        private readonly IServiceApi api;
+        private readonly ICatalogueService catalogueService;
         private readonly ITempsReel tempsReel;
 
         private CancellationTokenSource? actualisation;
@@ -46,9 +46,9 @@ namespace APCommun.VueModels
         [ObservableProperty] private Color etatCoursCouleur = Gris;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public CarteDetailViewModel(IServiceApi api, ITempsReel tempsReel)
+        public CarteDetailViewModel(ICatalogueService catalogueService, ITempsReel tempsReel)
         {
-            this.api = api;
+            this.catalogueService = catalogueService;
             this.tempsReel = tempsReel;
         }
 
@@ -71,7 +71,7 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
-                DetailCarte d = await api.RecupererDetailAsync(Carte);
+                DetailCarte d = await catalogueService.RecupererDetailAsync(Carte);
 
                 if (d.PrixActuel is decimal p) PrixTexte = Affichage.Prix(p, Carte.Devise);
 
@@ -186,7 +186,7 @@ namespace APCommun.VueModels
 
             try
             {
-                CoursCarte? cours = await api.RecupererCoursAsync(Carte.Id);
+                CoursCarte? cours = await catalogueService.RecupererCoursAsync(Carte.Id);
                 if (cours != null) AppliquerCours(cours);
                 derniereReussite = DateTime.Now;
 
@@ -220,7 +220,7 @@ namespace APCommun.VueModels
         {
             try
             {
-                List<Offre> liste = await api.RecupererOffresAsync(Carte);
+                List<Offre> liste = await catalogueService.RecupererOffresAsync(Carte);
                 Offres = new ObservableCollection<Offre>(liste);
                 AucuneOffre = liste.Count == 0;
             }

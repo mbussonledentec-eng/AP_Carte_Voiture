@@ -13,13 +13,19 @@ namespace APCommun.VueModels
         private static readonly Color Rouge = Color.FromArgb("#F87171");
         private static readonly Color Vert = Color.FromArgb("#34D399");
 
-        private readonly IServiceApi api;
+        private readonly IAuthentificationService authService;
+        private readonly ICatalogueService catalogueService;
+        private readonly ITransactionService transactionService;
+        private readonly IOrdreService ordreService;
         private readonly ITempsReel tempsReel;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public OrdresViewModel(IServiceApi api, ITempsReel tempsReel)
+        public OrdresViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService, IOrdreService ordreService, ITempsReel tempsReel)
         {
-            this.api = api;
+            this.authService = authService;
+            this.catalogueService = catalogueService;
+            this.transactionService = transactionService;
+            this.ordreService = ordreService;
             this.tempsReel = tempsReel;
         }
         private OrdreAuto? ordreEnEdition;
@@ -79,20 +85,20 @@ namespace APCommun.VueModels
                 EstOccupe = true;
                 Message = "";
 
-                if (api.CartesConnues.Count == 0)
+                if (catalogueService.CartesConnues.Count == 0)
                 {
-                    try { await api.AssurerAuthentificationAsync(); await api.RecupererCartesAsync(); }
+                    try { await authService.AssurerAuthentificationAsync(); await catalogueService.RecupererCartesAsync(); }
                     catch (Exception ex) { Erreur(ex); }
                 }
                 CartesDisponibles = new ObservableCollection<Carte>(
-                    api.CartesConnues.Values.OrderBy(c => c.NomComplet, StringComparer.Create(Affichage.Fr, true)));
+                    catalogueService.CartesConnues.Values.OrderBy(c => c.NomComplet, StringComparer.Create(Affichage.Fr, true)));
 
                 try
                 {
-                    var pos = await api.RecupererPortefeuilleAsync();
+                    var pos = await transactionService.RecupererPortefeuilleAsync();
                     Exemplaires = new ObservableCollection<PositionPortefeuille>(pos);
                     CartesDisponibles = new ObservableCollection<Carte>(
-                        api.CartesConnues.Values.OrderBy(c => c.NomComplet, StringComparer.Create(Affichage.Fr, true)));
+                        catalogueService.CartesConnues.Values.OrderBy(c => c.NomComplet, StringComparer.Create(Affichage.Fr, true)));
                 }
                 catch (Exception ex) { Erreur(ex); }
 
@@ -105,7 +111,7 @@ namespace APCommun.VueModels
         {
             try
             {
-                var liste = await api.RecupererOrdresAsync();
+                var liste = await ordreService.RecupererOrdresAsync();
                 Ordres = new ObservableCollection<OrdreAuto>(liste);
                 AucunOrdre = liste.Count == 0;
             }
@@ -132,13 +138,13 @@ namespace APCommun.VueModels
                 EstOccupe = true;
                 if (EnEdition && ordreEnEdition != null)
                 {
-                    await api.ModifierOrdreAsync(ordreEnEdition, seuil, DateExpiration);
+                    await ordreService.ModifierOrdreAsync(ordreEnEdition, seuil, DateExpiration);
                     Info("Ordre modifié.");
                 }
                 else
                 {
                     Carte carte = achat ? CarteChoisie! : ExemplaireChoisi!.Carte;
-                    await api.CreerOrdreAsync(carte, achat ? null : ExemplaireChoisi, achat, seuil, DateExpiration);
+                    await ordreService.CreerOrdreAsync(carte, achat ? null : ExemplaireChoisi, achat, seuil, DateExpiration);
                     Info("Ordre créé.");
                 }
                 ReinitialiserFormulaire();
@@ -207,7 +213,7 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
-                await api.AnnulerOrdreAsync(ordre);
+                await ordreService.AnnulerOrdreAsync(ordre);
                 Info("Ordre annulé.");
             }
             catch (Exception ex)
