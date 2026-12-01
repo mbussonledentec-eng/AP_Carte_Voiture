@@ -62,21 +62,21 @@
 
             <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                 <HorizontalStackLayout Spacing="8">
-                    <Border Style="{StaticResource Champ}" WidthRequest="170">
-                        <Picker SemanticProperties.Description="Marque" Title="Marque" ItemsSource="{Binding Marques}" SelectedItem="{Binding MarqueSelectionnee}"
-                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                    <Border Style="{StaticResource Champ}" WidthRequest="230">
+                        <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Marque" Title="Marque" ItemsSource="{Binding Marques}" SelectedItem="{Binding MarqueSelectionnee}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" />
                     </Border>
-                    <Border Style="{StaticResource Champ}" WidthRequest="170">
-                        <Picker SemanticProperties.Description="Modèle" Title="Modèle" ItemsSource="{Binding Modeles}" SelectedItem="{Binding ModeleSelectionne}"
-                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                    <Border Style="{StaticResource Champ}" WidthRequest="230">
+                        <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Modèle" Title="Modèle" ItemsSource="{Binding Modeles}" SelectedItem="{Binding ModeleSelectionne}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" />
                     </Border>
-                    <Border Style="{StaticResource Champ}" WidthRequest="170">
-                        <Picker SemanticProperties.Description="Rareté" Title="Rareté" ItemsSource="{Binding Raretes}" SelectedItem="{Binding RareteSelectionnee}"
-                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                    <Border Style="{StaticResource Champ}" WidthRequest="230">
+                        <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Rareté" Title="Rareté" ItemsSource="{Binding Raretes}" SelectedItem="{Binding RareteSelectionnee}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" />
                     </Border>
-                    <Border Style="{StaticResource Champ}" WidthRequest="200" Stroke="#7C5CFF">
-                        <Picker SemanticProperties.Description="Trier par" Title="Trier par" ItemsSource="{Binding Tris}" SelectedItem="{Binding TriSelectionne}"
-                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                    <Border Style="{StaticResource Champ}" WidthRequest="250" Stroke="#7C5CFF">
+                        <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Trier par" Title="Trier par" ItemsSource="{Binding Tris}" SelectedItem="{Binding TriSelectionne}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" />
                     </Border>
                 </HorizontalStackLayout>
             </ScrollView>

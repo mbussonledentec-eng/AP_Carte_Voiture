@@ -32,16 +32,16 @@
                         <Label Text="{Binding TitreFormulaire}" Style="{StaticResource Section}" Margin="0" />
 
                         <Border Style="{StaticResource Champ}" IsVisible="{Binding PeutChoisirType}">
-                            <Picker SemanticProperties.Description="Type d'ordre" Title="Type d'ordre" ItemsSource="{Binding Types}" SelectedItem="{Binding TypeChoisi}"
-                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Type d'ordre" Title="Type d'ordre" ItemsSource="{Binding Types}" SelectedItem="{Binding TypeChoisi}"
+                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" />
                         </Border>
                         <Border Style="{StaticResource Champ}" IsVisible="{Binding AfficherChoixAchat}">
-                            <Picker SemanticProperties.Description="Carte à acheter" Title="Carte à acheter" ItemsSource="{Binding CartesDisponibles}" SelectedItem="{Binding CarteChoisie}"
-                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Carte à acheter" Title="Carte à acheter" ItemsSource="{Binding CartesDisponibles}" SelectedItem="{Binding CarteChoisie}"
+                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" />
                         </Border>
                         <Border Style="{StaticResource Champ}" IsVisible="{Binding AfficherChoixVente}">
-                            <Picker SemanticProperties.Description="Exemplaire à vendre" Title="Exemplaire à vendre" ItemsSource="{Binding Exemplaires}" SelectedItem="{Binding ExemplaireChoisi}"
-                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Exemplaire à vendre" Title="Exemplaire à vendre" ItemsSource="{Binding Exemplaires}" SelectedItem="{Binding ExemplaireChoisi}"
+                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" />
                         </Border>
                         <Label Text="{Binding InfoEdition}" TextColor="{DynamicResource Accent}" FontSize="13" IsVisible="{Binding EnEdition}" />
                         <Border Style="{StaticResource Champ}">
@@ -52,8 +52,8 @@
 
                         <Label Text="Date d'expiration" Style="{StaticResource TuileTitre}" />
                         <Border Style="{StaticResource Champ}">
-                            <DatePicker SemanticProperties.Description="Date d'expiration" x:Name="Expiration" DateSelected="OnDateChoisie" Format="dd/MM/yyyy"
-                                        TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46" />
+                            <DatePicker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Date d'expiration" x:Name="Expiration" DateSelected="OnDateChoisie" Format="dd/MM/yyyy"
+                                        TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" />
                         </Border>
 
                         <Button Text="{Binding BoutonTexte}" Style="{StaticResource BoutonPrimaire}" Command="{Binding EnregistrerCommand}" />

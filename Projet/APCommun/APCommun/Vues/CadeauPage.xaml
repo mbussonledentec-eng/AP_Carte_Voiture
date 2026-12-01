@@ -37,9 +37,9 @@
                     <VerticalStackLayout Spacing="10">
                         <Label Text="Carte à offrir" Style="{StaticResource Section}" Margin="0" />
                         <Border Style="{StaticResource Champ}">
-                            <Picker SemanticProperties.Description="Choisir une carte possédée" Title="Choisir une carte possédée" ItemsSource="{Binding Positions}"
+                            <Picker FontSize="16" MinimumHeightRequest="52" VerticalOptions="Center" HorizontalOptions="Fill" SemanticProperties.Description="Choisir une carte possédée" Title="Choisir une carte possédée" ItemsSource="{Binding Positions}"
                                     SelectedItem="{Binding PositionChoisie}" TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}"
-                                    BackgroundColor="Transparent" FontSize="14" HeightRequest="46" />
+                                    BackgroundColor="Transparent" />
                         </Border>
 
                         <Label Text="Bénéficiaire" Style="{StaticResource Section}" Margin="0,6,0,0" />

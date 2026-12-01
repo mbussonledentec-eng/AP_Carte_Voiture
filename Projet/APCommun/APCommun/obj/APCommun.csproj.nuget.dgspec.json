@@ -78,7 +78,7 @@
             },
             "Microsoft.AspNetCore.SignalR.Client": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.13, )"
             },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
@@ -407,7 +407,7 @@
             },
             "Microsoft.AspNetCore.SignalR.Client": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.13, )"
             },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
@@ -736,7 +736,7 @@
             },
             "Microsoft.AspNetCore.SignalR.Client": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.13, )"
             },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
@@ -1066,7 +1066,7 @@
             },
             "Microsoft.AspNetCore.SignalR.Client": {
               "target": "Package",
-              "version": "[10.0.0, )"
+              "version": "[10.0.13, )"
             },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
