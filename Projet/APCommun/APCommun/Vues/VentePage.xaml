@@ -8,8 +8,9 @@
     xmlns:vm="clr-namespace:APCommun.VueModels"
     x:DataType="vm:VenteViewModel"
     Title="Vendre"
-    BackgroundColor="#0B1020"
-    Shell.BackgroundColor="#0B1020" Shell.TitleColor="White" Shell.ForegroundColor="White">
+    ControlTemplate="{StaticResource PageAvecBarre}"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
 
     <Shell.TitleView>
         <vues:BarreTitre Titre="Vendre" />
@@ -28,7 +29,7 @@
                 <!-- Confirmation de suppression -->
                 <Border IsVisible="{Binding AOffreASupprimer}" Style="{StaticResource Tuile}" Stroke="#EF4444">
                     <VerticalStackLayout Spacing="10">
-                        <Label Text="{Binding SuppressionTexte}" TextColor="White" />
+                        <Label Text="{Binding SuppressionTexte}" TextColor="{DynamicResource TextePrincipal}" />
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                             <Button Text="Supprimer" Style="{StaticResource BoutonDanger}" Command="{Binding ConfirmerSuppressionCommand}" />
                             <Button Grid.Column="1" Text="Garder" Style="{StaticResource BoutonSecondaire}" Command="{Binding AnnulerSuppressionCommand}" />
@@ -42,15 +43,15 @@
                         <Label Text="{Binding TitreFormulaire}" Style="{StaticResource Section}" Margin="0" />
 
                         <Border Style="{StaticResource Champ}" IsVisible="{Binding PeutChoisirCarte}">
-                            <Picker Title="Choisir une carte possédée" ItemsSource="{Binding Positions}"
-                                    SelectedItem="{Binding PositionChoisie}" TextColor="White" TitleColor="#8B93B8"
+                            <Picker SemanticProperties.Description="Choisir une carte possédée" Title="Choisir une carte possédée" ItemsSource="{Binding Positions}"
+                                    SelectedItem="{Binding PositionChoisie}" TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}"
                                     BackgroundColor="Transparent" FontSize="14" HeightRequest="46" />
                         </Border>
-                        <Label Text="{Binding CoursIndicatif}" TextColor="#8B93B8" FontSize="12" />
+                        <Label Text="{Binding CoursIndicatif}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
 
                         <Border Style="{StaticResource Champ}">
-                            <Entry Text="{Binding PrixTexte}" Placeholder="Prix de vente" PlaceholderColor="#6B7299"
-                                   Keyboard="Numeric" TextColor="White" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Entry SemanticProperties.Description="Prix de vente" Text="{Binding PrixTexte}" Placeholder="Prix de vente" PlaceholderColor="{DynamicResource TexteDiscret}"
+                                   Keyboard="Numeric" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46" />
                         </Border>
 
                         <Button Text="{Binding BoutonTexte}" Style="{StaticResource BoutonPrimaire}" Command="{Binding EnregistrerCommand}" />
@@ -68,10 +69,10 @@
                                 <VerticalStackLayout Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <VerticalStackLayout>
-                                            <Label Text="{Binding NomCarte}" TextColor="White" FontAttributes="Bold" FontSize="15" />
-                                            <Label Text="{Binding Resume}" TextColor="#8B93B8" FontSize="12" />
+                                            <Label Text="{Binding NomCarte}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="15" />
+                                            <Label Text="{Binding Resume}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
                                         </VerticalStackLayout>
-                                        <Label Grid.Column="1" Text="{Binding PrixAffiche}" TextColor="#A78BFA" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding PrixAffiche}" TextColor="{DynamicResource Accent}" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
                                     </Grid>
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
                                         <Button Text="Modifier" Style="{StaticResource BoutonSecondaire}" HeightRequest="38" Clicked="OnModifier" />
@@ -83,7 +84,7 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
                 <Label Text="Vous n'avez aucune offre en cours." IsVisible="{Binding AucuneOffre}"
-                       TextColor="#8B93B8" FontSize="13" HorizontalOptions="Center" />
+                       TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </ScrollView>
     </RefreshView>

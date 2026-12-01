@@ -9,7 +9,15 @@ public partial class InscriptionVueModel : ObservableObject
 {
     #region Attributs
 
-    private ServiceApi service = ServiceApi.Instance;
+    private readonly IServiceApi service;
+    private readonly ITempsReel tempsReel;
+
+    // Services fournis par l'injection de dépendances (MauiProgram)
+    public InscriptionVueModel(IServiceApi service, ITempsReel tempsReel)
+    {
+        this.service = service;
+        this.tempsReel = tempsReel;
+    }
 
     [ObservableProperty] private string username = "";
     [ObservableProperty] private string displayName = "";
@@ -57,6 +65,7 @@ public partial class InscriptionVueModel : ObservableObject
             // Compte créé : on connecte directement le joueur.
             await service.SeConnecterAsync(Username.Trim(), Password);
             Password = "";
+            await tempsReel.DemarrerAsync();
             await Shell.Current.GoToAsync("//CartePage");
         }
         catch (Exception ex)

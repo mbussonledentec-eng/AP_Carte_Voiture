@@ -23,6 +23,10 @@ namespace APCommun.Models
             get { return jeton; }
             set { jeton = value; }
         }
+
+        // Jeton de renouvellement (POST /auth/refresh) : absent de certaines réponses, d'où la valeur par défaut.
+        [JsonProperty("refreshToken")]
+        public string JetonRenouvellement { get; set; }
         #endregion
         #region Méthodes
         #endregion

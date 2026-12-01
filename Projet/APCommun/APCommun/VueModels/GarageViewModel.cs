@@ -13,7 +13,15 @@ namespace APCommun.VueModels
     public partial class GarageViewModel : ObservableObject
     {
         #region Attributs
-        private readonly ServiceApi api = ServiceApi.Instance;
+        private readonly IServiceApi api;
+        private readonly ITempsReel tempsReel;
+
+        // Services fournis par l'injection de dépendances (MauiProgram)
+        public GarageViewModel(IServiceApi api, ITempsReel tempsReel)
+        {
+            this.api = api;
+            this.tempsReel = tempsReel;
+        }
 
         [ObservableProperty] private ObservableCollection<LigneGarage> lignes = new();
         [ObservableProperty] private bool estOccupe;
@@ -48,9 +56,9 @@ namespace APCommun.VueModels
                 // Coûts absents du portefeuille → on les cherche dans l'historique des transactions.
                 if (positions.Any(p => p.CoutAcquisition == null))
                 {
-                    Dictionary<string, double> couts = await api.RecupererCoutsAchatAsync();
+                    Dictionary<string, decimal> couts = await api.RecupererCoutsAchatAsync();
                     foreach (PositionPortefeuille p in positions)
-                        if (p.CoutAcquisition == null && couts.TryGetValue(p.Id, out double c))
+                        if (p.CoutAcquisition == null && couts.TryGetValue(p.Id, out decimal c))
                             p.CoutAcquisition = c * p.Quantite;
                 }
 
@@ -84,6 +92,32 @@ namespace APCommun.VueModels
         }
         #endregion
 
+        #region Temps réel
+        private bool actif;
+
+        public void Activer()
+        {
+            if (actif) return;
+            actif = true;
+            tempsReel.OrdreExecuteRecu += OnChangementPortefeuille;
+            tempsReel.CadeauArrive += OnChangementPortefeuille;
+            tempsReel.Resynchronisation += OnChangementPortefeuille;
+        }
+
+        public void Desactiver()
+        {
+            if (!actif) return;
+            actif = false;
+            tempsReel.OrdreExecuteRecu -= OnChangementPortefeuille;
+            tempsReel.CadeauArrive -= OnChangementPortefeuille;
+            tempsReel.Resynchronisation -= OnChangementPortefeuille;
+        }
+
+        // EF044 / REC09 / REC12 : le portefeuille est relu dès qu'un événement le modifie
+        private async void OnChangementPortefeuille(object? sender, object e) =>
+            await ChargerCommand.ExecuteAsync(null);
+        #endregion
+
         #region Méthodes
         private void CalculerResume(List<LigneGarage> liste)
         {
@@ -103,8 +137,8 @@ namespace APCommun.VueModels
                 return;
             }
 
-            double cout = connues.Sum(l => l.CoutAcquisition!.Value);
-            double gain = connues.Sum(l => l.Gain!.Value);
+            decimal cout = connues.Sum(l => l.CoutAcquisition!.Value);
+            decimal gain = connues.Sum(l => l.Gain!.Value);
             CoutTotal = Affichage.Prix(cout, devise);
             GainTotal = (gain >= 0 ? "+" : "−") + Affichage.Prix(Math.Abs(gain), devise);
             Performance = cout > 0 ? $"{gain / cout * 100:+0.0;−0.0} %" : "";

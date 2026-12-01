@@ -8,7 +8,16 @@ namespace APCommun.VueModels
 {
     public partial class ReservationsViewModel : ObservableObject
     {
-        private readonly ServiceApi api = ServiceApi.Instance;
+        private readonly IServiceApi api;
+        private readonly ITempsReel tempsReel;
+
+        // Services fournis par l'injection de dépendances (MauiProgram)
+        public ReservationsViewModel(IServiceApi api, ITempsReel tempsReel)
+        {
+            this.api = api;
+            this.tempsReel = tempsReel;
+        }
+        private readonly HashSet<string> expireesSignalees = new();   // évite de recharger en boucle
 
         [ObservableProperty] private ObservableCollection<Reservation> reservations = new();
         [ObservableProperty] private bool estOccupe;
@@ -27,17 +36,62 @@ namespace APCommun.VueModels
                 Message = "";
                 var liste = await api.RecupererReservationsAsync();
                 Reservations = new ObservableCollection<Reservation>(liste);
+                // Celles déjà expirées au chargement ont leur état serveur : pas besoin de recharger.
+                foreach (Reservation r in liste.Where(r => r.Expiree)) expireesSignalees.Add(r.Id);
                 AucuneReservation = liste.Count == 0;
             }
             catch (Exception ex) { Message = ex is ApiException a ? $"{a.Titre} — {a.Message}" : ex.Message; }
             finally { EstOccupe = false; }
         }
 
-        /// <summary>Tick d'une seconde : met à jour les comptes à rebours.</summary>
+        /// <summary>
+        /// Tick d'une seconde : met à jour les comptes à rebours.
+        /// RM004 / REC08 : dès qu'une réservation active arrive à expiration, on relit
+        /// l'état réel auprès du serveur (le bouton de confirmation disparaît avec elle).
+        /// </summary>
         public void Tick()
         {
-            foreach (Reservation r in Reservations) r.Actualiser();
+            bool vientDExpirer = false;
+            foreach (Reservation r in Reservations)
+            {
+                r.Actualiser();
+                // Expirée selon l'heure, et pas encore signalée : on demandera l'état au serveur.
+                if (r.Expiree && expireesSignalees.Add(r.Id)) vientDExpirer = true;
+            }
+
+            if (vientDExpirer && !EstOccupe)
+                _ = ChargerAsync();
         }
+
+        // ───── Temps réel : reservation.updated met à jour le compte à rebours ou ferme l'action
+        private bool actif;
+
+        public void Activer()
+        {
+            if (actif) return;
+            actif = true;
+            tempsReel.ReservationMiseAJour += OnReservationMiseAJour;
+            tempsReel.Resynchronisation += OnResynchronisation;
+        }
+
+        public void Desactiver()
+        {
+            if (!actif) return;
+            actif = false;
+            tempsReel.ReservationMiseAJour -= OnReservationMiseAJour;
+            tempsReel.Resynchronisation -= OnResynchronisation;
+        }
+
+        private void OnReservationMiseAJour(object? sender, ReservationModifiee r)
+        {
+            Reservation? locale = Reservations.FirstOrDefault(x => x.Id == r.ReservationId);
+            if (locale == null) return;
+            if (!string.IsNullOrEmpty(r.Statut)) locale.StatutBrut = r.Statut.ToLowerInvariant();
+            if (r.ExpireLe is DateTimeOffset fin) locale.ExpireLe = fin.LocalDateTime;   // RM011
+            locale.Actualiser();
+        }
+
+        private async void OnResynchronisation(object? sender, EventArgs e) => await ChargerAsync();
 
         public async Task AnnulerAsync(Reservation reservation)
         {

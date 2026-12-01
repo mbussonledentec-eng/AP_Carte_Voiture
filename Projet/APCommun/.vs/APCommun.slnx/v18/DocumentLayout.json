@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{8F1F1F59-EBBC-03A7-71BF-E0392174A672}|APCommun\\APCommun.csproj|c:\\users\\dimit\\documents\\github\\ap_carte_voiture\\projet\\apcommun\\apcommun\\services\\servicetempsreel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8F1F1F59-EBBC-03A7-71BF-E0392174A672}|APCommun\\APCommun.csproj|solutionrelative:apcommun\\services\\servicetempsreel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{8F1F1F59-EBBC-03A7-71BF-E0392174A672}|APCommun\\APCommun.csproj|c:\\users\\dimit\\documents\\github\\ap_carte_voiture\\projet\\apcommun\\apcommun\\vues\\garagepage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8F1F1F59-EBBC-03A7-71BF-E0392174A672}|APCommun\\APCommun.csproj|solutionrelative:apcommun\\vues\\garagepage.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -130,19 +134,31 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "ServiceTempsReel.cs",
+              "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Services\\ServiceTempsReel.cs",
+              "RelativeDocumentMoniker": "APCommun\\Services\\ServiceTempsReel.cs",
+              "ToolTip": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Services\\ServiceTempsReel.cs",
+              "RelativeToolTip": "APCommun\\Services\\ServiceTempsReel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAH8AAAAYAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T21:26:39.064Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
               "Title": "GaragePage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Vues\\GaragePage.xaml.cs",
               "RelativeDocumentMoniker": "APCommun\\Vues\\GaragePage.xaml.cs",
               "ToolTip": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Vues\\GaragePage.xaml.cs",
               "RelativeToolTip": "APCommun\\Vues\\GaragePage.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAuwAkAAAAXAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAkAAAAXAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-30T16:14:32.868Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-30T16:14:32.868Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 9,
               "Title": "CartePage.xaml",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Vues\\CartePage.xaml",
               "RelativeDocumentMoniker": "APCommun\\Vues\\CartePage.xaml",
@@ -154,7 +170,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 12,
               "Title": "ServiceApi.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Services\\ServiceApi.cs",
               "RelativeDocumentMoniker": "APCommun\\Services\\ServiceApi.cs",
@@ -166,7 +182,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
               "Title": "Garage.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Models\\Garage.cs",
               "RelativeDocumentMoniker": "APCommun\\Models\\Garage.cs",
@@ -178,7 +194,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "ErreurApi.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Models\\ErreurApi.cs",
               "RelativeDocumentMoniker": "APCommun\\Models\\ErreurApi.cs",
@@ -190,7 +206,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "Carte.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Models\\Carte.cs",
               "RelativeDocumentMoniker": "APCommun\\Models\\Carte.cs",
@@ -202,7 +218,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 2,
               "Title": "AuthentificationRequete.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Models\\AuthentificationRequete.cs",
               "RelativeDocumentMoniker": "APCommun\\Models\\AuthentificationRequete.cs",
@@ -214,7 +230,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "AuthentificationReponse.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Models\\AuthentificationReponse.cs",
               "RelativeDocumentMoniker": "APCommun\\Models\\AuthentificationReponse.cs",
@@ -226,7 +242,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "DetailCarte.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Models\\DetailCarte.cs",
               "RelativeDocumentMoniker": "APCommun\\Models\\DetailCarte.cs",
@@ -238,7 +254,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 11,
               "Title": "CarteListeViewModel.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\VueModels\\CarteListeViewModel.cs",
               "RelativeDocumentMoniker": "APCommun\\VueModels\\CarteListeViewModel.cs",
@@ -250,7 +266,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "CarteVueModeles.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\VueModels\\CarteVueModeles.cs",
               "RelativeDocumentMoniker": "APCommun\\VueModels\\CarteVueModeles.cs",
@@ -262,7 +278,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 15,
               "Title": "AppShell.xaml.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\AppShell.xaml.cs",
               "RelativeDocumentMoniker": "APCommun\\AppShell.xaml.cs",
@@ -274,7 +290,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 7,
               "Title": "CartePossedee.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Models\\CartePossedee.cs",
               "RelativeDocumentMoniker": "APCommun\\Models\\CartePossedee.cs",
@@ -286,7 +302,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 14,
               "Title": "AppShell.xaml",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\AppShell.xaml",
               "RelativeDocumentMoniker": "APCommun\\AppShell.xaml",
@@ -298,7 +314,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 13,
               "Title": "totem_of_undying.json",
               "DocumentMoniker": "C:\\Users\\dimit\\AppData\\Roaming\\.minecraft\\resourcepacks\\assets\\minecraft\\models\\item\\totem_of_undying.json",
               "RelativeDocumentMoniker": "..\\..\\..\\..\\..\\AppData\\Roaming\\.minecraft\\resourcepacks\\assets\\minecraft\\models\\item\\totem_of_undying.json",
@@ -309,7 +325,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 16,
               "Title": "MainPage.xaml",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\MainPage.xaml",
               "RelativeDocumentMoniker": "APCommun\\MainPage.xaml",
@@ -321,7 +337,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 19,
               "Title": "CartePage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\Vues\\CartePage.xaml.cs",
               "RelativeDocumentMoniker": "APCommun\\Vues\\CartePage.xaml.cs",
@@ -333,7 +349,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 18,
               "Title": "App.xaml",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\App.xaml",
               "RelativeDocumentMoniker": "APCommun\\App.xaml",
@@ -345,7 +361,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 17,
               "Title": "App.xaml.cs",
               "DocumentMoniker": "C:\\Users\\dimit\\Documents\\GitHub\\AP_Carte_Voiture\\Projet\\APCommun\\APCommun\\App.xaml.cs",
               "RelativeDocumentMoniker": "APCommun\\App.xaml.cs",

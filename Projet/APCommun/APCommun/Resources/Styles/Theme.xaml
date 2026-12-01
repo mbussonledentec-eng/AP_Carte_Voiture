@@ -4,8 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <Style x:Key="Champ" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="#151A33" />
-        <Setter Property="Stroke" Value="#272E55" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource FondTuile}" />
+        <Setter Property="Stroke" Value="{DynamicResource BordurePinceau}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="12,0" />
         <Setter Property="StrokeShape">
@@ -14,8 +14,8 @@
     </Style>
 
     <Style x:Key="Tuile" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="#151A33" />
-        <Setter Property="Stroke" Value="#272E55" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource FondTuile}" />
+        <Setter Property="Stroke" Value="{DynamicResource BordurePinceau}" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="Padding" Value="14,10" />
         <Setter Property="StrokeShape">
@@ -24,23 +24,23 @@
     </Style>
 
     <Style x:Key="TuileTitre" TargetType="Label">
-        <Setter Property="TextColor" Value="#8B93B8" />
+        <Setter Property="TextColor" Value="{DynamicResource TexteSecondaire}" />
         <Setter Property="FontSize" Value="12" />
     </Style>
     <Style x:Key="TuileValeur" TargetType="Label">
-        <Setter Property="TextColor" Value="White" />
+        <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
     <Style x:Key="Section" TargetType="Label">
-        <Setter Property="TextColor" Value="White" />
+        <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="Margin" Value="0,10,0,0" />
     </Style>
     <Style x:Key="Titre" TargetType="Label">
-        <Setter Property="TextColor" Value="White" />
+        <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
         <Setter Property="FontSize" Value="26" />
         <Setter Property="FontAttributes" Value="Bold" />
     </Style>
@@ -53,9 +53,9 @@
         <Setter Property="HeightRequest" Value="48" />
     </Style>
     <Style x:Key="BoutonSecondaire" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="#1C2244" />
-        <Setter Property="TextColor" Value="White" />
-        <Setter Property="BorderColor" Value="#272E55" />
+        <Setter Property="BackgroundColor" Value="{DynamicResource FondSecondaire}" />
+        <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
+        <Setter Property="BorderColor" Value="{DynamicResource Bordure}" />
         <Setter Property="BorderWidth" Value="1" />
         <Setter Property="CornerRadius" Value="14" />
         <Setter Property="HeightRequest" Value="44" />

@@ -5,10 +5,16 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
+using Microsoft.Maui.Storage;
 
 namespace APCommun.Services
 {
-    public partial class ServiceApi
+    /// <summary>
+    /// Client REST de l'API (implémente <see cref="IServiceApi"/>).
+    /// Une seule instance pour toute l'application : elle est enregistrée dans l'injection
+    /// de dépendances (MauiProgram) et fournie aux ViewModels par leur constructeur.
+    /// </summary>
+    public partial class ServiceApi : IServiceApi
     {
         #region Routes (à ajuster si besoin d'après /swagger)
         private static string RouteDetail(Guid id) => $"cards/{id}";
@@ -21,18 +27,25 @@ namespace APCommun.Services
         private HttpClient client;
         private Uri urlBase;
         private string jeton = string.Empty;
+        private string jetonRenouvellement = string.Empty;
+        private const string CleStockageJeton = "auth.access";
+        private const string CleStockageRenouvellement = "auth.refresh";
         #endregion
 
         private ServiceApi()
         {
             client = new HttpClient();
-            urlBase = new Uri("https://api-cartes-g4.fldsio.com/");
-            client.Timeout = TimeSpan.FromSeconds(15);
+            urlBase = new Uri(ConfigurationApi.UrlBase);
+            client.Timeout = ConfigurationApi.DelaiRequete;
         }
 
         public static ServiceApi Instance => instance;
 
         public bool EstAuthentifie => !string.IsNullOrWhiteSpace(jeton);
+
+        /// <summary>Jeton d'accès valide pour le canal temps réel (null si la session est perdue).</summary>
+        public async Task<string?> ObtenirJetonAsync() =>
+            await AssurerAuthentificationAsync() ? jeton : null;
 
         public async Task<bool> AuthentifierAsync(AuthentificationRequete requete)
         {
@@ -40,7 +53,7 @@ namespace APCommun.Services
             string json = JsonConvert.SerializeObject(requete);
             using StringContent contenu = new StringContent(json, Encoding.UTF8, "application/json");
             using HttpResponseMessage reponse = await client.PostAsync(urlBase + "auth/login", contenu);
-            Console.WriteLine("Statut authentification : " + (int)reponse.StatusCode);
+            Journal.Requete("POST", "auth/login", (int)reponse.StatusCode, Journal.Correlation(reponse));   // sans le mot de passe
             if (!reponse.IsSuccessStatusCode) { return false; }
 
             string corps = await reponse.Content.ReadAsStringAsync();
@@ -49,7 +62,81 @@ namespace APCommun.Services
             if (resultat == null || string.IsNullOrWhiteSpace(resultat.Jeton)) { return false; }
 
             jeton = resultat.Jeton;
+            jetonRenouvellement = resultat.JetonRenouvellement ?? string.Empty;
+            await SauvegarderJetonsAsync();
             return true;
+        }
+
+        /// <summary>EF002 : les jetons ne sont conservés que dans le stockage sécurisé de la plateforme.</summary>
+        private async Task SauvegarderJetonsAsync()
+        {
+            try
+            {
+                await SecureStorage.Default.SetAsync(CleStockageJeton, jeton);
+                if (!string.IsNullOrEmpty(jetonRenouvellement))
+                    await SecureStorage.Default.SetAsync(CleStockageRenouvellement, jetonRenouvellement);
+                else
+                    SecureStorage.Default.Remove(CleStockageRenouvellement);
+            }
+            catch { /* stockage indisponible : la session reste en mémoire uniquement */ }
+        }
+
+        private static void EffacerJetonsStockes()
+        {
+            try
+            {
+                SecureStorage.Default.Remove(CleStockageJeton);
+                SecureStorage.Default.Remove(CleStockageRenouvellement);
+            }
+            catch { }
+        }
+
+        /// <summary>EF003 : renouvelle la session avec le jeton de renouvellement (une seule tentative).</summary>
+        private async Task<bool> RenouvelerJetonAsync()
+        {
+            if (string.IsNullOrEmpty(jetonRenouvellement)) return false;
+            try
+            {
+                string json = JsonConvert.SerializeObject(new { refreshToken = jetonRenouvellement });
+                using StringContent contenu = new StringContent(json, Encoding.UTF8, "application/json");
+                using HttpResponseMessage reponse = await client.PostAsync(urlBase + "auth/refresh", contenu);
+                if (!reponse.IsSuccessStatusCode) { jetonRenouvellement = string.Empty; return false; }
+
+                AuthentificationReponse? r = JsonConvert.DeserializeObject<AuthentificationReponse>(
+                    await reponse.Content.ReadAsStringAsync());
+                if (r == null || string.IsNullOrWhiteSpace(r.Jeton)) return false;
+
+                jeton = r.Jeton;
+                if (!string.IsNullOrWhiteSpace(r.JetonRenouvellement)) jetonRenouvellement = r.JetonRenouvellement;
+                await SauvegarderJetonsAsync();
+                return true;
+            }
+            catch { return false; }
+        }
+
+        /// <summary>
+        /// REC01 : au lancement, reprend la session mémorisée (jeton lu dans le stockage sécurisé).
+        /// Renvoie false si rien n'est mémorisé ou si la session n'est plus valide.
+        /// </summary>
+        public async Task<bool> RestaurerSessionAsync()
+        {
+            try
+            {
+                string? acces = await SecureStorage.Default.GetAsync(CleStockageJeton);
+                string? renouv = await SecureStorage.Default.GetAsync(CleStockageRenouvellement);
+                if (string.IsNullOrWhiteSpace(acces) && string.IsNullOrWhiteSpace(renouv)) return false;
+
+                jeton = acces ?? string.Empty;
+                jetonRenouvellement = renouv ?? string.Empty;
+                Profil = null;
+                await RecupererMoiAsync();   // 401 → EnvoyerAsync tente le renouvellement une fois
+                return true;
+            }
+            catch
+            {
+                Deconnexion();
+                return false;
+            }
         }
 
         #region Cartes
@@ -61,7 +148,9 @@ namespace APCommun.Services
                 throw new InvalidOperationException("Authentifiez-vous avant de récupérer les cartes.");
 
             string json = (await GetBrutAsync($"cards?page={page}&pageSize={taille}", true))!;
-            JObject enveloppe = JObject.Parse(json);
+            // RM012 : les montants sont lus en decimal (pas de flottant binaire)
+            JObject enveloppe = JsonConvert.DeserializeObject<JObject>(json, ReglagesJson)
+                ?? throw new JsonSerializationException("Réponse vide pour les cartes.");
 
             if (enveloppe["items"] is not JArray items ||
                 enveloppe["totalPages"]?.Type != JTokenType.Integer)
@@ -119,19 +208,36 @@ namespace APCommun.Services
 
             d.Offres = ConstruireOffres(offres, carte);
 
-            d.PrixActuel = Nombre(racine, "price", "currentPrice", "lastPrice");
-            d.MiseAJour = Date(racine, "updatedAt", "lastUpdate", "lastUpdatedAt", "lastUpdated", "priceUpdatedAt")
+            // Le cours officiel est dans l'objet "quote" : { price, change, currency, timestamp, version }.
+            JToken? cours = Cle(racine, "quote");
+            d.PrixActuel = Nombre(cours, "price") ?? Nombre(racine, "price", "currentPrice", "lastPrice");
+            d.MiseAJour = Date(cours, "timestamp")
+                          ?? Date(racine, "updatedAt", "lastUpdate", "lastUpdatedAt", "lastUpdated", "priceUpdatedAt")
                           ?? d.Historique.LastOrDefault()?.Date;
 
             // Variation en % : valeur de l'API si fournie, sinon calculée sur l'historique.
-            d.Variation = Nombre(racine, "changePercent", "priceChangePercent", "change24hPercent",
-                                 "change24h", "variation", "change");
+            d.Variation = Nombre(cours, "change")
+                          ?? Nombre(racine, "changePercent", "priceChangePercent", "change24hPercent",
+                                    "change24h", "variation", "change");
             if (d.Variation == null && d.Historique.Count >= 2 && d.Historique[0].Prix != 0)
             {
-                double premier = d.Historique[0].Prix, dernier = d.Historique[^1].Prix;
+                decimal premier = d.Historique[0].Prix, dernier = d.Historique[^1].Prix;
                 d.Variation = (dernier - premier) / premier * 100;
             }
             return d;
+        }
+        #endregion
+
+        #region Cours seul (actualisation de la fiche)
+        /// <summary>
+        /// EF021 : relit seulement le cours d'une carte (GET /cards/{id}, objet "quote").
+        /// Appelé régulièrement par la fiche pour suivre le cours sans rechargement manuel.
+        /// </summary>
+        public async Task<CoursCarte?> RecupererCoursAsync(Guid idCarte)
+        {
+            string json = (await GetBrutAsync(RouteDetail(idCarte), true))!;
+            JToken? racine = Analyser(json);
+            return Cle(racine, "quote")?.ToObject<CoursCarte>();
         }
         #endregion
 
@@ -140,7 +246,7 @@ namespace APCommun.Services
         {
             string json = (await GetBrutAsync("portfolio", true))!;
             Garage? garage = JsonConvert.DeserializeObject<Garage>(json);
-            if (garage == null) throw new Exception("Le portefeuille est absent.");
+            if (garage == null) throw new Exception(Textes.Message_PortefeuilleAbsent);
             return garage.CartesPossedees;
         }
         #endregion
@@ -155,7 +261,7 @@ namespace APCommun.Services
                     requete.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jeton);
 
                 using HttpResponseMessage reponse = await client.SendAsync(requete);
-                Console.WriteLine($"GET {chemin} -> {(int)reponse.StatusCode}");
+                Journal.Requete("GET", chemin, (int)reponse.StatusCode, Journal.Correlation(reponse));
 
                 if (obligatoire) return await LireReponseAsync(reponse);
                 return reponse.IsSuccessStatusCode ? await reponse.Content.ReadAsStringAsync() : null;
@@ -174,13 +280,22 @@ namespace APCommun.Services
             return json;
         }
 
+        /// <summary>
+        /// Lecture JSON commune : dates gardées en texte (converties ensuite en heure locale, RM011)
+        /// et nombres à virgule lus en decimal (RM012).
+        /// </summary>
+        private static readonly JsonSerializerSettings ReglagesJson = new()
+        {
+            DateParseHandling = DateParseHandling.None,
+            FloatParseHandling = FloatParseHandling.Decimal
+        };
+
         private static JToken? Analyser(string? json)
         {
             if (string.IsNullOrWhiteSpace(json)) return null;
             try
             {
-                return JsonConvert.DeserializeObject<JToken>(json,
-                    new JsonSerializerSettings { DateParseHandling = DateParseHandling.None });
+                return JsonConvert.DeserializeObject<JToken>(json, ReglagesJson);
             }
             catch { return null; }
         }
@@ -207,13 +322,13 @@ namespace APCommun.Services
             return v?.Type == JTokenType.String ? v.Value<string>() : null;
         }
 
-        private static double? Nombre(JToken? t, params string[] cles)
+        private static decimal? Nombre(JToken? t, params string[] cles)
         {
             JToken? v = Cle(t, cles);
             if (v == null) return null;
-            if (v.Type is JTokenType.Integer or JTokenType.Float) return v.Value<double>();
+            if (v.Type is JTokenType.Integer or JTokenType.Float) return v.Value<decimal>();
             if (v.Type == JTokenType.String &&
-                double.TryParse(v.Value<string>(), NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
+                decimal.TryParse(v.Value<string>(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal d))
                 return d;
             return null;
         }

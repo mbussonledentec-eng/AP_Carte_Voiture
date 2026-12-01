@@ -9,7 +9,16 @@ namespace APCommun.VueModels
     // Étapes : 0 liste des offres · 1 confirmation · 2 reçu · 3 erreur · 4 réservation confirmée
     public partial class AchatViewModel : ObservableObject, IQueryAttributable
     {
-        private readonly ServiceApi api = ServiceApi.Instance;
+        private readonly IServiceApi api;
+
+        // Services fournis par l'injection de dépendances (MauiProgram)
+        public AchatViewModel(IServiceApi api)
+        {
+            this.api = api;
+        }
+
+        // RM006 : même clé d'idempotence tant que l'intention d'achat n'a pas reçu de réponse définitive.
+        private string? cleAchat;
 
         [ObservableProperty] private Carte carte = new();
         [ObservableProperty] private ObservableCollection<Offre> offres = new();
@@ -73,13 +82,14 @@ namespace APCommun.VueModels
             try
             {
                 Moi moi = await api.RecupererMoiAsync();
-                SoldeTexte = moi.Solde is double s ? "Votre solde : " + Affichage.Prix(s, Carte.Devise) : "";
+                SoldeTexte = moi.Solde is decimal s ? "Votre solde : " + Affichage.Prix(s, Carte.Devise) : "";
             }
             catch { SoldeTexte = ""; }
         }
 
         public void Choisir(Offre offre)
         {
+            if (OffreChoisie?.Id != offre.Id) cleAchat = null;   // nouvelle intention = nouvelle clé
             OffreChoisie = offre;
             Aller(1);
         }
@@ -113,7 +123,7 @@ namespace APCommun.VueModels
                 MontrerErreur(new ApiException(400, "Vous ne pouvez pas acheter votre propre offre."));
                 return;
             }
-            if (api.Profil?.Solde is double solde && solde < OffreChoisie.Prix)
+            if (api.Profil?.Solde is decimal solde && solde < OffreChoisie.Prix)
             {
                 MontrerErreur(new ApiException(402,
                     "Il vous manque " + Affichage.Prix(OffreChoisie.Prix - solde, OffreChoisie.Devise) + " pour acheter cette offre."));
@@ -122,11 +132,23 @@ namespace APCommun.VueModels
             try
             {
                 EstOccupe = true;
-                Recu = await api.AcheterAsync(OffreChoisie, Carte);
+                cleAchat ??= Guid.NewGuid().ToString("N");
+                Recu = await api.AcheterAsync(OffreChoisie, Carte, cleAchat);
+                cleAchat = null;   // succès : l'intention est terminée
                 Aller(2);
                 await ActualiserSoldeAsync();
             }
-            catch (Exception ex) { MontrerErreur(ex); }
+            catch (Exception ex)
+            {
+                // Réponse inconnue (réseau coupé, délai, 5xx) : on garde la clé pour rejouer SANS doublon.
+                // Réponse définitive (4xx) : l'intention est close, la prochaine tentative aura une nouvelle clé.
+                if (ex is ApiException { Statut: > 0 and < 500 }) cleAchat = null;
+                if (ex is ApiException { Statut: 0 or >= 500 })
+                    ex = new ApiException(((ApiException)ex).Statut,
+                        "Le résultat de l'achat est inconnu. Vérifiez l'historique avant de recommencer : " +
+                        "un nouvel essai ne créera pas de doublon.");
+                MontrerErreur(ex);
+            }
             finally { EstOccupe = false; }
         }
 

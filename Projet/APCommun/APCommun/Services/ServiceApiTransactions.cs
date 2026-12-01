@@ -29,6 +29,26 @@ namespace APCommun.Services
         public const int DureeReservationMinutes = 5;
         private const string CleReservations = "reservations_locales";
 
+        /// <summary>Clé de préférences propre au compte connecté (isolation entre comptes d'un même appareil).</summary>
+        private string CleReservationsCompte
+        {
+            get
+            {
+                string? compte = Profil?.Id ?? Profil?.Username;
+                return CleReservations + "_" + (string.IsNullOrWhiteSpace(compte) ? "anonyme" : compte.Trim().ToLowerInvariant());
+            }
+        }
+
+        private void SupprimerReservationsLocales()
+        {
+            try
+            {
+                Preferences.Default.Remove(CleReservationsCompte);
+                Preferences.Default.Remove(CleReservations);   // ancienne clé globale
+            }
+            catch { }
+        }
+
         private static readonly SemaphoreSlim verrouAuth = new(1, 1);
 
         /// <summary>Cartes déjà vues (marché, portefeuille) : sert aux listes déroulantes.</summary>
@@ -42,11 +62,12 @@ namespace APCommun.Services
         public async Task<bool> AssurerAuthentificationAsync()
         {
             if (EstAuthentifie) return true;
-            if (identifiants == null) return false;
             await verrouAuth.WaitAsync();
             try
             {
                 if (EstAuthentifie) return true;
+                if (await RenouvelerJetonAsync()) return true;
+                if (identifiants == null) return false;
                 return await AuthentifierAsync(identifiants);
             }
             finally { verrouAuth.Release(); }
@@ -73,13 +94,35 @@ namespace APCommun.Services
         public async Task<List<Offre>> RecupererOffresAsync(Carte carte) =>
             ConstruireOffres(Analyser(await EnvoyerAsync(HttpMethod.Get, RouteOffres(carte.Id))), carte);
 
-        public async Task<Recu> AcheterAsync(Offre offre, Carte? carte)
+        // Statuts négatifs ou non finaux renvoyés par le serveur : pas de reçu (RM005).
+        private static readonly string[] StatutsEchoues =
+            { "failed", "failure", "rejected", "error", "cancelled", "canceled", "refused", "pending", "processing" };
+
+        /// <summary>
+        /// RM005 / RM006 : le reçu n'est produit que si le serveur renvoie un identifiant de transaction
+        /// et un statut qui n'est pas négatif. <paramref name="cleIdempotence"/> reste identique tant que
+        /// l'utilisateur rejoue la même intention d'achat (réponse perdue, délai dépassé).
+        /// </summary>
+        public async Task<Recu> AcheterAsync(Offre offre, Carte? carte, string cleIdempotence)
         {
-            JToken? t = Analyser(await EnvoyerAsync(HttpMethod.Post, RouteAcheter, new JObject { { "offerId", offre.Id } }));
+            JToken? t = Analyser(await EnvoyerAsync(HttpMethod.Post, RouteAcheter,
+                new JObject { { "offerId", offre.Id } }, cleIdempotence: cleIdempotence));
+
+            string? statut = Texte(t, "status", "state")?.ToLowerInvariant();
+            if (statut != null && Array.IndexOf(StatutsEchoues, statut) >= 0)
+                throw new ApiException(409, "Le serveur n'a pas confirmé l'achat (statut : " + statut + ").");
+
+            string? transaction = Id(t, "transactionId", "transaction_id")
+                                  ?? Id(Cle(t, "transaction"), "id")
+                                  ?? Id(t, "id");
+            if (string.IsNullOrWhiteSpace(transaction))
+                throw new ApiException(502, "Réponse incomplète : aucun identifiant de transaction. " +
+                                            "Vérifiez votre historique avant de recommencer.");
+
             MarquerReservationsTerminees(offre.Id);
             return new Recu
             {
-                Reference = Id(t, "transactionId", "id", "reference") ?? "—",
+                Reference = transaction,
                 Montant = Nombre(t, "price", "amount", "total") ?? offre.Prix,
                 Devise = offre.Devise,
                 Date = Date(t, "createdAt", "date", "executedAt", "timestamp") ?? DateTime.Now,
@@ -119,9 +162,9 @@ namespace APCommun.Services
         /// la transaction la plus récente sur un exemplaire est celle qui me l'a fait acquérir.
         /// Clé = copyId. Si la route ne répond pas, renvoie un dictionnaire vide.
         /// </summary>
-        public async Task<Dictionary<string, double>> RecupererCoutsAchatAsync()
+        public async Task<Dictionary<string, decimal>> RecupererCoutsAchatAsync()
         {
-            Dictionary<string, double> couts = new();
+            Dictionary<string, decimal> couts = new();
             try
             {
                 JToken? t = Analyser(await EnvoyerAsync(HttpMethod.Get, "transactions"));
@@ -160,7 +203,7 @@ namespace APCommun.Services
             return resultats.SelectMany(x => x).Where(moi.EstVendeur).OrderBy(o => o.NomCarte).ToList();
         }
 
-        public async Task CreerOffreAsync(PositionPortefeuille position, double prix)
+        public async Task CreerOffreAsync(PositionPortefeuille position, decimal prix)
         {
             if (string.IsNullOrEmpty(position.Id))
                 throw new ApiException(400, "Identifiant d'exemplaire (copyId) absent du portefeuille.");
@@ -168,7 +211,7 @@ namespace APCommun.Services
                 new JObject { { "copyId", position.Id }, { "price", prix } });
         }
 
-        public Task ModifierOffreAsync(Offre offre, double prix) =>
+        public Task ModifierOffreAsync(Offre offre, decimal prix) =>
             EnvoyerAsync(HttpMethod.Patch, RouteOffre(offre.Id), new JObject { { "price", prix } });
 
         public Task SupprimerOffreAsync(Offre offre) =>
@@ -215,11 +258,11 @@ namespace APCommun.Services
             if (change) SauvegarderReservationsLocales(locales);
         }
 
-        private static List<Reservation> ChargerReservationsLocales()
+        private List<Reservation> ChargerReservationsLocales()
         {
             try
             {
-                JToken? t = Analyser(Preferences.Default.Get(CleReservations, ""));
+                JToken? t = Analyser(Preferences.Default.Get(CleReservationsCompte, ""));
                 return Liste(t).Select(r => new Reservation
                 {
                     Id = Texte(r, "id") ?? "",
@@ -234,7 +277,7 @@ namespace APCommun.Services
             catch { return new List<Reservation>(); }
         }
 
-        private static void SauvegarderReservationsLocales(List<Reservation> liste)
+        private void SauvegarderReservationsLocales(List<Reservation> liste)
         {
             JArray tableau = new();
             foreach (Reservation r in liste.Where(r => r.ExpireLe == null || r.ExpireLe > DateTime.Now.AddDays(-1)))
@@ -247,7 +290,7 @@ namespace APCommun.Services
                     { "statut", r.StatutBrut }
                 });
             }
-            Preferences.Default.Set(CleReservations, tableau.ToString(Formatting.None));
+            Preferences.Default.Set(CleReservationsCompte, tableau.ToString(Formatting.None));
         }
         #endregion
 
@@ -260,7 +303,7 @@ namespace APCommun.Services
             date.Date.AddDays(1).AddSeconds(-1).ToUniversalTime().ToString("o");
 
         /// <summary>Achat : copie = null. Vente : copie = exemplaire à vendre.</summary>
-        public Task CreerOrdreAsync(Carte carte, PositionPortefeuille? copie, bool achat, double seuil, DateTime expiration) =>
+        public Task CreerOrdreAsync(Carte carte, PositionPortefeuille? copie, bool achat, decimal seuil, DateTime expiration) =>
             EnvoyerAsync(HttpMethod.Post, RouteOrdres, new JObject
             {
                 { "type", achat ? TypeOrdreAchat : TypeOrdreVente },
@@ -272,7 +315,7 @@ namespace APCommun.Services
             });
 
         // Le Swagger n'autorise que le seuil et l'expiration en modification.
-        public Task ModifierOrdreAsync(OrdreAuto ordre, double seuil, DateTime expiration) =>
+        public Task ModifierOrdreAsync(OrdreAuto ordre, decimal seuil, DateTime expiration) =>
             EnvoyerAsync(HttpMethod.Patch, RouteOrdre(ordre.Id),
                 new JObject { { "threshold", seuil }, { "expiresAt", Expiration(expiration) } });
 
@@ -281,7 +324,7 @@ namespace APCommun.Services
         #endregion
 
         #region Outils
-        private async Task<string?> EnvoyerAsync(HttpMethod methode, string chemin, object? corps = null, bool reessai = true)
+        private async Task<string?> EnvoyerAsync(HttpMethod methode, string chemin, object? corps = null, bool reessai = true, string? cleIdempotence = null)
         {
             if (!await AssurerAuthentificationAsync())
                 throw new ApiException(401, "Connexion à l'API impossible.");
@@ -289,17 +332,23 @@ namespace APCommun.Services
             {
                 using HttpRequestMessage requete = new(methode, new Uri(urlBase, chemin));
                 requete.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jeton);
+                // RM006 / EF035 : toute création (POST) porte une clé d'idempotence, conservée lors du rejeu après 401.
+                if (methode == HttpMethod.Post)
+                {
+                    cleIdempotence ??= Guid.NewGuid().ToString("N");
+                    requete.Headers.TryAddWithoutValidation("Idempotency-Key", cleIdempotence);
+                }
                 if (corps != null)
                     requete.Content = new StringContent(JsonConvert.SerializeObject(corps), Encoding.UTF8, "application/json");
 
                 using HttpResponseMessage reponse = await client.SendAsync(requete);
-                Console.WriteLine($"{methode} {chemin} -> {(int)reponse.StatusCode}");
+                Journal.Requete(methode.Method, chemin, (int)reponse.StatusCode, Journal.Correlation(reponse));
 
                 // Jeton expiré : on se reconnecte une fois, puis on rejoue la requête.
                 if ((int)reponse.StatusCode == 401 && reessai)
                 {
                     jeton = "";
-                    return await EnvoyerAsync(methode, chemin, corps, false);
+                    return await EnvoyerAsync(methode, chemin, corps, false, cleIdempotence);
                 }
 
                 string texte = await reponse.Content.ReadAsStringAsync();

@@ -13,7 +13,15 @@ namespace APCommun.VueModels
         private static readonly Color Rouge = Color.FromArgb("#F87171");
         private static readonly Color Vert = Color.FromArgb("#34D399");
 
-        private readonly ServiceApi api = ServiceApi.Instance;
+        private readonly IServiceApi api;
+        private readonly ITempsReel tempsReel;
+
+        // Services fournis par l'injection de dépendances (MauiProgram)
+        public OrdresViewModel(IServiceApi api, ITempsReel tempsReel)
+        {
+            this.api = api;
+            this.tempsReel = tempsReel;
+        }
         private OrdreAuto? ordreEnEdition;
 
         public IReadOnlyList<string> Types { get; } = new[] { Achat, Vente };
@@ -108,7 +116,7 @@ namespace APCommun.VueModels
         private async Task EnregistrerAsync()
         {
             if (EstOccupe) return;
-            if (!Affichage.TryPrix(SeuilTexte, out double seuil))
+            if (!Affichage.TryPrix(SeuilTexte, out decimal seuil))
             { Erreur(new Exception("Saisissez un seuil de déclenchement supérieur à 0.")); return; }
             if (DateExpiration.Date < DateTime.Today)
             { Erreur(new Exception("La date d'expiration doit être aujourd'hui ou plus tard.")); return; }
@@ -170,6 +178,30 @@ namespace APCommun.VueModels
             Message = "";
         }
 
+        // ───── Temps réel : un ordre exécuté côté serveur apparaît tout de suite (EF044, REC09)
+        private bool actif;
+
+        public void Activer()
+        {
+            if (actif) return;
+            actif = true;
+            tempsReel.OrdreExecuteRecu += OnOrdresModifies;
+            tempsReel.Resynchronisation += OnOrdresModifies;
+        }
+
+        public void Desactiver()
+        {
+            if (!actif) return;
+            actif = false;
+            tempsReel.OrdreExecuteRecu -= OnOrdresModifies;
+            tempsReel.Resynchronisation -= OnOrdresModifies;
+        }
+
+        private async void OnOrdresModifies(object? sender, object e)
+        {
+            if (!EstOccupe) await RechargerOrdresAsync();
+        }
+
         public async Task AnnulerOrdreAsync(OrdreAuto ordre)
         {
             try
@@ -178,7 +210,14 @@ namespace APCommun.VueModels
                 await api.AnnulerOrdreAsync(ordre);
                 Info("Ordre annulé.");
             }
-            catch (Exception ex) { Erreur(ex); return; }
+            catch (Exception ex)
+            {
+                // REC10 / EF043 : l'ordre a pu être exécuté entre-temps. On relit l'état réel
+                // et on n'annonce pas une annulation réussie.
+                Erreur(ex is ApiException { Statut: 409 }
+                    ? new Exception("Cet ordre n'est plus annulable : il vient sans doute d'être exécuté. État actualisé ci-dessous.")
+                    : ex);
+            }
             finally { EstOccupe = false; }
             await RechargerOrdresAsync();
         }

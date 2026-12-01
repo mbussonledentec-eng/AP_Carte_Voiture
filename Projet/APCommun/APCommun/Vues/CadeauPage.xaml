@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="APCommun.Vues.CadeauPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:APCommun.VueModels"
+    x:DataType="vm:CadeauViewModel"
+    Title="Cadeau / Transfert"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
+
+    <RefreshView Command="{Binding ChargerCommand}" IsRefreshing="{Binding EstOccupe, Mode=OneWay}" RefreshColor="#7C5CFF">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,4,16,30" Spacing="14" MaximumWidthRequest="720">
+                <Label Text="Offrir une carte" Style="{StaticResource Titre}" />
+                <Label Text="Le bénéficiaire reçoit l'exemplaire sans contrepartie. Une carte engagée dans une vente, une réservation ou un ordre ne peut pas être offerte." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" />
+
+                <Border IsVisible="{Binding AMessage}" Style="{StaticResource Tuile}">
+                    <Label Text="{Binding Message}" TextColor="{Binding CouleurMessage}" FontSize="13" />
+                </Border>
+
+                <!-- Récapitulatif avant transfert (UX006) -->
+                <Border IsVisible="{Binding EnConfirmation}" Style="{StaticResource Tuile}" Stroke="#F59E0B">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Confirmer le cadeau" TextColor="#F59E0B" FontAttributes="Bold" />
+                        <Label Text="{Binding ConfirmationTexte}" TextColor="{DynamicResource TextePrincipal}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button Text="Offrir" Style="{StaticResource BoutonPrimaire}"
+                                    Command="{Binding ConfirmerCommand}" IsEnabled="{Binding PeutConfirmer}" />
+                            <Button Grid.Column="1" Text="Annuler" Style="{StaticResource BoutonSecondaire}"
+                                    Command="{Binding AnnulerConfirmationCommand}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Tuile}" Padding="16">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Carte à offrir" Style="{StaticResource Section}" Margin="0" />
+                        <Border Style="{StaticResource Champ}">
+                            <Picker SemanticProperties.Description="Choisir une carte possédée" Title="Choisir une carte possédée" ItemsSource="{Binding Positions}"
+                                    SelectedItem="{Binding PositionChoisie}" TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}"
+                                    BackgroundColor="Transparent" FontSize="14" HeightRequest="46" />
+                        </Border>
+
+                        <Label Text="Bénéficiaire" Style="{StaticResource Section}" Margin="0,6,0,0" />
+                        <Border Style="{StaticResource Champ}">
+                            <Entry Text="{Binding Destinataire}" Placeholder="Identifiant du membre" PlaceholderColor="{DynamicResource TexteDiscret}"
+                                   TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46"
+                                   SemanticProperties.Description="Identifiant du bénéficiaire" />
+                        </Border>
+
+                        <Button Text="Continuer" Style="{StaticResource BoutonPrimaire}" Command="{Binding DemanderConfirmationCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

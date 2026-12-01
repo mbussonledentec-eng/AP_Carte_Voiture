@@ -5,11 +5,13 @@ namespace APCommun.Vues;
 
 public partial class OrdresPage : ContentPage
 {
-    private readonly OrdresViewModel vm = new();
+    private readonly OrdresViewModel vm;
 
-    public OrdresPage()
+    // Le ViewModel est fourni par l'injection de dépendances (MauiProgram)
+    public OrdresPage(OrdresViewModel vm)
     {
         InitializeComponent();
+        this.vm = vm;
         BindingContext = vm;
         Expiration.MinimumDate = DateTime.Today;
         Expiration.Date = vm.DateExpiration;
@@ -32,6 +34,7 @@ public partial class OrdresPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        vm.Activer();
         Expiration.MinimumDate = DateTime.Today;
         await vm.ChargerCommand.ExecuteAsync(null);
     }
@@ -44,5 +47,12 @@ public partial class OrdresPage : ContentPage
     private async void OnAnnuler(object? sender, EventArgs e)
     {
         if (sender is Button { BindingContext: OrdreAuto o }) await vm.AnnulerOrdreAsync(o);
+    }
+
+    // Abonnements temps réel coupés quand la page n'est plus affichée (ENF010, section 13.1)
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        vm.Desactiver();
     }
 }

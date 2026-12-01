@@ -1,17 +1,60 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using APCommun.Models;
+using APCommun.Services;
+using Microsoft.Maui.Networking;
 
 namespace APCommun
 {
     public partial class App : Application
     {
-        public App()
+        private readonly ITempsReel tempsReel;
+        private readonly IServiceApi api;
+
+        // App est créée par l'injection de dépendances (UseMauiApp<App> dans MauiProgram).
+        public App(ITempsReel tempsReel, IServiceApi api)
         {
             InitializeComponent();
+            ServiceTheme.AppliquerThemeMemorise();   // UX008 : thème clair ou sombre choisi dans les Paramètres
+            this.tempsReel = tempsReel;
+            this.api = api;
+
+            // Bandeau d'état : réseau perdu ou temps réel interrompu (UX002, EF023)
+            Connectivity.Current.ConnectivityChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ActualiserEtatConnexion);
+            tempsReel.EtatChange += (_, _) => ActualiserEtatConnexion();
+
+            // Alertes des événements importants (EF044, EF063)
+            tempsReel.OrdreExecuteRecu += (_, ordre) =>
+                Session.Instance.AfficherAlerte(ordre.Statut.Contains("reject", StringComparison.OrdinalIgnoreCase)
+                    ? Textes.Alerte_OrdreRejete
+                    : Textes.Alerte_OrdreExecute);
+            tempsReel.CadeauArrive += (_, cadeau) =>
+                Session.Instance.AfficherAlerte(string.Format(Textes.Alerte_CadeauRecu, cadeau.Expediteur ?? Textes.Alerte_UnJoueur));
+            tempsReel.ReservationMiseAJour += (_, r) =>
+            {
+                if (r.Statut.Contains("expire", StringComparison.OrdinalIgnoreCase))
+                    Session.Instance.AfficherAlerte(Textes.Alerte_ReservationExpiree);
+            };
+
+            ActualiserEtatConnexion();
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            Window fenetre = new Window(new AppShell());
+
+            // ENF010 : pas de connexion temps réel quand l'application est en arrière-plan…
+            fenetre.Stopped += async (_, _) => await tempsReel.ArreterAsync();
+            // … et reprise au retour (avec resynchronisation REST, section 7.2).
+            fenetre.Resumed += async (_, _) =>
+            {
+                if (api.EstAuthentifie) await tempsReel.DemarrerAsync();
+            };
+            return fenetre;
+        }
+
+        private void ActualiserEtatConnexion()
+        {
+            bool reseau = Connectivity.Current.NetworkAccess == NetworkAccess.Internet;
+            Session.Instance.MettreAJourConnexion(reseau, tempsReel.Etat, api.EstAuthentifie);
         }
     }
 }

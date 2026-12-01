@@ -21,7 +21,8 @@ public class GraphiqueCoursDrawable : IDrawable
         float h = zone.Height - haut - bas;
         if (l <= 0 || h <= 0) return;
 
-        double min = Points.Min(p => p.Prix), max = Points.Max(p => p.Prix);
+        // Les prix sont des decimal (RM012) : on les convertit en double uniquement pour le dessin.
+        double min = (double)Points.Min(p => p.Prix), max = (double)Points.Max(p => p.Prix);
         if (Math.Abs(max - min) < 1e-9) { min -= 1; max += 1; }
         else { double marge = (max - min) * 0.1; min -= marge; max += marge; }
 
@@ -31,7 +32,7 @@ public class GraphiqueCoursDrawable : IDrawable
         PointF Pos(int i)
         {
             double fx = duree > 0 ? (Points[i].Date - t0).TotalSeconds / duree : (double)i / (Points.Count - 1);
-            double fy = (Points[i].Prix - min) / (max - min);
+            double fy = ((double)Points[i].Prix - min) / (max - min);
             return new PointF(gauche + (float)fx * l, haut + (float)(1 - fy) * h);
         }
 
@@ -85,7 +86,8 @@ public class GraphiqueCoursDrawable : IDrawable
         canvas.FillCircle(dernier, 5);
 
         // Repères de dates
-        string format = duree > 2 * 86400 ? "dd/MM" : "dd/MM HH:mm";
+        // ENF009 : jour/mois et heure au format de l'appareil
+        string format = duree > 2 * 86400 ? Affichage.Fr.DateTimeFormat.MonthDayPattern : "g";
         canvas.FontColor = Texte;
         canvas.DrawString(t0.ToString(format, Affichage.Fr), gauche, haut + h + 6, 90, 16,
             HorizontalAlignment.Left, VerticalAlignment.Center);

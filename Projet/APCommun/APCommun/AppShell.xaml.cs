@@ -13,6 +13,10 @@ namespace APCommun
             Routing.RegisterRoute(nameof(CarteDetailPage), typeof(CarteDetailPage));
             Routing.RegisterRoute(nameof(AchatPage), typeof(AchatPage));
             Routing.RegisterRoute(nameof(BientotPage), typeof(BientotPage));
+            Routing.RegisterRoute(nameof(HistoriquePage), typeof(HistoriquePage));
+            Routing.RegisterRoute(nameof(NotificationsPage), typeof(NotificationsPage));
+            Routing.RegisterRoute(nameof(CadeauPage), typeof(CadeauPage));
+            Routing.RegisterRoute(nameof(ParametresPage), typeof(ParametresPage));
         }
 
         // À chaque changement de page, on relit le solde affiché en haut à droite.

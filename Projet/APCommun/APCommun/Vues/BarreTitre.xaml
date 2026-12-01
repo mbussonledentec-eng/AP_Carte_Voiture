@@ -11,15 +11,15 @@
 
     <Grid ColumnDefinitions="*,Auto" Padding="4,0,12,0" VerticalOptions="Center">
         <Label x:Name="LabelTitre"
-               TextColor="White" FontSize="18" FontAttributes="Bold"
+               TextColor="{DynamicResource TextePrincipal}" FontSize="18" FontAttributes="Bold"
                VerticalOptions="Center" LineBreakMode="TailTruncation" />
 
         <Border Grid.Column="1" Padding="12,5" VerticalOptions="Center"
-                BackgroundColor="#1C2244" Stroke="#7C5CFF" StrokeThickness="1">
+                BackgroundColor="{DynamicResource FondSecondaire}" Stroke="#7C5CFF" StrokeThickness="1">
             <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
             <HorizontalStackLayout Spacing="6">
-                <Image Source="ic_solde.png" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
-                <Label Text="{Binding SoldeAffiche}" TextColor="#A78BFA"
+                <Image AutomationProperties.IsInAccessibleTree="False" Source="ic_solde.png" WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                <Label Text="{Binding SoldeAffiche}" TextColor="{DynamicResource Accent}"
                        FontSize="14" FontAttributes="Bold" VerticalOptions="Center" />
             </HorizontalStackLayout>
         </Border>

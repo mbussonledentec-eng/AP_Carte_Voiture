@@ -5,11 +5,13 @@ namespace APCommun.Vues;
 
 public partial class VentePage : ContentPage
 {
-    private readonly VenteViewModel vm = new();
+    private readonly VenteViewModel vm;
 
-    public VentePage()
+    // Le ViewModel est fourni par l'injection de dépendances (MauiProgram)
+    public VentePage(VenteViewModel vm)
     {
         InitializeComponent();
+        this.vm = vm;
         BindingContext = vm;
     }
 

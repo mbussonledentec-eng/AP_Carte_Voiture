@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ENF009 : textes affichés par l'application, regroupés dans un seul fichier de ressources.
+     Pour traduire l'application, il suffit d'ajouter Textes.en.resx avec les mêmes clés. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Nav_Marche" xml:space="preserve"><value>Marché</value></data>
+  <data name="Nav_Garage" xml:space="preserve"><value>Garage</value></data>
+  <data name="Nav_Echanges" xml:space="preserve"><value>Échanges</value></data>
+  <data name="Nav_Plus" xml:space="preserve"><value>Plus</value></data>
+  <data name="Titre_Marche" xml:space="preserve"><value>Marché</value></data>
+  <data name="Titre_Garage" xml:space="preserve"><value>Mon garage</value></data>
+  <data name="Titre_Plus" xml:space="preserve"><value>Plus</value></data>
+  <data name="Titre_Parametres" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Titre_Historique" xml:space="preserve"><value>Historique des opérations</value></data>
+  <data name="Titre_HistoriqueCarte" xml:space="preserve"><value>Historique de la carte</value></data>
+  <data name="SousTitre_Historique" xml:space="preserve"><value>Achats, ventes, réservations et cadeaux, du plus récent au plus ancien.</value></data>
+  <data name="SousTitre_HistoriqueCarte" xml:space="preserve"><value>{0} : achats, ventes, réservations et cadeaux.</value></data>
+  <data name="Erreur_SoldeInsuffisant" xml:space="preserve"><value>Solde insuffisant</value></data>
+  <data name="Erreur_OffreExpiree" xml:space="preserve"><value>Offre expirée</value></data>
+  <data name="Erreur_OffreIndisponible" xml:space="preserve"><value>Offre indisponible</value></data>
+  <data name="Erreur_ConnexionImpossible" xml:space="preserve"><value>Connexion impossible</value></data>
+  <data name="Erreur_SessionExpiree" xml:space="preserve"><value>Session expirée</value></data>
+  <data name="Erreur_NonAutorise" xml:space="preserve"><value>Action non autorisée</value></data>
+  <data name="Erreur_Introuvable" xml:space="preserve"><value>Élément introuvable</value></data>
+  <data name="Erreur_DemandeInvalide" xml:space="preserve"><value>Demande invalide</value></data>
+  <data name="Erreur_Serveur" xml:space="preserve"><value>Erreur du serveur</value></data>
+  <data name="Erreur_OperationImpossible" xml:space="preserve"><value>Opération impossible</value></data>
+  <data name="Message_ServeurNeRepondPas" xml:space="preserve"><value>Le serveur ne répond pas.</value></data>
+  <data name="Message_ServeurInjoignable" xml:space="preserve"><value>Impossible de joindre le serveur.</value></data>
+  <data name="Message_IdentifiantsIncorrects" xml:space="preserve"><value>Identifiant ou mot de passe incorrect.</value></data>
+  <data name="Message_PortefeuilleAbsent" xml:space="preserve"><value>Le portefeuille est absent.</value></data>
+  <data name="Bandeau_HorsLigne" xml:space="preserve"><value>⚠ Hors ligne : les données affichées sont les dernières connues.</value></data>
+  <data name="Bandeau_TempsReelInterrompu" xml:space="preserve"><value>⟳ Temps réel interrompu : reconnexion en cours… Les cours peuvent être périmés.</value></data>
+  <data name="Alerte_OrdreExecute" xml:space="preserve"><value>✅ Un ordre automatique a été exécuté. Votre garage est à jour.</value></data>
+  <data name="Alerte_OrdreRejete" xml:space="preserve"><value>⚠ Un ordre automatique a été rejeté par le serveur.</value></data>
+  <data name="Alerte_CadeauRecu" xml:space="preserve"><value>🎁 Cadeau reçu de {0} ! Regardez votre garage.</value></data>
+  <data name="Alerte_UnJoueur" xml:space="preserve"><value>un joueur</value></data>
+  <data name="Alerte_ReservationExpiree" xml:space="preserve"><value>⏱ Une de vos réservations a expiré.</value></data>
+  <data name="Cours_Perime" xml:space="preserve"><value>⚠ Cours périmé : dernière valeur connue, pas une valeur en direct. Nouvelle tentative…</value></data>
+  <data name="Cours_EnDirect" xml:space="preserve"><value>● En direct (temps réel)</value></data>
+  <data name="Cours_Secours" xml:space="preserve"><value>● À jour · temps réel indisponible, vérification toutes les {0} s</value></data>
+  <data name="Cours_MisAJour" xml:space="preserve"><value>Mis à jour le {0}</value></data>
+  <data name="Cours_HeureIndisponible" xml:space="preserve"><value>Heure de mise à jour indisponible</value></data>
+  <data name="Theme_Clair" xml:space="preserve"><value>Thème actuel : clair ☀</value></data>
+  <data name="Theme_Sombre" xml:space="preserve"><value>Thème actuel : sombre ☾</value></data>
+  <data name="Reseau_Connecte" xml:space="preserve"><value>✔ Connecté à Internet</value></data>
+  <data name="Reseau_HorsLigne" xml:space="preserve"><value>⚠ Hors ligne</value></data>
+  <data name="TempsReel_Connecte" xml:space="preserve"><value>✔ Temps réel connecté</value></data>
+  <data name="TempsReel_Connexion" xml:space="preserve"><value>⟳ Connexion au temps réel…</value></data>
+  <data name="TempsReel_Reconnexion" xml:space="preserve"><value>⟳ Reconnexion au temps réel…</value></data>
+  <data name="TempsReel_Arrete" xml:space="preserve"><value>✖ Temps réel arrêté</value></data>
+  <data name="Deconnexion_Titre" xml:space="preserve"><value>Déconnexion</value></data>
+  <data name="Deconnexion_Question" xml:space="preserve"><value>Voulez-vous vous déconnecter ? Les données privées de ce compte seront effacées de l'appareil.</value></data>
+  <data name="Deconnexion_Oui" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Bouton_Annuler" xml:space="preserve"><value>Annuler</value></data>
+</root>

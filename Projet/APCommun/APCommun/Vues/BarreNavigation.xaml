@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Barre de navigation du bas, façon application mobile : 4 entrées centrées, icône + libellé. -->
+<ContentView
+    x:Class="APCommun.Vues.BarreNavigation"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:services="clr-namespace:APCommun.Services"
+    HorizontalOptions="Fill">
+
+    <Grid RowDefinitions="1,Auto" BackgroundColor="{DynamicResource FondBarre}">
+        <BoxView Color="{DynamicResource FondSecondaire}" HeightRequest="1" />
+
+        <Grid x:Name="Conteneur" Grid.Row="1" HorizontalOptions="Center"
+              ColumnDefinitions="*,*,*,*" Padding="0,8,0,10">
+
+            <VerticalStackLayout x:Name="EntreeMarche" Grid.Column="0" Spacing="3"
+                                 HorizontalOptions="Fill" VerticalOptions="Center"
+                                 SemanticProperties.Description="{x:Static services:Textes.Nav_Marche}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnEntreeTapped" CommandParameter="//CartePage" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Image AutomationProperties.IsInAccessibleTree="False" x:Name="IconeMarche" Source="tab_marche.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" />
+                <Label x:Name="TexteMarche" Text="{x:Static services:Textes.Nav_Marche}" FontSize="11" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="EntreeGarage" Grid.Column="1" Spacing="3"
+                                 HorizontalOptions="Fill" VerticalOptions="Center"
+                                 SemanticProperties.Description="{x:Static services:Textes.Nav_Garage}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnEntreeTapped" CommandParameter="//GaragePage" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Image AutomationProperties.IsInAccessibleTree="False" x:Name="IconeGarage" Source="tab_garage.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" />
+                <Label x:Name="TexteGarage" Text="{x:Static services:Textes.Nav_Garage}" FontSize="11" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="EntreeEchanges" Grid.Column="2" Spacing="3"
+                                 HorizontalOptions="Fill" VerticalOptions="Center"
+                                 SemanticProperties.Description="{x:Static services:Textes.Nav_Echanges}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnEntreeTapped" CommandParameter="//VentePage" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Image AutomationProperties.IsInAccessibleTree="False" x:Name="IconeEchanges" Source="tab_echanges.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" />
+                <Label x:Name="TexteEchanges" Text="{x:Static services:Textes.Nav_Echanges}" FontSize="11" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout x:Name="EntreePlus" Grid.Column="3" Spacing="3"
+                                 HorizontalOptions="Fill" VerticalOptions="Center"
+                                 SemanticProperties.Description="{x:Static services:Textes.Nav_Plus}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnEntreeTapped" CommandParameter="//PlusPage" />
+                </VerticalStackLayout.GestureRecognizers>
+                <Image AutomationProperties.IsInAccessibleTree="False" x:Name="IconePlus" Source="tab_plus.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" />
+                <Label x:Name="TextePlus" Text="{x:Static services:Textes.Nav_Plus}" FontSize="11" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentView>

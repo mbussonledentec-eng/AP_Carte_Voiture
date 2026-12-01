@@ -6,14 +6,15 @@
     xmlns:vue="clr-namespace:APCommun.Vues"
     Title="APCommun"
     FlyoutBehavior="Disabled"
-    Shell.BackgroundColor="#0B1020"
-    Shell.ForegroundColor="White"
-    Shell.TitleColor="White"
-    Shell.UnselectedColor="#6B7299"
-    Shell.TabBarBackgroundColor="#0F1430"
-    Shell.TabBarTitleColor="#A78BFA"
-    Shell.TabBarForegroundColor="#A78BFA"
-    Shell.TabBarUnselectedColor="#6B7299">
+    Shell.TabBarIsVisible="False"
+    Shell.BackgroundColor="{DynamicResource FondPage}"
+    Shell.ForegroundColor="{DynamicResource TextePrincipal}"
+    Shell.TitleColor="{DynamicResource TextePrincipal}"
+    Shell.UnselectedColor="{DynamicResource TexteDiscret}"
+    Shell.TabBarBackgroundColor="{DynamicResource FondBarre}"
+    Shell.TabBarTitleColor="{DynamicResource Accent}"
+    Shell.TabBarForegroundColor="{DynamicResource Accent}"
+    Shell.TabBarUnselectedColor="{DynamicResource TexteDiscret}">
 
     <!-- 1) Page affichée au lancement -->
     <ShellContent Route="Connexion" ContentTemplate="{DataTemplate vue:ConnexionPage}" />

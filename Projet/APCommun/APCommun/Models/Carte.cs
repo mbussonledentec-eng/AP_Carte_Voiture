@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
 using Newtonsoft.Json;
@@ -5,7 +6,11 @@ using System;
 
 namespace APCommun.Models
 {
-    public class Carte
+    /// <summary>
+    /// Carte automobile. Elle prévient l'interface quand son cours change
+    /// (événement temps réel quote.updated) : la liste du marché se met à jour toute seule.
+    /// </summary>
+    public class Carte : ObservableObject
     {
         #region Attributs
         private Guid id;
@@ -19,13 +24,15 @@ namespace APCommun.Models
         public string Variant { get; set; }
 
         [JsonProperty("price")]
-        public double Prix { get; set; }
+        public decimal Prix { get; set; }
 
         [JsonProperty("currency")]
         public string Devise { get; set; }
 
         [JsonProperty("circulation")]
         public int Circulation { get; set; }
+
+        private CoursCarte? cours;
         #endregion
 
         public Carte() { }
@@ -48,6 +55,31 @@ namespace APCommun.Models
 
         [JsonProperty("imageUrl")]
         public string ImageUrl { get { return imageUrl; } set { imageUrl = value; } }
+
+        /// <summary>
+        /// Cours officiel calculé par le serveur (RM001). L'API le renvoie dans "quote" :
+        /// { "price": 17.68, "change": 0.11, "currency": "CRD", "timestamp": "...", "version": 598810 }.
+        /// On recopie le prix et la devise dans Prix / Devise, utilisés partout dans l'appli.
+        /// </summary>
+        [JsonProperty("quote")]
+        public CoursCarte? Cours
+        {
+            get { return cours; }
+            set
+            {
+                cours = value;
+                if (value != null)
+                {
+                    Prix = value.Prix;
+                    if (!string.IsNullOrWhiteSpace(value.Devise)) Devise = value.Devise;
+                }
+                OnPropertyChanged(nameof(Cours));
+                OnPropertyChanged(nameof(Prix));
+                OnPropertyChanged(nameof(PrixAffiche));
+                OnPropertyChanged(nameof(VariationAffichee));
+                OnPropertyChanged(nameof(VariationColor));
+            }
+        }
         #endregion
 
         #region Propriétés d'affichage
@@ -66,6 +98,24 @@ namespace APCommun.Models
         [JsonIgnore]
         public string PrixAffiche => Affichage.Prix(Prix, Devise);
 
+        /// <summary>Variation du cours en % (fournie par le serveur), ex. « ▲ +0,11 % ».</summary>
+        [JsonIgnore]
+        public string VariationAffichee
+        {
+            get
+            {
+                if (Cours == null) return "";
+                decimal v = Cours.Variation;
+                string fleche = v > 0 ? "▲ +" : v < 0 ? "▼ " : "■ ";
+                return fleche + v.ToString("0.##", Affichage.Fr) + " %";
+            }
+        }
+
+        [JsonIgnore]
+        public Color VariationColor => Cours == null || Cours.Variation == 0
+            ? Color.FromArgb("#8B93B8")
+            : Color.FromArgb(Cours.Variation > 0 ? "#34D399" : "#F87171");
+
         [JsonIgnore]
         public string CirculationAffichee =>
             Circulation.ToString("N0", Affichage.Fr) + (Circulation > 1 ? " exemplaires" : " exemplaire");
@@ -77,7 +127,7 @@ namespace APCommun.Models
             {
                 if (string.IsNullOrWhiteSpace(ImageUrl)) return null;
                 if (Uri.TryCreate(ImageUrl, UriKind.Absolute, out Uri abs)) return abs.ToString();
-                return new Uri(new Uri("https://api-cartes-g4.fldsio.com/"), ImageUrl).ToString();
+                return new Uri(new Uri(APCommun.Services.ConfigurationApi.UrlBase), ImageUrl).ToString();
             }
         }
 
@@ -119,5 +169,26 @@ namespace APCommun.Models
         [JsonIgnore]
         public Brush RareteBrush => new SolidColorBrush(RareteColor);
         #endregion
+    }
+
+    /// <summary>Cours d'une carte tel que renvoyé par l'API (objet "quote").</summary>
+    public class CoursCarte
+    {
+        [JsonProperty("price")]
+        public decimal Prix { get; set; }
+
+        /// <summary>Variation en % par rapport au cours précédent.</summary>
+        [JsonProperty("change")]
+        public decimal Variation { get; set; }
+
+        [JsonProperty("currency")]
+        public string? Devise { get; set; }
+
+        /// <summary>Heure du cours, en UTC côté API (RM011 : convertie en heure locale à l'affichage).</summary>
+        [JsonProperty("timestamp")]
+        public DateTimeOffset? Horodatage { get; set; }
+
+        [JsonProperty("version")]
+        public long Version { get; set; }
     }
 }

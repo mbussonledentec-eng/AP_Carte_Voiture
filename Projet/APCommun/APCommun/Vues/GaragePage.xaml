@@ -3,16 +3,18 @@
     x:Class="APCommun.Vues.GaragePage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:services="clr-namespace:APCommun.Services"
     xmlns:local="clr-namespace:APCommun.Vues"
     xmlns:models="clr-namespace:APCommun.Models"
     xmlns:vm="clr-namespace:APCommun.VueModels"
     x:DataType="vm:GarageViewModel"
     Title="Garage"
-    BackgroundColor="#0B1020"
-    Shell.BackgroundColor="#0B1020" Shell.TitleColor="White" Shell.ForegroundColor="White">
+    ControlTemplate="{StaticResource PageAvecBarre}"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
 
     <Shell.TitleView>
-        <local:BarreTitre Titre="Mon garage" />
+        <local:BarreTitre Titre="{x:Static services:Textes.Titre_Garage}" />
     </Shell.TitleView>
 
     <RefreshView Command="{Binding ChargerCommand}" IsRefreshing="{Binding EstOccupe, Mode=OneWay}" RefreshColor="#7C5CFF">
@@ -25,19 +27,19 @@
                 <Border Style="{StaticResource Tuile}" Padding="18" Stroke="#7C5CFF">
                     <VerticalStackLayout Spacing="12">
                         <VerticalStackLayout Spacing="2">
-                            <Label Text="VALEUR DU GARAGE" FontSize="10" TextColor="#8B93B8" />
-                            <Label Text="{Binding ValeurTotale}" FontSize="30" FontAttributes="Bold" TextColor="White" />
-                            <Label Text="{Binding Resume}" FontSize="12" TextColor="#8B93B8" />
+                            <Label Text="VALEUR DU GARAGE" FontSize="10" TextColor="{DynamicResource TexteSecondaire}" />
+                            <Label Text="{Binding ValeurTotale}" FontSize="30" FontAttributes="Bold" TextColor="{DynamicResource TextePrincipal}" />
+                            <Label Text="{Binding Resume}" FontSize="12" TextColor="{DynamicResource TexteSecondaire}" />
                         </VerticalStackLayout>
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                            <Border Style="{StaticResource Tuile}" BackgroundColor="#1C2244">
+                            <Border Style="{StaticResource Tuile}" BackgroundColor="{DynamicResource FondSecondaire}">
                                 <VerticalStackLayout>
                                     <Label Text="Coût d'acquisition" Style="{StaticResource TuileTitre}" />
                                     <Label Text="{Binding CoutTotal}" Style="{StaticResource TuileValeur}" />
                                 </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="1" Style="{StaticResource Tuile}" BackgroundColor="#1C2244">
+                            <Border Grid.Column="1" Style="{StaticResource Tuile}" BackgroundColor="{DynamicResource FondSecondaire}">
                                 <VerticalStackLayout>
                                     <Label Text="Gain / perte" Style="{StaticResource TuileTitre}" />
                                     <Label Text="{Binding GainTotal}" Style="{StaticResource TuileValeur}" TextColor="{Binding CouleurGain}" />
@@ -46,7 +48,7 @@
                         </Grid>
 
                         <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="Performance globale" TextColor="#8B93B8" FontSize="13" VerticalOptions="Center" />
+                            <Label Text="Performance globale" TextColor="{DynamicResource TexteSecondaire}" FontSize="13" VerticalOptions="Center" />
                             <Label Grid.Column="1" Text="{Binding Performance}" TextColor="{Binding CouleurGain}"
                                    FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
                         </Grid>
@@ -65,31 +67,37 @@
                                 </Border.GestureRecognizers>
                                 <Grid ColumnDefinitions="76,*,Auto" ColumnSpacing="12">
                                     <!-- Vignette -->
-                                    <Border HeightRequest="76" WidthRequest="76" BackgroundColor="#1E2547" StrokeThickness="0">
+                                    <Border HeightRequest="76" WidthRequest="76" BackgroundColor="{DynamicResource FondImage}" StrokeThickness="0">
                                         <Border.StrokeShape><RoundRectangle CornerRadius="12" /></Border.StrokeShape>
-                                        <Image Source="{Binding Carte.ImageComplete}" Aspect="AspectFill" />
+                                        <Image AutomationProperties.IsInAccessibleTree="False" Source="{Binding Carte.ImageComplete}" Aspect="AspectFill" />
                                     </Border>
 
                                     <!-- Nom, rareté, quantité -->
                                     <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                        <Label Text="{Binding Carte.NomComplet}" TextColor="White" FontAttributes="Bold" FontSize="15"
+                                        <Label Text="{Binding Carte.NomComplet}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="15"
                                                LineBreakMode="TailTruncation" MaxLines="1" />
-                                        <Label Text="{Binding Carte.SousTitre}" TextColor="#8B93B8" FontSize="12"
+                                        <Label Text="{Binding Carte.SousTitre}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12"
                                                LineBreakMode="TailTruncation" MaxLines="1" />
                                         <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
                                             <Label Text="{Binding Carte.LibelleRarete}" TextColor="{Binding Carte.RareteColor}"
                                                    FontSize="11" FontAttributes="Bold" />
-                                            <Label Text="{Binding QuantiteAffichee}" TextColor="#A78BFA" FontSize="11" FontAttributes="Bold" />
+                                            <Label Text="{Binding QuantiteAffichee}" TextColor="{DynamicResource Accent}" FontSize="11" FontAttributes="Bold" />
                                         </HorizontalStackLayout>
                                     </VerticalStackLayout>
 
                                     <!-- Valeur, coût, gain -->
                                     <VerticalStackLayout Grid.Column="2" Spacing="2" VerticalOptions="Center" HorizontalOptions="End">
-                                        <Label Text="{Binding ValeurAffichee}" TextColor="White" FontAttributes="Bold" FontSize="16"
+                                        <Label Text="{Binding ValeurAffichee}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="16"
                                                HorizontalTextAlignment="End" />
-                                        <Label Text="{Binding CoutAffiche}" TextColor="#6B7299" FontSize="11" HorizontalTextAlignment="End" />
+                                        <Label Text="{Binding CoutAffiche}" TextColor="{DynamicResource TexteDiscret}" FontSize="11" HorizontalTextAlignment="End" />
                                         <Label Text="{Binding GainAffiche}" TextColor="{Binding CouleurGain}" FontSize="12"
                                                FontAttributes="Bold" HorizontalTextAlignment="End" />
+                                        <!-- EF054 : historique des opérations de cette carte -->
+                                        <Button Text="🧾 Historique" Clicked="OnHistoriqueCarte"
+                                                Style="{StaticResource BoutonSecondaire}"
+                                                FontSize="11" Padding="10,0" HeightRequest="40" MinimumHeightRequest="40"
+                                                HorizontalOptions="End" Margin="0,4,0,0"
+                                                SemanticProperties.Description="Historique de cette carte" />
                                     </VerticalStackLayout>
                                 </Grid>
                             </Border>
@@ -100,8 +108,8 @@
                 <!-- Garage vide -->
                 <VerticalStackLayout IsVisible="{Binding EstVide}" Padding="0,40" Spacing="6" HorizontalOptions="Center">
                     <Label Text="🏁" FontSize="44" HorizontalOptions="Center" />
-                    <Label Text="Votre garage est vide" TextColor="White" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
-                    <Label Text="Achetez une carte sur le marché pour commencer votre collection." TextColor="#8B93B8"
+                    <Label Text="Votre garage est vide" TextColor="{DynamicResource TextePrincipal}" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Achetez une carte sur le marché pour commencer votre collection." TextColor="{DynamicResource TexteSecondaire}"
                            FontSize="13" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
             </VerticalStackLayout>

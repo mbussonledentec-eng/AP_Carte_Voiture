@@ -1,3 +1,4 @@
+using APCommun.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Graphics;
 using System;
@@ -21,20 +22,20 @@ namespace APCommun.Models
         {
             string a = (api ?? "").ToLowerInvariant();
             if (statut == 402 || a.Contains("insufficient") || a.Contains("solde") || a.Contains("balance"))
-                return "Solde insuffisant";
+                return Textes.Erreur_SoldeInsuffisant;
             if (statut == 410 || a.Contains("expire"))
-                return "Offre expirée";
+                return Textes.Erreur_OffreExpiree;
             if (statut == 409 || a.Contains("reserved") || a.Contains("réserv") || a.Contains("sold") || a.Contains("vendu"))
-                return "Offre indisponible";
+                return Textes.Erreur_OffreIndisponible;
             return statut switch
             {
-                0 => "Connexion impossible",
-                401 => "Session expirée",
-                403 => "Action non autorisée",
-                404 => "Élément introuvable",
-                400 or 422 => "Demande invalide",
-                >= 500 => "Erreur du serveur",
-                _ => "Opération impossible"
+                0 => Textes.Erreur_ConnexionImpossible,
+                401 => Textes.Erreur_SessionExpiree,
+                403 => Textes.Erreur_NonAutorise,
+                404 => Textes.Erreur_Introuvable,
+                400 or 422 => Textes.Erreur_DemandeInvalide,
+                >= 500 => Textes.Erreur_Serveur,
+                _ => Textes.Erreur_OperationImpossible
             };
         }
     }
@@ -44,13 +45,13 @@ namespace APCommun.Models
         public string Reference { get; set; } = "—";
         public string NomCarte { get; set; } = "";
         public string Vendeur { get; set; } = "";
-        public double Montant { get; set; }
+        public decimal Montant { get; set; }
         public string Devise { get; set; }
         public DateTime Date { get; set; } = DateTime.Now;
         public string Statut { get; set; } = "Confirmé";
 
         public string MontantAffiche => Affichage.Prix(Montant, Devise);
-        public string DateAffichee => Date.ToString("dd/MM/yyyy 'à' HH:mm", Affichage.Fr);
+        public string DateAffichee => Date.ToString("g", Affichage.Fr);
     }
 
     public partial class Reservation : ObservableObject
@@ -58,7 +59,7 @@ namespace APCommun.Models
         public string Id { get; set; } = "";
         public string OffreId { get; set; } = "";
         public string NomCarte { get; set; } = "Carte";
-        public double Prix { get; set; }
+        public decimal Prix { get; set; }
         public string Devise { get; set; }
         public DateTime? ExpireLe { get; set; }
         public string StatutBrut { get; set; } = "active";
@@ -99,7 +100,7 @@ namespace APCommun.Models
         public Guid? CopieId { get; set; }
         public string NomCarte { get; set; } = "Carte";
         public bool EstAchat { get; set; }
-        public double Seuil { get; set; }
+        public decimal Seuil { get; set; }
         public string Devise { get; set; }
         public DateTime? ExpireLe { get; set; }
         public string Statut { get; set; } = "active";
@@ -111,15 +112,30 @@ namespace APCommun.Models
             ? $"Achète si le cours ≤ {Affichage.Prix(Seuil, Devise)}"
             : $"Vend si le cours ≥ {Affichage.Prix(Seuil, Devise)}";
         public string ExpirationAffichee => ExpireLe is DateTime d
-            ? "Expire le " + d.ToString("dd/MM/yyyy", Affichage.Fr) : "Sans expiration";
+            ? "Expire le " + d.ToString("d", Affichage.Fr) : "Sans expiration";
+        // EF042 : les états actif, en cours d'exécution, exécuté, annulé, expiré et rejeté sont distingués
         public string StatutLibelle => Statut?.ToLowerInvariant() switch
         {
             "executed" or "filled" or "completed" => "Exécuté",
+            "executing" or "processing" or "pending" => "En cours d'exécution",
             "cancelled" or "canceled" => "Annulé",
             "expired" => "Expiré",
+            "rejected" or "failed" or "refused" => "Rejeté",
             _ => "Actif"
         };
         public bool EstActif => StatutLibelle == "Actif";
+
+        /// <summary>RM007 : modification et annulation seulement dans un état autorisé.</summary>
+        public bool PeutEtreModifie => EstActif;
+
+        public Color CouleurStatut => StatutLibelle switch
+        {
+            "Actif" => Color.FromArgb("#34D399"),
+            "En cours d'exécution" => Color.FromArgb("#FBBF24"),
+            "Exécuté" => Color.FromArgb("#A78BFA"),
+            "Rejeté" => Color.FromArgb("#F87171"),
+            _ => Color.FromArgb("#8B93B8")
+        };
     }
 
     public class PositionPortefeuille
@@ -127,9 +143,9 @@ namespace APCommun.Models
         public string Id { get; set; } = "";
         public Carte Carte { get; set; } = new();
         public int Quantite { get; set; } = 1;
-        public double? ValeurActuelle { get; set; }
+        public decimal? ValeurActuelle { get; set; }
         /// <summary>Prix payé pour cet exemplaire (null si l'API ne le fournit pas).</summary>
-        public double? CoutAcquisition { get; set; }
+        public decimal? CoutAcquisition { get; set; }
 
         public string Libelle => Quantite > 1 ? $"{Carte.NomComplet} · {Carte.Annee} (×{Quantite})" : $"{Carte.NomComplet} · {Carte.Annee}";
         public override string ToString() => Libelle;
@@ -144,7 +160,7 @@ namespace APCommun.Models
         public string? Id { get; set; }
         public string? Username { get; set; }
         public string? DisplayName { get; set; }
-        public double? Solde { get; set; }
+        public decimal? Solde { get; set; }
 
         public bool EstVendeur(Offre o) =>
             (!string.IsNullOrEmpty(Id) && string.Equals(Id, o.VendeurId, StringComparison.OrdinalIgnoreCase)) ||

@@ -8,8 +8,9 @@
     xmlns:vm="clr-namespace:APCommun.VueModels"
     x:DataType="vm:OrdresViewModel"
     Title="Ordres"
-    BackgroundColor="#0B1020"
-    Shell.BackgroundColor="#0B1020" Shell.TitleColor="White" Shell.ForegroundColor="White">
+    ControlTemplate="{StaticResource PageAvecBarre}"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
 
     <Shell.TitleView>
         <vues:BarreTitre Titre="Ordres automatiques" />
@@ -31,28 +32,28 @@
                         <Label Text="{Binding TitreFormulaire}" Style="{StaticResource Section}" Margin="0" />
 
                         <Border Style="{StaticResource Champ}" IsVisible="{Binding PeutChoisirType}">
-                            <Picker Title="Type d'ordre" ItemsSource="{Binding Types}" SelectedItem="{Binding TypeChoisi}"
-                                    TextColor="White" TitleColor="#8B93B8" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Picker SemanticProperties.Description="Type d'ordre" Title="Type d'ordre" ItemsSource="{Binding Types}" SelectedItem="{Binding TypeChoisi}"
+                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" HeightRequest="46" />
                         </Border>
                         <Border Style="{StaticResource Champ}" IsVisible="{Binding AfficherChoixAchat}">
-                            <Picker Title="Carte à acheter" ItemsSource="{Binding CartesDisponibles}" SelectedItem="{Binding CarteChoisie}"
-                                    TextColor="White" TitleColor="#8B93B8" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Picker SemanticProperties.Description="Carte à acheter" Title="Carte à acheter" ItemsSource="{Binding CartesDisponibles}" SelectedItem="{Binding CarteChoisie}"
+                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" HeightRequest="46" />
                         </Border>
                         <Border Style="{StaticResource Champ}" IsVisible="{Binding AfficherChoixVente}">
-                            <Picker Title="Exemplaire à vendre" ItemsSource="{Binding Exemplaires}" SelectedItem="{Binding ExemplaireChoisi}"
-                                    TextColor="White" TitleColor="#8B93B8" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Picker SemanticProperties.Description="Exemplaire à vendre" Title="Exemplaire à vendre" ItemsSource="{Binding Exemplaires}" SelectedItem="{Binding ExemplaireChoisi}"
+                                    TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" HeightRequest="46" />
                         </Border>
-                        <Label Text="{Binding InfoEdition}" TextColor="#A78BFA" FontSize="13" IsVisible="{Binding EnEdition}" />
+                        <Label Text="{Binding InfoEdition}" TextColor="{DynamicResource Accent}" FontSize="13" IsVisible="{Binding EnEdition}" />
                         <Border Style="{StaticResource Champ}">
-                            <Entry Text="{Binding SeuilTexte}" Placeholder="Seuil de déclenchement" PlaceholderColor="#6B7299"
-                                   Keyboard="Numeric" TextColor="White" BackgroundColor="Transparent" HeightRequest="46" />
+                            <Entry SemanticProperties.Description="Seuil de déclenchement" Text="{Binding SeuilTexte}" Placeholder="Seuil de déclenchement" PlaceholderColor="{DynamicResource TexteDiscret}"
+                                   Keyboard="Numeric" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46" />
                         </Border>
-                        <Label Text="{Binding AideSeuil}" TextColor="#8B93B8" FontSize="12" />
+                        <Label Text="{Binding AideSeuil}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
 
                         <Label Text="Date d'expiration" Style="{StaticResource TuileTitre}" />
                         <Border Style="{StaticResource Champ}">
-                            <DatePicker x:Name="Expiration" DateSelected="OnDateChoisie" Format="dd/MM/yyyy"
-                                        TextColor="White" BackgroundColor="Transparent" HeightRequest="46" />
+                            <DatePicker SemanticProperties.Description="Date d'expiration" x:Name="Expiration" DateSelected="OnDateChoisie" Format="dd/MM/yyyy"
+                                        TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46" />
                         </Border>
 
                         <Button Text="{Binding BoutonTexte}" Style="{StaticResource BoutonPrimaire}" Command="{Binding EnregistrerCommand}" />
@@ -69,15 +70,15 @@
                             <Border Style="{StaticResource Tuile}" Padding="16">
                                 <VerticalStackLayout Spacing="8">
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <Label Text="{Binding NomCarte}" TextColor="White" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                                        <Label Text="{Binding NomCarte}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" VerticalOptions="Center" />
                                         <Border Grid.Column="1" Padding="10,3" BackgroundColor="{Binding FondType}" StrokeThickness="0">
                                             <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
                                             <Label Text="{Binding TypeLibelle}" TextColor="{Binding CouleurType}" FontSize="11" FontAttributes="Bold" />
                                         </Border>
                                     </Grid>
-                                    <Label Text="{Binding Condition}" TextColor="White" FontSize="14" />
-                                    <Label Text="{Binding ExpirationAffichee}" TextColor="#8B93B8" FontSize="12" />
-                                    <Label Text="{Binding StatutLibelle, StringFormat='Statut : {0}'}" TextColor="#A78BFA" FontSize="12" />
+                                    <Label Text="{Binding Condition}" TextColor="{DynamicResource TextePrincipal}" FontSize="14" />
+                                    <Label Text="{Binding ExpirationAffichee}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
+                                    <Label Text="{Binding StatutLibelle, StringFormat='Statut : {0}'}" TextColor="{Binding CouleurStatut}" FontSize="12" FontAttributes="Bold" />
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding EstActif}">
                                         <Button Text="Modifier" Style="{StaticResource BoutonSecondaire}" HeightRequest="38" Clicked="OnModifier" />
                                         <Button Grid.Column="1" Text="Annuler l'ordre" Style="{StaticResource BoutonSecondaire}" TextColor="#F87171" HeightRequest="38" Clicked="OnAnnuler" />
@@ -88,7 +89,7 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
                 <Label Text="Aucun ordre automatique." IsVisible="{Binding AucunOrdre}"
-                       TextColor="#8B93B8" FontSize="13" HorizontalOptions="Center" />
+                       TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </ScrollView>
     </RefreshView>

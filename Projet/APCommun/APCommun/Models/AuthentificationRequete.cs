@@ -33,6 +33,8 @@ namespace APCommun.Models
         }
         #endregion
         #region Méthodes
+        // Sécurité : si l'objet est affiché par erreur (journal, débogueur), le mot de passe n'apparaît pas.
+        public override string ToString() => $"AuthentificationRequete({NomUtilisateur}, ********)";
         #endregion
     }
 }

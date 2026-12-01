@@ -10,7 +10,15 @@ public partial class ConnexionVueModel : ObservableObject
 {
     #region Attributs
 
-    private ServiceApi serviceApi = ServiceApi.Instance;
+    private readonly IServiceApi serviceApi;
+    private readonly ITempsReel tempsReel;
+
+    // Services fournis par l'injection de dépendances (MauiProgram)
+    public ConnexionVueModel(IServiceApi serviceApi, ITempsReel tempsReel)
+    {
+        this.serviceApi = serviceApi;
+        this.tempsReel = tempsReel;
+    }
 
     [ObservableProperty]
     private string identifiant = "";
@@ -56,6 +64,7 @@ public partial class ConnexionVueModel : ObservableObject
         {
             await serviceApi.SeConnecterAsync(Identifiant.Trim(), MotDePasse);
             MotDePasse = "";
+            await tempsReel.DemarrerAsync();   // section 7.2 : connexion temps réel après authentification
             // Ouvre l'application (barre d'onglets), onglet Marché.
             await Shell.Current.GoToAsync("//CartePage");
         }
@@ -67,6 +76,22 @@ public partial class ConnexionVueModel : ObservableObject
         {
             EstOccupe = false;
         }
+    }
+
+    /// <summary>REC01 : au lancement, reprend la session mémorisée sans repasser par le formulaire.</summary>
+    public async Task RestaurerSessionAsync()
+    {
+        if (EstOccupe || serviceApi.EstAuthentifie) return;
+        EstOccupe = true;
+        try
+        {
+            if (await serviceApi.RestaurerSessionAsync())
+            {
+                await tempsReel.DemarrerAsync();
+                await Shell.Current.GoToAsync("//CartePage");
+            }
+        }
+        finally { EstOccupe = false; }
     }
 
     [RelayCommand]

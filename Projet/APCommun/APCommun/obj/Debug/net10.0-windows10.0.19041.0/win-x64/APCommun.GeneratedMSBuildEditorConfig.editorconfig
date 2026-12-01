@@ -94,11 +94,31 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/AccueilPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.AccueilPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vues\AccueilPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vues\AccueilPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
 [C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/AchatPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.AchatPage.xaml
 build_metadata.AdditionalFiles.TargetPath = Vues\AchatPage.xaml
 build_metadata.AdditionalFiles.RelativePath = Vues\AchatPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/BarreNavigation.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.BarreNavigation.xaml
+build_metadata.AdditionalFiles.TargetPath = Vues\BarreNavigation.xaml
+build_metadata.AdditionalFiles.RelativePath = Vues\BarreNavigation.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 
@@ -119,6 +139,16 @@ build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.BientotPage.xaml
 build_metadata.AdditionalFiles.TargetPath = Vues\BientotPage.xaml
 build_metadata.AdditionalFiles.RelativePath = Vues\BientotPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/CadeauPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.CadeauPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vues\CadeauPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vues\CadeauPage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 
@@ -164,6 +194,16 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/HistoriquePage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.HistoriquePage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vues\HistoriquePage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vues\HistoriquePage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
 [C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/InscriptionPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.InscriptionPage.xaml
@@ -174,11 +214,31 @@ build_metadata.AdditionalFiles.NoWarn =
 build_metadata.AdditionalFiles.EnableDiagnostics = 
 build_metadata.AdditionalFiles.LineInfo = 
 
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/NotificationsPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.NotificationsPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vues\NotificationsPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vues\NotificationsPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
 [C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/OrdresPage.xaml]
 build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.OrdresPage.xaml
 build_metadata.AdditionalFiles.TargetPath = Vues\OrdresPage.xaml
 build_metadata.AdditionalFiles.RelativePath = Vues\OrdresPage.xaml
+build_metadata.AdditionalFiles.Inflator = SourceGen
+build_metadata.AdditionalFiles.NoWarn = 
+build_metadata.AdditionalFiles.EnableDiagnostics = 
+build_metadata.AdditionalFiles.LineInfo = 
+
+[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vues/ParametresPage.xaml]
+build_metadata.AdditionalFiles.GenKind = Xaml
+build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.ParametresPage.xaml
+build_metadata.AdditionalFiles.TargetPath = Vues\ParametresPage.xaml
+build_metadata.AdditionalFiles.RelativePath = Vues\ParametresPage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 
@@ -209,26 +269,6 @@ build_metadata.AdditionalFiles.GenKind = Xaml
 build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vues.VentePage.xaml
 build_metadata.AdditionalFiles.TargetPath = Vues\VentePage.xaml
 build_metadata.AdditionalFiles.RelativePath = Vues\VentePage.xaml
-build_metadata.AdditionalFiles.Inflator = SourceGen
-build_metadata.AdditionalFiles.NoWarn = 
-build_metadata.AdditionalFiles.EnableDiagnostics = 
-build_metadata.AdditionalFiles.LineInfo = 
-
-[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vue/AccueilPage.xaml]
-build_metadata.AdditionalFiles.GenKind = Xaml
-build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vue.AccueilPage.xaml
-build_metadata.AdditionalFiles.TargetPath = Vue\AccueilPage.xaml
-build_metadata.AdditionalFiles.RelativePath = Vue\AccueilPage.xaml
-build_metadata.AdditionalFiles.Inflator = SourceGen
-build_metadata.AdditionalFiles.NoWarn = 
-build_metadata.AdditionalFiles.EnableDiagnostics = 
-build_metadata.AdditionalFiles.LineInfo = 
-
-[C:/Users/dimit/Documents/GitHub/AP_Carte_Voiture/Projet/APCommun/APCommun/Vue/CartePage.xaml]
-build_metadata.AdditionalFiles.GenKind = Xaml
-build_metadata.AdditionalFiles.ManifestResourceName = APCommun.Vue.CartePage.xaml
-build_metadata.AdditionalFiles.TargetPath = Vue\CartePage.xaml
-build_metadata.AdditionalFiles.RelativePath = Vue\CartePage.xaml
 build_metadata.AdditionalFiles.Inflator = SourceGen
 build_metadata.AdditionalFiles.NoWarn = 
 build_metadata.AdditionalFiles.EnableDiagnostics = 

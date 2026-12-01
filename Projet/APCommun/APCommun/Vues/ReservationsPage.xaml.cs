@@ -5,12 +5,14 @@ namespace APCommun.Vues;
 
 public partial class ReservationsPage : ContentPage
 {
-    private readonly ReservationsViewModel vm = new();
+    private readonly ReservationsViewModel vm;
     private IDispatcherTimer? minuteur;
 
-    public ReservationsPage()
+    // Le ViewModel est fourni par l'injection de dépendances (MauiProgram)
+    public ReservationsPage(ReservationsViewModel vm)
     {
         InitializeComponent();
+        this.vm = vm;
         BindingContext = vm;
     }
 
@@ -24,6 +26,7 @@ public partial class ReservationsPage : ContentPage
             minuteur.Tick += (_, _) => vm.Tick();
         }
         minuteur.Start();
+        vm.Activer();
         await vm.ChargerCommand.ExecuteAsync(null);
     }
 
@@ -31,6 +34,7 @@ public partial class ReservationsPage : ContentPage
     {
         base.OnDisappearing();
         minuteur?.Stop();
+        vm.Desactiver();
     }
 
     private async void OnAnnuler(object? sender, EventArgs e)

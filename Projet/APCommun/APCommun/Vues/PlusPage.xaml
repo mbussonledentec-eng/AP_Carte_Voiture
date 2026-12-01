@@ -8,11 +8,12 @@
     xmlns:services="clr-namespace:APCommun.Services"
     x:DataType="local:PlusPage"
     Title="Plus"
-    BackgroundColor="#0B1020"
-    Shell.BackgroundColor="#0B1020" Shell.TitleColor="White" Shell.ForegroundColor="White">
+    ControlTemplate="{StaticResource PageAvecBarre}"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
 
     <Shell.TitleView>
-        <vues:BarreTitre Titre="Plus" />
+        <vues:BarreTitre Titre="{x:Static services:Textes.Titre_Plus}" />
     </Shell.TitleView>
 
     <ScrollView>
@@ -22,13 +23,13 @@
             <Border Style="{StaticResource Tuile}" Padding="16" Stroke="#7C5CFF"
                     BindingContext="{x:Static services:Session.Instance}" x:DataType="services:Session">
                 <Grid ColumnDefinitions="52,*" ColumnSpacing="12">
-                    <Border WidthRequest="52" HeightRequest="52" BackgroundColor="#1C2244" StrokeThickness="0">
+                    <Border WidthRequest="52" HeightRequest="52" BackgroundColor="{DynamicResource FondSecondaire}" StrokeThickness="0">
                         <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>
                         <Label Text="👤" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                        <Label Text="{Binding NomAffiche}" TextColor="White" FontAttributes="Bold" FontSize="17" />
-                        <Label Text="{Binding Identifiant, StringFormat='@{0}'}" TextColor="#8B93B8" FontSize="12" />
+                        <Label Text="{Binding NomAffiche}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="17" />
+                        <Label Text="{Binding Identifiant, StringFormat='@{0}'}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
                     </VerticalStackLayout>
                 </Grid>
             </Border>
@@ -38,17 +39,19 @@
             <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Entrees}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="local:EntreeMenu">
-                        <Border Style="{StaticResource Tuile}" Padding="14">
+                        <Border Style="{StaticResource Tuile}" Padding="14" MinimumHeightRequest="56"
+                                SemanticProperties.Description="{Binding Titre}"
+                                SemanticProperties.Hint="{Binding Resume}">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnEntreeTapped" />
                             </Border.GestureRecognizers>
                             <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12">
                                 <Label Text="{Binding Emoji}" FontSize="26" VerticalOptions="Center" HorizontalOptions="Center" />
                                 <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                                    <Label Text="{Binding Titre}" TextColor="White" FontAttributes="Bold" FontSize="16" />
-                                    <Label Text="{Binding Resume}" TextColor="#8B93B8" FontSize="12" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Titre}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="16" />
+                                    <Label Text="{Binding Resume}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" LineBreakMode="TailTruncation" />
                                 </VerticalStackLayout>
-                                <Label Grid.Column="2" Text="›" TextColor="#6B7299" FontSize="22" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="›" TextColor="{DynamicResource TexteDiscret}" FontSize="22" VerticalOptions="Center" />
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -56,6 +59,8 @@
             </VerticalStackLayout>
 
             <Button Text="Se déconnecter" Style="{StaticResource BoutonDanger}" Margin="0,14,0,0"
+                    MinimumHeightRequest="48"
+                    SemanticProperties.Hint="Ferme la session et efface les données privées de l'appareil"
                     Clicked="OnDeconnexion" />
         </VerticalStackLayout>
     </ScrollView>

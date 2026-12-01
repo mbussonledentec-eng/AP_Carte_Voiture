@@ -10,8 +10,8 @@ namespace APCommun.Models
         #region Attributs
         private Carte carte = new Carte();
         private int quantite;
-        private double valeurActuelle;
-        private double? coutAcquisition;
+        private decimal valeurActuelle;
+        private decimal? coutAcquisition;
         #endregion
 
         #region Constructeurs
@@ -25,24 +25,24 @@ namespace APCommun.Models
         public int Quantite { get { return quantite; } set { quantite = value; } }
 
         /// <summary>Valeur de tous les exemplaires au cours actuel.</summary>
-        public double ValeurActuelle { get { return valeurActuelle; } set { valeurActuelle = value; } }
+        public decimal ValeurActuelle { get { return valeurActuelle; } set { valeurActuelle = value; } }
 
         /// <summary>Total payé pour ces exemplaires (null si inconnu).</summary>
-        public double? CoutAcquisition { get { return coutAcquisition; } set { coutAcquisition = value; } }
+        public decimal? CoutAcquisition { get { return coutAcquisition; } set { coutAcquisition = value; } }
 
-        public double? Gain => CoutAcquisition is double c ? ValeurActuelle - c : null;
+        public decimal? Gain => CoutAcquisition is decimal c ? ValeurActuelle - c : null;
 
-        public double? GainPourcent => CoutAcquisition is double c && c > 0 ? (ValeurActuelle - c) / c * 100 : null;
+        public decimal? GainPourcent => CoutAcquisition is decimal c && c > 0 ? (ValeurActuelle - c) / c * 100 : null;
         #endregion
 
         #region Affichage
         public string QuantiteAffichee => Quantite > 1 ? $"× {Quantite} exemplaires" : "× 1 exemplaire";
         public string ValeurAffichee => Affichage.Prix(ValeurActuelle, Carte.Devise);
-        public string CoutAffiche => CoutAcquisition is double c ? "Acheté " + Affichage.Prix(c, Carte.Devise) : "Coût inconnu";
+        public string CoutAffiche => CoutAcquisition is decimal c ? "Acheté " + Affichage.Prix(c, Carte.Devise) : "Coût inconnu";
 
-        public string GainAffiche => Gain is double g
+        public string GainAffiche => Gain is decimal g
             ? (g >= 0 ? "+" : "−") + Affichage.Prix(Math.Abs(g), Carte.Devise)
-              + (GainPourcent is double p ? $" ({p:+0.0;−0.0} %)" : "")
+              + (GainPourcent is decimal p ? $" ({p:+0.0;−0.0} %)" : "")
             : "—";
 
         public Color CouleurGain => Gain switch

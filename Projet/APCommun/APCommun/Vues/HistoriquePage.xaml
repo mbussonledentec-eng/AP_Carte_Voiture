@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="APCommun.Vues.HistoriquePage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:APCommun.Models"
+    xmlns:vm="clr-namespace:APCommun.VueModels"
+    x:DataType="vm:HistoriqueViewModel"
+    Title="Historique"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
+
+    <RefreshView Command="{Binding ChargerCommand}" IsRefreshing="{Binding EstOccupe, Mode=OneWay}" RefreshColor="#7C5CFF">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,4,16,30" Spacing="12" MaximumWidthRequest="720">
+                <Label Text="{Binding Titre}" Style="{StaticResource Titre}" SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="{Binding SousTitre}" TextColor="{DynamicResource TexteSecondaire}" FontSize="13" />
+                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Lignes}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:LigneHistorique">
+                            <Border Style="{StaticResource Tuile}" Padding="14">
+                                <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="10">
+                                    <Label Text="{Binding Icone}" FontSize="24" VerticalOptions="Center" HorizontalOptions="Center" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                        <Label Text="{Binding TypeLibelle}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="15" />
+                                        <Label Text="{Binding NomCarte}" TextColor="{DynamicResource TexteDoux}" FontSize="13" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding DateAffichee}" TextColor="{DynamicResource TexteSecondaire}" FontSize="11" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" Spacing="4" HorizontalOptions="End">
+                                        <Label Text="{Binding MontantAffiche}" TextColor="{DynamicResource Accent}" FontAttributes="Bold" FontSize="15" HorizontalTextAlignment="End" />
+                                        <Label Text="{Binding StatutLibelle}" TextColor="{Binding CouleurStatut}" FontSize="11" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding EstVide}" Padding="0,40" Spacing="6" HorizontalOptions="Center">
+                    <Label Text="🧾" FontSize="44" HorizontalOptions="Center" />
+                    <Label Text="Aucune opération" TextColor="{DynamicResource TextePrincipal}" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Vos achats, ventes et cadeaux apparaîtront ici." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

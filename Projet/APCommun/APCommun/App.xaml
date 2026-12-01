@@ -2,6 +2,8 @@
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:APCommun"
+             xmlns:vues="clr-namespace:APCommun.Vues"
+             xmlns:services="clr-namespace:APCommun.Services"
              x:Class="APCommun.App">
     <Application.Resources>
         <ResourceDictionary>
@@ -10,6 +12,40 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Theme.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- Gabarit des pages à onglets :
+                 bandeau d'état (hors ligne / temps réel interrompu), contenu de la page,
+                 bandeau d'alerte (ordre exécuté, cadeau reçu…) et barre de navigation en bas. -->
+            <ControlTemplate x:Key="PageAvecBarre">
+                <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="0">
+
+                    <Border Grid.Row="0" x:DataType="services:Session"
+                            BindingContext="{x:Static services:Session.Instance}"
+                            IsVisible="{Binding AEtatConnexion}"
+                            BackgroundColor="{DynamicResource FondAlerte}" StrokeThickness="0" Padding="12,6"
+                            SemanticProperties.Description="{Binding EtatConnexionTexte}">
+                        <Label Text="{Binding EtatConnexionTexte}" TextColor="{DynamicResource TexteAlerte}"
+                               FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </Border>
+
+                    <ContentPresenter Grid.Row="1" />
+
+                    <Border Grid.Row="2" x:DataType="services:Session"
+                            BindingContext="{x:Static services:Session.Instance}"
+                            IsVisible="{Binding AAlerte}"
+                            BackgroundColor="{DynamicResource FondSecondaire}" Stroke="#7C5CFF" StrokeThickness="1"
+                            Margin="12,0,12,6" Padding="12,8"
+                            SemanticProperties.Description="{Binding Alerte}">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="12" />
+                        </Border.StrokeShape>
+                        <Label Text="{Binding Alerte}" TextColor="{DynamicResource TextePrincipal}" FontSize="13"
+                               HorizontalTextAlignment="Center" />
+                    </Border>
+
+                    <vues:BarreNavigation Grid.Row="3" />
+                </Grid>
+            </ControlTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

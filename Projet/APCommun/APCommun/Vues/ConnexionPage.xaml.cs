@@ -6,11 +6,19 @@ public partial class ConnexionPage : ContentPage
 {
     #region Constructeurs
 
-    public ConnexionPage()
+    // Le ViewModel est fourni par l'injection de dépendances (MauiProgram)
+    public ConnexionPage(ConnexionVueModel vm)
     {
         InitializeComponent();
-        BindingContext = new ConnexionVueModel();
+        BindingContext = vm;
     }
 
     #endregion
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        if (BindingContext is ConnexionVueModel vm)
+            await vm.RestaurerSessionAsync();
+    }
 }

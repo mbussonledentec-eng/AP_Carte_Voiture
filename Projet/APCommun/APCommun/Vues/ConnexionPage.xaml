@@ -6,7 +6,7 @@
     xmlns:vm="clr-namespace:APCommun.VueModels"
     x:DataType="vm:ConnexionVueModel"
     Title="Connexion"
-    BackgroundColor="#0B1020"
+    BackgroundColor="{DynamicResource FondPage}"
     Shell.NavBarIsVisible="False"
     Shell.TabBarIsVisible="False">
 
@@ -16,33 +16,33 @@
 
                 <!-- Logo + titre -->
                 <Border HorizontalOptions="Center" WidthRequest="84" HeightRequest="84"
-                        BackgroundColor="#1C2244" Stroke="#7C5CFF" StrokeThickness="2">
+                        BackgroundColor="{DynamicResource FondSecondaire}" Stroke="#7C5CFF" StrokeThickness="2">
                     <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>
                     <Label Text="🏎️" FontSize="40" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Cartes automobiles" Style="{StaticResource Titre}" HorizontalOptions="Center" />
                     <Label Text="Collectionnez, achetez et échangez des voitures de légende."
-                           TextColor="#8B93B8" FontSize="13" HorizontalTextAlignment="Center" />
+                           TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
 
                 <!-- Formulaire -->
                 <Border Style="{StaticResource Tuile}" Padding="18" Margin="0,8,0,0">
                     <VerticalStackLayout Spacing="12">
                         <VerticalStackLayout Spacing="6">
-                            <Label Text="Identifiant" TextColor="#8B93B8" FontSize="12" />
+                            <Label Text="Identifiant" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
                             <Border Style="{StaticResource Champ}">
-                                <Entry Text="{Binding Identifiant}" Placeholder="Votre nom d'utilisateur"
-                                       PlaceholderColor="#6B7299" TextColor="White" BackgroundColor="Transparent"
+                                <Entry SemanticProperties.Description="Votre nom d'utilisateur" Text="{Binding Identifiant}" Placeholder="Votre nom d'utilisateur"
+                                       PlaceholderColor="{DynamicResource TexteDiscret}" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent"
                                        HeightRequest="46" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
                             </Border>
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="6">
-                            <Label Text="Mot de passe" TextColor="#8B93B8" FontSize="12" />
+                            <Label Text="Mot de passe" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
                             <Border Style="{StaticResource Champ}">
-                                <Entry Text="{Binding MotDePasse}" Placeholder="••••••••" IsPassword="True"
-                                       PlaceholderColor="#6B7299" TextColor="White" BackgroundColor="Transparent"
+                                <Entry SemanticProperties.Description="••••••••" Text="{Binding MotDePasse}" Placeholder="••••••••" IsPassword="True"
+                                       PlaceholderColor="{DynamicResource TexteDiscret}" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent"
                                        HeightRequest="46" ReturnCommand="{Binding SeConnecterCommand}" />
                             </Border>
                         </VerticalStackLayout>
@@ -60,8 +60,8 @@
 
                 <!-- Inscription -->
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="6">
-                    <Label Text="Pas encore de compte ?" TextColor="#8B93B8" FontSize="13" VerticalOptions="Center" />
-                    <Label Text="Créer un compte" TextColor="#A78BFA" FontSize="13" FontAttributes="Bold" VerticalOptions="Center">
+                    <Label Text="Pas encore de compte ?" TextColor="{DynamicResource TexteSecondaire}" FontSize="13" VerticalOptions="Center" />
+                    <Label Text="Créer un compte" TextColor="{DynamicResource Accent}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding InscriptionCommand}" />
                         </Label.GestureRecognizers>

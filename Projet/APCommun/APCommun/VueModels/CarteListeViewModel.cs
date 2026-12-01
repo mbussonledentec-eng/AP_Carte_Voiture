@@ -23,7 +23,15 @@ namespace APCommun.VueModels
         };
         public IReadOnlyList<string> Tris => OptionsTri;
 
-        private readonly ServiceApi serviceApi = ServiceApi.Instance;
+        private readonly IServiceApi serviceApi;
+        private readonly ITempsReel tempsReel;
+
+        // Services fournis par l'injection de dépendances (MauiProgram)
+        public CarteListeViewModel(IServiceApi serviceApi, ITempsReel tempsReel)
+        {
+            this.serviceApi = serviceApi;
+            this.tempsReel = tempsReel;
+        }
         private readonly List<Carte> toutes = new();
         private List<Carte> filtrees = new();
         private bool miseAJourOptions;
@@ -45,6 +53,52 @@ namespace APCommun.VueModels
 
         public bool AMessage => !string.IsNullOrEmpty(Message);
         public int NombreTotal => toutes.Count;
+
+        // ───────────── Temps réel (EF021 : cours à jour sans rechargement) ─────────────
+        private bool actif;
+
+        /// <summary>Appelé quand la page s'affiche.</summary>
+        public void Activer()
+        {
+            if (actif) return;   // pas de double abonnement
+            actif = true;
+            tempsReel.CoursMisAJour += OnCoursMisAJour;
+            tempsReel.Resynchronisation += OnResynchronisation;
+        }
+
+        /// <summary>Appelé quand la page disparaît (ENF010).</summary>
+        public void Desactiver()
+        {
+            if (!actif) return;
+            actif = false;
+            tempsReel.CoursMisAJour -= OnCoursMisAJour;
+            tempsReel.Resynchronisation -= OnResynchronisation;
+        }
+
+        private void OnCoursMisAJour(object? sender, CoursRecu cours)
+        {
+            Carte? carte = toutes.FirstOrDefault(c => c.Id == cours.CarteId);
+            if (carte == null) return;
+            // Événement plus ancien que la valeur affichée : ignoré
+            if (carte.Cours != null && cours.Version > 0 && cours.Version < carte.Cours.Version) return;
+            carte.Cours = cours.VersCours();   // la carte prévient l'affichage (ObservableObject)
+        }
+
+        // Après une reconnexion : on relit les cours par REST sans vider la liste (section 7.2)
+        private async void OnResynchronisation(object? sender, EventArgs e)
+        {
+            if (EstOccupe || toutes.Count == 0) return;
+            try
+            {
+                List<Carte> fraiches = await serviceApi.RecupererCartesAsync();
+                foreach (Carte f in fraiches)
+                {
+                    Carte? existante = toutes.FirstOrDefault(c => c.Id == f.Id);
+                    if (existante != null && f.Cours != null) existante.Cours = f.Cours;
+                }
+            }
+            catch { /* la liste garde ses valeurs ; le bandeau signale la coupure */ }
+        }
 
         // ───────────── Réactions aux filtres ─────────────
         partial void OnRechercheChanged(string value) => Appliquer();
@@ -116,9 +170,18 @@ namespace APCommun.VueModels
         [RelayCommand]
         private void Reinitialiser()
         {
-            Recherche = "";
-            MarqueSelectionnee = ToutesMarques;
-            RareteSelectionnee = ToutesRaretes;
+            // EF012 : tous les filtres reviennent à leur valeur par défaut (le tri est conservé).
+            miseAJourOptions = true;
+            try
+            {
+                Recherche = "";
+                MarqueSelectionnee = ToutesMarques;
+                RareteSelectionnee = ToutesRaretes;
+                ReconstruireModeles();
+                ModeleSelectionne = TousModeles;
+            }
+            finally { miseAJourOptions = false; }
+            Appliquer();
         }
 
         // ───────────── Filtres, tri, recherche ─────────────

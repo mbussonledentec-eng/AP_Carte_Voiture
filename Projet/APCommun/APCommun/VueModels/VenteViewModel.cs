@@ -11,7 +11,13 @@ namespace APCommun.VueModels
         private static readonly Color Rouge = Color.FromArgb("#F87171");
         private static readonly Color Vert = Color.FromArgb("#34D399");
 
-        private readonly ServiceApi api = ServiceApi.Instance;
+        private readonly IServiceApi api;
+
+        // Services fournis par l'injection de dépendances (MauiProgram)
+        public VenteViewModel(IServiceApi api)
+        {
+            this.api = api;
+        }
         private Offre? offreEnEdition;
 
         [ObservableProperty] private ObservableCollection<PositionPortefeuille> positions = new();
@@ -71,7 +77,7 @@ namespace APCommun.VueModels
         private async Task EnregistrerAsync()
         {
             if (EstOccupe) return;
-            if (!Affichage.TryPrix(PrixTexte, out double prix))
+            if (!Affichage.TryPrix(PrixTexte, out decimal prix))
             {
                 Erreur(new Exception("Saisissez un prix de vente supérieur à 0."));
                 return;

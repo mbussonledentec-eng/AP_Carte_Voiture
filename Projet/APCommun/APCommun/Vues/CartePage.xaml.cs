@@ -5,11 +5,13 @@ namespace APCommun.Vues;
 
 public partial class CartePage : ContentPage
 {
-    private readonly CarteListeViewModel vm = new();
+    private readonly CarteListeViewModel vm;
 
-    public CartePage()
+    // Le ViewModel est fourni par l'injection de dépendances (MauiProgram)
+    public CartePage(CarteListeViewModel vm)
     {
         InitializeComponent();
+        this.vm = vm;
         BindingContext = vm;
         SizeChanged += OnTailleChangee;
     }
@@ -17,9 +19,17 @@ public partial class CartePage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        vm.Activer();   // cours en direct dans la liste
         // Ne recharge que la première fois (au retour du détail, la liste est conservée).
         if (vm.NombreTotal == 0)
             await vm.ChargerCartesCommand.ExecuteAsync(null);
+    }
+
+    // Abonnements temps réel coupés quand la page n'est plus affichée (ENF010, section 13.1)
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        vm.Desactiver();
     }
 
     private async void OnCarteSelectionnee(object? sender, SelectionChangedEventArgs e)

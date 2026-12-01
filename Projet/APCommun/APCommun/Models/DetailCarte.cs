@@ -7,7 +7,7 @@ namespace APCommun.Models
     public class PointCours
     {
         public DateTime Date { get; set; }
-        public double Prix { get; set; }
+        public decimal Prix { get; set; }
     }
 
     public class Offre
@@ -16,7 +16,7 @@ namespace APCommun.Models
         public string Vendeur { get; set; } = "Vendeur anonyme";
         public string? VendeurId { get; set; }
         public string? VendeurUsername { get; set; }
-        public double Prix { get; set; }
+        public decimal Prix { get; set; }
         public int? Quantite { get; set; }
         public string Devise { get; set; }
         public DateTime? ExpireLe { get; set; }
@@ -33,8 +33,8 @@ namespace APCommun.Models
 
     public class DetailCarte
     {
-        public double? PrixActuel { get; set; }
-        public double? Variation { get; set; }          // en %
+        public decimal? PrixActuel { get; set; }
+        public decimal? Variation { get; set; }          // en %
         public DateTime? MiseAJour { get; set; }
         public List<PointCours> Historique { get; set; } = new();
         public List<Offre> Offres { get; set; } = new();
@@ -42,9 +42,13 @@ namespace APCommun.Models
 
     public static class Affichage
     {
-        public static readonly CultureInfo Fr = new CultureInfo("fr-FR");
+        /// <summary>
+        /// ENF009 : formats de date et de nombre de l'appareil (langue et région du téléphone).
+        /// Le nom « Fr » est gardé pour ne pas changer tout le code existant.
+        /// </summary>
+        public static CultureInfo Fr => CultureInfo.CurrentCulture;
 
-        public static string Prix(double valeur, string devise)
+        public static string Prix(decimal valeur, string devise)
         {
             string symbole = devise?.ToUpperInvariant() switch
             {
@@ -66,12 +70,12 @@ namespace APCommun.Models
                 : $"{t.Minutes:00}:{t.Seconds:00}";
         }
 
-        public static bool TryPrix(string? texte, out double prix)
+        public static bool TryPrix(string? texte, out decimal prix)
         {
             prix = 0;
             if (string.IsNullOrWhiteSpace(texte)) return false;
             string s = texte.Replace(" ", "").Replace(',', '.');
-            return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out prix) && prix > 0;
+            return decimal.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out prix) && prix > 0;
         }
     }
 }

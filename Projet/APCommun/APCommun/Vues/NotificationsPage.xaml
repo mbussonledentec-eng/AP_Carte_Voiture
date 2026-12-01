@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="APCommun.Vues.NotificationsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:APCommun.Models"
+    xmlns:vm="clr-namespace:APCommun.VueModels"
+    x:DataType="vm:NotificationsViewModel"
+    Title="Notifications"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}" Shell.TitleColor="{DynamicResource TextePrincipal}" Shell.ForegroundColor="{DynamicResource TextePrincipal}">
+
+    <RefreshView Command="{Binding ChargerCommand}" IsRefreshing="{Binding EstOccupe, Mode=OneWay}" RefreshColor="#7C5CFF">
+        <ScrollView>
+            <VerticalStackLayout Padding="16,4,16,30" Spacing="12" MaximumWidthRequest="720">
+                <Label Text="Notifications" Style="{StaticResource Titre}" />
+                <Label Text="Ordres exécutés, achats, ventes, cadeaux reçus et réservations expirées." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" />
+                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Notifications}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:NotificationApi">
+                            <Border Style="{StaticResource Tuile}" Padding="14">
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding DateAffichee}" TextColor="{DynamicResource TexteSecondaire}" FontSize="11" VerticalOptions="Center" />
+                                        <Label Grid.Column="1" Text="{Binding EtatLibelle}" TextColor="{DynamicResource Accent}" FontSize="11" FontAttributes="Bold" />
+                                    </Grid>
+                                    <Label Text="{Binding Message}" TextColor="{DynamicResource TextePrincipal}" FontSize="14" />
+                                    <Button Text="Marquer comme lue" Style="{StaticResource BoutonSecondaire}" HeightRequest="36"
+                                            IsVisible="{Binding NonLue}" Clicked="OnMarquerLue" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding EstVide}" Padding="0,40" Spacing="6" HorizontalOptions="Center">
+                    <Label Text="🔔" FontSize="44" HorizontalOptions="Center" />
+                    <Label Text="Aucune notification" TextColor="{DynamicResource TextePrincipal}" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
+                    <Label Text="Les événements de votre compte apparaîtront ici." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

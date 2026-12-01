@@ -2,7 +2,7 @@ using APCommun.Services;
 
 namespace APCommun.Vues;
 
-public record EntreeMenu(string Emoji, string Titre, string Resume, string Details);
+public record EntreeMenu(string Emoji, string Titre, string Resume, string Details, string? Route = null);
 
 public partial class PlusPage : ContentPage
 {
@@ -10,18 +10,24 @@ public partial class PlusPage : ContentPage
     public List<EntreeMenu> Entrees { get; } = new()
     {
         new("🧾", "Historique", "Achats, ventes, réservations, cadeaux",
-            "Achats · ventes · réservations · cadeaux · date · montant · statut"),
+            "Achats · ventes · réservations · cadeaux · date · montant · statut", nameof(HistoriquePage)),
         new("🎁", "Cadeau / Transfert", "Offrir une carte à un autre joueur",
-            "Sélection d'une carte · choix du bénéficiaire · confirmation du transfert"),
+            "Sélection d'une carte · choix du bénéficiaire · confirmation du transfert", nameof(CadeauPage)),
         new("🔔", "Notifications", "Activité de votre compte",
-            "Notifications reçues · ordre exécuté · achat effectué · vente effectuée · cadeau reçu · réservation expirée"),
-        new("⚙️", "Paramètres", "Compte, thème",
-            "Gestion du compte · thème clair / sombre (optionnel)"),
+            "Notifications reçues · ordre exécuté · achat effectué · vente effectuée · cadeau reçu · réservation expirée", nameof(NotificationsPage)),
+        new("⚙️", "Paramètres", "Compte, connexions, données de l'appareil",
+            "Gestion du compte · état des connexions · déconnexion", nameof(ParametresPage)),
     };
 
-    public PlusPage()
+    private readonly IServiceApi api;
+    private readonly ITempsReel tempsReel;
+
+    // Services fournis par l'injection de dépendances (MauiProgram)
+    public PlusPage(IServiceApi api, ITempsReel tempsReel)
     {
         InitializeComponent();
+        this.api = api;
+        this.tempsReel = tempsReel;
         BindingContext = this;
     }
 
@@ -30,7 +36,8 @@ public partial class PlusPage : ContentPage
         bool confirme = await DisplayAlertAsync("Déconnexion", "Voulez-vous vous déconnecter ?", "Oui", "Non");
         if (!confirme) return;
 
-        ServiceApi.Instance.Deconnexion();
+        await tempsReel.ArreterAsync();
+        api.Deconnexion();   // EF004 : jetons et cache privé effacés
         await Shell.Current.GoToAsync("//Connexion");
     }
 
@@ -38,6 +45,11 @@ public partial class PlusPage : ContentPage
     {
         if (sender is Element { BindingContext: EntreeMenu entree })
         {
+            if (entree.Route != null)
+            {
+                await Shell.Current.GoToAsync(entree.Route);
+                return;
+            }
             await Shell.Current.GoToAsync(nameof(BientotPage), new ShellNavigationQueryParameters
             {
                 { "Emoji", entree.Emoji }, { "Titre", entree.Titre }, { "Details", entree.Details }

@@ -13,7 +13,13 @@ namespace APCommun.VueModels
     public partial class CarteVueModeles : ObservableObject
     {
         #region Instances
-        private ServiceApi serviceApi = ServiceApi.Instance;
+        private readonly IServiceApi serviceApi;
+
+        // Services fournis par l'injection de dépendances (MauiProgram)
+        public CarteVueModeles(IServiceApi serviceApi)
+        {
+            this.serviceApi = serviceApi;
+        }
 
         [ObservableProperty]
         private ObservableCollection<CartePossedee> cartesPossedees

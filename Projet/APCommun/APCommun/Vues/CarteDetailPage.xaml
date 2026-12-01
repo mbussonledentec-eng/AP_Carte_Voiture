@@ -7,15 +7,15 @@
     xmlns:vm="clr-namespace:APCommun.VueModels"
     x:DataType="vm:CarteDetailViewModel"
     Title="{Binding Carte.NomComplet}"
-    BackgroundColor="#0B1020"
-    Shell.BackgroundColor="#0B1020"
-    Shell.TitleColor="White"
-    Shell.ForegroundColor="White">
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}"
+    Shell.TitleColor="{DynamicResource TextePrincipal}"
+    Shell.ForegroundColor="{DynamicResource TextePrincipal}">
 
     <ContentPage.Resources>
         <Style x:Key="Tuile" TargetType="Border">
-            <Setter Property="BackgroundColor" Value="#151A33" />
-            <Setter Property="Stroke" Value="#272E55" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource FondTuile}" />
+            <Setter Property="Stroke" Value="{DynamicResource BordurePinceau}" />
             <Setter Property="StrokeThickness" Value="1" />
             <Setter Property="Padding" Value="14,10" />
             <Setter Property="StrokeShape">
@@ -25,17 +25,17 @@
             </Setter>
         </Style>
         <Style x:Key="TuileTitre" TargetType="Label">
-            <Setter Property="TextColor" Value="#8B93B8" />
+            <Setter Property="TextColor" Value="{DynamicResource TexteSecondaire}" />
             <Setter Property="FontSize" Value="12" />
         </Style>
         <Style x:Key="TuileValeur" TargetType="Label">
-            <Setter Property="TextColor" Value="White" />
+            <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
             <Setter Property="FontSize" Value="16" />
             <Setter Property="FontAttributes" Value="Bold" />
             <Setter Property="LineBreakMode" Value="TailTruncation" />
         </Style>
         <Style x:Key="Section" TargetType="Label">
-            <Setter Property="TextColor" Value="White" />
+            <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
             <Setter Property="FontSize" Value="18" />
             <Setter Property="FontAttributes" Value="Bold" />
             <Setter Property="Margin" Value="0,10,0,0" />
@@ -52,12 +52,12 @@
                 </Border.StrokeShape>
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#1E2547" Offset="0" />
-                        <GradientStop Color="#0F1430" Offset="1" />
+                        <GradientStop Color="{DynamicResource FondImage}" Offset="0" />
+                        <GradientStop Color="{DynamicResource FondBarre}" Offset="1" />
                     </LinearGradientBrush>
                 </Border.Background>
                 <Grid>
-                    <Image Source="{Binding Carte.ImageComplete}" Aspect="AspectFill" />
+                    <Image AutomationProperties.IsInAccessibleTree="False" Source="{Binding Carte.ImageComplete}" Aspect="AspectFill" />
                     <Border HorizontalOptions="End" VerticalOptions="Start" Margin="12" Padding="12,5"
                             BackgroundColor="#CC0B1020" Stroke="{Binding Carte.RareteBrush}" StrokeThickness="1">
                         <Border.StrokeShape>
@@ -71,16 +71,16 @@
 
             <!-- Nom -->
             <VerticalStackLayout Spacing="2">
-                <Label Text="{Binding Carte.NomComplet}" FontSize="26" FontAttributes="Bold" TextColor="White" />
-                <Label Text="{Binding Carte.SousTitre}" FontSize="14" TextColor="#8B93B8" />
+                <Label Text="{Binding Carte.NomComplet}" FontSize="26" FontAttributes="Bold" TextColor="{DynamicResource TextePrincipal}" />
+                <Label Text="{Binding Carte.SousTitre}" FontSize="14" TextColor="{DynamicResource TexteSecondaire}" />
             </VerticalStackLayout>
 
             <!-- Cours + variation -->
             <Border Style="{StaticResource Tuile}" Padding="18,14">
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                     <VerticalStackLayout>
-                        <Label Text="COURS ACTUEL" FontSize="10" TextColor="#6B7299" />
-                        <Label Text="{Binding PrixTexte}" FontSize="32" FontAttributes="Bold" TextColor="#A78BFA" />
+                        <Label Text="COURS ACTUEL" FontSize="10" TextColor="{DynamicResource TexteDiscret}" />
+                        <Label Text="{Binding PrixTexte}" FontSize="32" FontAttributes="Bold" TextColor="{DynamicResource Accent}" />
                     </VerticalStackLayout>
                     <Border Grid.Column="1" VerticalOptions="Center" Padding="12,6"
                             BackgroundColor="{Binding VariationFond}" StrokeThickness="0">
@@ -91,8 +91,20 @@
                                FontSize="14" FontAttributes="Bold" />
                     </Border>
                     <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding MiseAJourTexte}"
-                           FontSize="12" TextColor="#8B93B8" Margin="0,6,0,0" />
+                           FontSize="12" TextColor="{DynamicResource TexteSecondaire}" Margin="0,6,0,0" />
                 </Grid>
+            </Border>
+
+            <!-- EF023 : fraîcheur du cours (texte + symbole, pas seulement la couleur) -->
+            <Border Padding="12,8" StrokeThickness="1"
+                    Stroke="{DynamicResource BordurePinceau}"
+                    BackgroundColor="{DynamicResource FondTuile}"
+                    SemanticProperties.Description="{Binding EtatCoursTexte}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Label Text="{Binding EtatCoursTexte}" TextColor="{Binding EtatCoursCouleur}"
+                       FontSize="12" FontAttributes="Bold" />
             </Border>
 
             <Button Text="Acheter cette carte" Command="{Binding AcheterCommand}"
@@ -146,7 +158,7 @@
                     <GraphicsView x:Name="Graphique" />
                     <Label Text="Historique du cours indisponible pour cette carte."
                            IsVisible="{Binding GraphiqueVide}"
-                           TextColor="#8B93B8" FontSize="13"
+                           TextColor="{DynamicResource TexteSecondaire}" FontSize="13"
                            HorizontalOptions="Center" VerticalOptions="Center"
                            HorizontalTextAlignment="Center" />
                 </Grid>
@@ -160,10 +172,10 @@
                         <Border Style="{StaticResource Tuile}">
                             <Grid ColumnDefinitions="*,Auto">
                                 <VerticalStackLayout>
-                                    <Label Text="{Binding Vendeur}" TextColor="White" FontAttributes="Bold" FontSize="15" />
-                                    <Label Text="{Binding QuantiteAffichee}" TextColor="#8B93B8" FontSize="12" />
+                                    <Label Text="{Binding Vendeur}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="15" />
+                                    <Label Text="{Binding QuantiteAffichee}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
                                 </VerticalStackLayout>
-                                <Label Grid.Column="1" Text="{Binding PrixAffiche}" TextColor="#A78BFA"
+                                <Label Grid.Column="1" Text="{Binding PrixAffiche}" TextColor="{DynamicResource Accent}"
                                        FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
                             </Grid>
                         </Border>
@@ -171,7 +183,7 @@
                 </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
             <Label Text="Aucune offre pour le moment." IsVisible="{Binding AucuneOffre}"
-                   TextColor="#8B93B8" FontSize="13" HorizontalOptions="Center" />
+                   TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalOptions="Center" />
 
             <ActivityIndicator IsRunning="{Binding EstOccupe}" IsVisible="{Binding EstOccupe}" Color="#7C5CFF" />
         </VerticalStackLayout>

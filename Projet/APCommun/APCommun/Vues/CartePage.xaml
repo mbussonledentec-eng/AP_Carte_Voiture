@@ -4,24 +4,26 @@
     xmlns:vues="clr-namespace:APCommun.Vues"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:services="clr-namespace:APCommun.Services"
     xmlns:models="clr-namespace:APCommun.Models"
     xmlns:vm="clr-namespace:APCommun.VueModels"
     x:DataType="vm:CarteListeViewModel"
     Title="Marché"
-    BackgroundColor="#0B1020"
-    Shell.BackgroundColor="#0B1020"
-    Shell.TitleColor="White"
-    Shell.ForegroundColor="White">
+    ControlTemplate="{StaticResource PageAvecBarre}"
+    BackgroundColor="{DynamicResource FondPage}"
+    Shell.BackgroundColor="{DynamicResource FondPage}"
+    Shell.TitleColor="{DynamicResource TextePrincipal}"
+    Shell.ForegroundColor="{DynamicResource TextePrincipal}">
 
     <Shell.TitleView>
-        <vues:BarreTitre Titre="Marché" />
+        <vues:BarreTitre Titre="{x:Static services:Textes.Titre_Marche}" />
     </Shell.TitleView>
 
 
     <ContentPage.Resources>
         <Style x:Key="Champ" TargetType="Border">
-            <Setter Property="BackgroundColor" Value="#151A33" />
-            <Setter Property="Stroke" Value="#272E55" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource FondTuile}" />
+            <Setter Property="Stroke" Value="{DynamicResource BordurePinceau}" />
             <Setter Property="StrokeThickness" Value="1" />
             <Setter Property="Padding" Value="12,0" />
             <Setter Property="StrokeShape">
@@ -38,20 +40,20 @@
         <VerticalStackLayout Grid.Row="0" Padding="16,4,16,10" Spacing="10">
 
             <VerticalStackLayout Spacing="2">
-                <Label Text="Cartes automobiles" FontSize="26" FontAttributes="Bold" TextColor="White" />
-                <Label Text="{Binding Resume}" FontSize="13" TextColor="#8B93B8" />
+                <Label Text="Cartes automobiles" FontSize="26" FontAttributes="Bold" TextColor="{DynamicResource TextePrincipal}" />
+                <Label Text="{Binding Resume}" FontSize="13" TextColor="{DynamicResource TexteSecondaire}" />
                 <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" FontSize="13" TextColor="#F87171" />
             </VerticalStackLayout>
 
             <Border Style="{StaticResource Champ}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                     <Label Text="🔍" VerticalOptions="Center" FontSize="15" />
-                    <Entry
+                    <Entry SemanticProperties.Description="Rechercher une marque, un modèle…"
                         Grid.Column="1"
                         Text="{Binding Recherche}"
                         Placeholder="Rechercher une marque, un modèle…"
-                        PlaceholderColor="#6B7299"
-                        TextColor="White"
+                        PlaceholderColor="{DynamicResource TexteDiscret}"
+                        TextColor="{DynamicResource TextePrincipal}"
                         BackgroundColor="Transparent"
                         ClearButtonVisibility="WhileEditing"
                         HeightRequest="46" />
@@ -61,20 +63,20 @@
             <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
                 <HorizontalStackLayout Spacing="8">
                     <Border Style="{StaticResource Champ}" WidthRequest="170">
-                        <Picker Title="Marque" ItemsSource="{Binding Marques}" SelectedItem="{Binding MarqueSelectionnee}"
-                                TextColor="White" TitleColor="#8B93B8" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                        <Picker SemanticProperties.Description="Marque" Title="Marque" ItemsSource="{Binding Marques}" SelectedItem="{Binding MarqueSelectionnee}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
                     </Border>
                     <Border Style="{StaticResource Champ}" WidthRequest="170">
-                        <Picker Title="Modèle" ItemsSource="{Binding Modeles}" SelectedItem="{Binding ModeleSelectionne}"
-                                TextColor="White" TitleColor="#8B93B8" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                        <Picker SemanticProperties.Description="Modèle" Title="Modèle" ItemsSource="{Binding Modeles}" SelectedItem="{Binding ModeleSelectionne}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
                     </Border>
                     <Border Style="{StaticResource Champ}" WidthRequest="170">
-                        <Picker Title="Rareté" ItemsSource="{Binding Raretes}" SelectedItem="{Binding RareteSelectionnee}"
-                                TextColor="White" TitleColor="#8B93B8" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                        <Picker SemanticProperties.Description="Rareté" Title="Rareté" ItemsSource="{Binding Raretes}" SelectedItem="{Binding RareteSelectionnee}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
                     </Border>
                     <Border Style="{StaticResource Champ}" WidthRequest="200" Stroke="#7C5CFF">
-                        <Picker Title="Trier par" ItemsSource="{Binding Tris}" SelectedItem="{Binding TriSelectionne}"
-                                TextColor="White" TitleColor="#8B93B8" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
+                        <Picker SemanticProperties.Description="Trier par" Title="Trier par" ItemsSource="{Binding Tris}" SelectedItem="{Binding TriSelectionne}"
+                                TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}" BackgroundColor="Transparent" FontSize="14" HeightRequest="44" />
                     </Border>
                 </HorizontalStackLayout>
             </ScrollView>
@@ -105,9 +107,9 @@
                     <VerticalStackLayout Padding="30,50" Spacing="10" HorizontalOptions="Center">
                         <Label Text="🏎️" FontSize="44" HorizontalOptions="Center" />
                         <Label Text="Aucune carte à afficher" FontSize="18" FontAttributes="Bold"
-                               TextColor="White" HorizontalOptions="Center" />
+                               TextColor="{DynamicResource TextePrincipal}" HorizontalOptions="Center" />
                         <Label Text="Modifiez votre recherche ou vos filtres." FontSize="13"
-                               TextColor="#8B93B8" HorizontalOptions="Center" />
+                               TextColor="{DynamicResource TexteSecondaire}" HorizontalOptions="Center" />
                         <Button Text="Réinitialiser" Command="{Binding ReinitialiserCommand}"
                                 BackgroundColor="#7C5CFF" TextColor="White" CornerRadius="14"
                                 HorizontalOptions="Center" Padding="24,0" />
@@ -119,7 +121,7 @@
                         <Border
                             Margin="6"
                             Padding="0"
-                            BackgroundColor="#151A33"
+                            BackgroundColor="{DynamicResource FondTuile}"
                             Stroke="{Binding RareteBrush}"
                             StrokeThickness="1.5">
                             <Border.StrokeShape>
@@ -127,8 +129,8 @@
                             </Border.StrokeShape>
 
                             <Grid RowDefinitions="130,Auto">
-                                <Grid Grid.Row="0" BackgroundColor="#1E2547">
-                                    <Image Source="{Binding ImageComplete}" Aspect="AspectFill" />
+                                <Grid Grid.Row="0" BackgroundColor="{DynamicResource FondImage}">
+                                    <Image AutomationProperties.IsInAccessibleTree="False" Source="{Binding ImageComplete}" Aspect="AspectFill" />
                                     <Border
                                         HorizontalOptions="End" VerticalOptions="Start"
                                         Margin="8" Padding="9,3"
@@ -144,12 +146,15 @@
 
                                 <VerticalStackLayout Grid.Row="1" Padding="12,10,12,12" Spacing="2">
                                     <Label Text="{Binding NomComplet}" FontSize="15" FontAttributes="Bold"
-                                           TextColor="White" LineBreakMode="TailTruncation" MaxLines="1" />
-                                    <Label Text="{Binding SousTitre}" FontSize="12" TextColor="#8B93B8"
+                                           TextColor="{DynamicResource TextePrincipal}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                    <Label Text="{Binding SousTitre}" FontSize="12" TextColor="{DynamicResource TexteSecondaire}"
                                            LineBreakMode="TailTruncation" MaxLines="1" />
-                                    <Label Text="COURS ACTUEL" FontSize="9" TextColor="#6B7299" Margin="0,8,0,0" />
+                                    <Label Text="COURS ACTUEL" FontSize="9" TextColor="{DynamicResource TexteDiscret}" Margin="0,8,0,0" />
                                     <Label Text="{Binding PrixAffiche}" FontSize="19" FontAttributes="Bold"
-                                           TextColor="#A78BFA" />
+                                           TextColor="{DynamicResource Accent}" />
+                                    <!-- Variation : flèche + signe, pas seulement la couleur (UX003) -->
+                                    <Label Text="{Binding VariationAffichee}" FontSize="11" FontAttributes="Bold"
+                                           TextColor="{Binding VariationColor}" />
                                 </VerticalStackLayout>
                             </Grid>
                         </Border>

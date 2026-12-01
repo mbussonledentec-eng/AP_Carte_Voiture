@@ -15,10 +15,22 @@ namespace APCommun.Services
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(SoldeAffiche))]
-        private double? solde;
+        private decimal? solde;
 
         [ObservableProperty] private string nomAffiche = "";
         [ObservableProperty] private string identifiant = "";
+
+        // Bandeau d'état en haut des pages : hors ligne ou temps réel interrompu (UX002, EF023)
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AEtatConnexion))]
+        private string etatConnexionTexte = "";
+
+        // Bandeau d'alerte en bas des pages : ordre exécuté, cadeau reçu… (EF044, EF063)
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(AAlerte))]
+        private string alerte = "";
+
+        private CancellationTokenSource? minuteurAlerte;
         #endregion
 
         #region Constructeurs
@@ -28,7 +40,10 @@ namespace APCommun.Services
         #region Propriétés
         public static Session Instance => instance;
 
-        public string SoldeAffiche => Solde is double s ? Affichage.Prix(s, null) : "—";
+        public bool AEtatConnexion => !string.IsNullOrEmpty(EtatConnexionTexte);
+        public bool AAlerte => !string.IsNullOrEmpty(Alerte);
+
+        public string SoldeAffiche => Solde is decimal s ? Affichage.Prix(s, null) : "—";
         #endregion
 
         #region Méthodes
@@ -50,12 +65,43 @@ namespace APCommun.Services
             catch { /* le solde garde sa dernière valeur */ }
         }
 
+        /// <summary>
+        /// Met à jour le bandeau d'état. Texte + symbole, pas seulement une couleur (UX003).
+        /// </summary>
+        public void MettreAJourConnexion(bool reseauDisponible, EtatTempsReel etatTempsReel, bool authentifie)
+        {
+            if (!reseauDisponible)
+                EtatConnexionTexte = Textes.Bandeau_HorsLigne;
+            else if (authentifie && etatTempsReel is EtatTempsReel.Reconnexion or EtatTempsReel.Deconnecte)
+                EtatConnexionTexte = Textes.Bandeau_TempsReelInterrompu;
+            else
+                EtatConnexionTexte = "";
+        }
+
+        /// <summary>Affiche une alerte pendant quelques secondes.</summary>
+        public async void AfficherAlerte(string texte)
+        {
+            minuteurAlerte?.Cancel();
+            minuteurAlerte = new CancellationTokenSource();
+            CancellationToken jeton = minuteurAlerte.Token;
+
+            Alerte = texte;
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(6), jeton);
+                Alerte = "";
+            }
+            catch (TaskCanceledException) { /* une nouvelle alerte a remplacé celle-ci */ }
+        }
+
         public void Vider()
         {
             Solde = null;
             NomAffiche = "";
             Identifiant = "";
             derniereMiseAJour = DateTime.MinValue;
+            Alerte = "";
+            EtatConnexionTexte = "";
         }
         #endregion
     }

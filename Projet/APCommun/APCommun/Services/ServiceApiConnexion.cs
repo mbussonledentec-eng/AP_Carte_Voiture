@@ -1,6 +1,7 @@
 using APCommun.Models;
 using Newtonsoft.Json;
 using System.Text;
+using Microsoft.Maui.Storage;
 
 namespace APCommun.Services
 {
@@ -8,7 +9,11 @@ namespace APCommun.Services
     public partial class ServiceApi
     {
         #region Attributs
-        /// <summary>Identifiants saisis à la connexion : servent à renouveler le jeton s'il expire.</summary>
+        /// <summary>
+        /// Identifiants saisis à la connexion : servent à renouveler le jeton s'il expire et que l'API
+        /// n'a pas fourni de jeton de renouvellement. Gardés en mémoire seulement (jamais sur le disque,
+        /// jamais dans le journal) et effacés à la déconnexion.
+        /// </summary>
         private AuthentificationRequete? identifiants;
         #endregion
 
@@ -26,11 +31,11 @@ namespace APCommun.Services
             {
                 reussi = await AuthentifierAsync(requete);
             }
-            catch (TaskCanceledException) { throw new Exception("Le serveur ne répond pas."); }
-            catch (HttpRequestException) { throw new Exception("Impossible de joindre le serveur."); }
+            catch (TaskCanceledException) { throw new Exception(Textes.Message_ServeurNeRepondPas); }
+            catch (HttpRequestException) { throw new Exception(Textes.Message_ServeurInjoignable); }
 
             if (!reussi)
-                throw new Exception("Identifiant ou mot de passe incorrect.");
+                throw new Exception(Textes.Message_IdentifiantsIncorrects);
 
             identifiants = requete;
             Profil = null;
@@ -56,15 +61,20 @@ namespace APCommun.Services
                     throw new Exception(ExtraireMessage(corps) ?? "L'inscription a échoué.");
                 }
             }
-            catch (TaskCanceledException) { throw new Exception("Le serveur ne répond pas."); }
-            catch (HttpRequestException) { throw new Exception("Impossible de joindre le serveur."); }
+            catch (TaskCanceledException) { throw new Exception(Textes.Message_ServeurNeRepondPas); }
+            catch (HttpRequestException) { throw new Exception(Textes.Message_ServeurInjoignable); }
         }
 
         public void Deconnexion()
         {
+            // EF004 : on nettoie les données privées (réservations locales du compte, jetons stockés).
+            SupprimerReservationsLocales();
             jeton = "";
+            jetonRenouvellement = "";
+            EffacerJetonsStockes();
             identifiants = null;
             Profil = null;
+            CartesConnues.Clear();   // cache isolé par compte (section 12)
             Session.Instance.Vider();
         }
         #endregion
