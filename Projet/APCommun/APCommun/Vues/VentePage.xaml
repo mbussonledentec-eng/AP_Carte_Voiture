@@ -51,7 +51,7 @@
 
                         <Border Style="{StaticResource Champ}">
                             <Entry SemanticProperties.Description="Prix de vente" Text="{Binding PrixTexte}" Placeholder="Prix de vente" PlaceholderColor="{DynamicResource TexteDiscret}"
-                                   Keyboard="Numeric" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46" />
+                                   Keyboard="Numeric" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" MinimumHeightRequest="46" />
                         </Border>
 
                         <Button Text="{Binding BoutonTexte}" Style="{StaticResource BoutonPrimaire}" Command="{Binding EnregistrerCommand}" />
@@ -75,8 +75,8 @@
                                         <Label Grid.Column="1" Text="{Binding PrixAffiche}" TextColor="{DynamicResource Accent}" FontAttributes="Bold" FontSize="18" VerticalOptions="Center" />
                                     </Grid>
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                        <Button Text="Modifier" Style="{StaticResource BoutonSecondaire}" HeightRequest="38" Clicked="OnModifier" />
-                                        <Button Grid.Column="1" Text="Supprimer" Style="{StaticResource BoutonSecondaire}" TextColor="#F87171" HeightRequest="38" Clicked="OnSupprimer" />
+                                        <Button Text="Modifier" Style="{StaticResource BoutonSecondaire}" MinimumHeightRequest="44" Clicked="OnModifier" />
+                                        <Button Grid.Column="1" Text="Supprimer" Style="{StaticResource BoutonSecondaire}" TextColor="#F87171" MinimumHeightRequest="44" Clicked="OnSupprimer" />
                                     </Grid>
                                 </VerticalStackLayout>
                             </Border>

@@ -26,13 +26,15 @@ namespace APCommun.VueModels
         private readonly IAuthentificationService authService;
         private readonly ICatalogueService catalogueService;
         private readonly ITempsReel tempsReel;
+        private readonly ICacheCatalogue cacheCatalogue;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public CarteListeViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITempsReel tempsReel)
+        public CarteListeViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITempsReel tempsReel, ICacheCatalogue cacheCatalogue)
         {
             this.authService = authService;
             this.catalogueService = catalogueService;
             this.tempsReel = tempsReel;
+            this.cacheCatalogue = cacheCatalogue;
         }
         private readonly List<Carte> toutes = new();
         private List<Carte> filtrees = new();
@@ -95,6 +97,8 @@ namespace APCommun.VueModels
 
             arretFraicheur?.Cancel();
             arretFraicheur = null;
+
+            chargement?.Cancel();   // ENF010 : plus de requête pour un écran quitté
         }
 
         private void OnCoursMisAJour(object? sender, CoursRecu cours)
@@ -135,10 +139,28 @@ namespace APCommun.VueModels
         }
 
         // ───────────── Chargement progressif depuis l'API ─────────────
+        private CancellationTokenSource? chargement;
+        private int pageSuivante = 1;
+        private int totalPagesConnu = 1;
+        private bool chargementIncomplet;
+
+        /// <summary>Vrai si le chargement s'est arrêté en cours de route : la page le reprend à son retour.</summary>
+        public bool ChargementIncomplet => chargementIncomplet;
+
+        private string Compte => authService.Profil?.Id ?? authService.Profil?.Username ?? "anonyme";
+
+        private static string MessageErreur(Exception ex) =>
+            ex is ApiException a && !string.IsNullOrWhiteSpace(a.Reprise) && !a.Message.Contains(a.Reprise)
+                ? a.Message + " " + a.Reprise
+                : ex.Message;
+
         [RelayCommand]
         private async Task ChargerCartesAsync()
         {
             if (EstOccupe) return;
+            chargement?.Cancel();
+            chargement = new CancellationTokenSource();
+            CancellationToken annulation = chargement.Token;   // annulé quand l'écran est quitté (section 7.1)
             try
             {
                 EstOccupe = true;
@@ -150,34 +172,67 @@ namespace APCommun.VueModels
                     return;
                 }
 
-                toutes.Clear();
-                int page = 1, totalPages = 1;
-                while (page <= totalPages)
+                // EF014 : après une erreur au milieu du chargement, on reprend à la page interrompue (aucun doublon).
+                if (!chargementIncomplet)
                 {
-                    var (items, total) = await catalogueService.RecupererPageCartesAsync(page, TaillePageApi);
+                    toutes.Clear();
+                    pageSuivante = 1;
+                    totalPagesConnu = 1;
+                }
+                chargementIncomplet = true;
+
+                while (pageSuivante <= totalPagesConnu)
+                {
+                    var (items, total) = await catalogueService.RecupererPageCartesAsync(pageSuivante, TaillePageApi, annulation);
                     toutes.AddRange(items);
-                    totalPages = total;
+                    totalPagesConnu = total;
 
                     // La première page s'affiche tout de suite, le reste arrive en arrière-plan.
-                    if (page == 1) { MettreAJourOptions(); Appliquer(); }
+                    if (pageSuivante == 1) { MettreAJourOptions(); Appliquer(); }
                     else MajResume();
-                    page++;
+                    pageSuivante++;
                 }
+                chargementIncomplet = false;
 
                 MettreAJourOptions();
-                if (totalPages > 1) Appliquer();
+                if (totalPagesConnu > 1) Appliquer();
                 if (toutes.Count == 0) Message = "Aucune carte trouvée.";
+                else await cacheCatalogue.SauvegarderAsync(Compte, toutes);   // lecture hors ligne ultérieure
+            }
+            catch (OperationCanceledException)
+            {
+                // Écran quitté ou chargement remplacé : rien à afficher, le chargement reprendra au retour.
             }
             catch (Exception ex)
             {
-                Message = ex.Message;
-                if (toutes.Count > 0) { MettreAJourOptions(); Appliquer(); }
+                Message = MessageErreur(ex);
+                if (toutes.Count > 0)
+                {
+                    MettreAJourOptions();
+                    Appliquer();
+                    if (chargementIncomplet) Message += " " + Textes.Catalogue_Reprise;
+                }
+                else await AfficherCacheHorsLigneAsync();
             }
             finally
             {
                 EstOccupe = false;
                 MajResume();
             }
+        }
+
+        // UX002 : réseau coupé et aucune carte à l'écran → on montre la dernière liste enregistrée, clairement signalée.
+        private async Task AfficherCacheHorsLigneAsync()
+        {
+            List<Carte>? memorisees = await cacheCatalogue.ChargerAsync(Compte);
+            if (memorisees == null || memorisees.Count == 0) return;
+
+            toutes.Clear();
+            toutes.AddRange(memorisees);
+            chargementIncomplet = false;   // un rechargement complet repartira de zéro
+            MettreAJourOptions();
+            Appliquer();
+            Message = Textes.Catalogue_HorsLigneCache;
         }
 
         // Affiche le lot suivant quand on approche du bas de la liste.

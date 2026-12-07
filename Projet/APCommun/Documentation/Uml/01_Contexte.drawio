@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="DiagrammeContexte">
+    <mxGraphModel>
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="app" value="Application Cartes Automobiles&#10;(.NET MAUI)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="180" width="220" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="user" value="Utilisateur" style="shape=umlActor;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="170" width="60" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="api" value="API REST&#10;api-cartes-g4.fldsio.com" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="60" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="realtime" value="Canal Temps Réel&#10;SignalR / WebSocket" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="190" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="storage" value="SecureStorage&#10;AccessToken&#10;RefreshToken" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="320" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="device" value="Appareil&#10;Android / iOS / Windows" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="400" width="220" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" edge="1" parent="1" source="user" target="app">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e2" edge="1" parent="1" source="app" target="api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e3" edge="1" parent="1" source="app" target="realtime">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e4" edge="1" parent="1" source="app" target="storage">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e5" edge="1" parent="1" source="app" target="device">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      <mxCell id="perim_etu" value="Périmètre du projet étudiant" style="rounded=0;html=1;dashed=1;fillColor=none;strokeColor=#82b366;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=6;fontStyle=1;fontSize=11;fontColor=#4d7a3b;" vertex="1" parent="1"><mxGeometry x="290" y="150" width="280" height="160" as="geometry" /></mxCell><mxCell id="perim_srv" value="Hors périmètre : serveur fourni (§2.2)" style="rounded=0;html=1;dashed=1;fillColor=none;strokeColor=#b85450;strokeWidth=2;verticalAlign=top;align=left;spacingLeft=6;fontStyle=1;fontSize=11;fontColor=#b85450;" vertex="1" parent="1"><mxGeometry x="670" y="20" width="290" height="300" as="geometry" /></mxCell><mxCell id="titre_bloc" value="Diagramme de contexte — Application Cartes Automobiles (APCommun)" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80.0" y="-25.0" width="880.0" height="32" as="geometry" /></mxCell><mxCell id="legende_bloc" value="&lt;b&gt;Titre :&lt;/b&gt; Diagramme de contexte &amp;nbsp;|&amp;nbsp; &lt;b&gt;Version du projet :&lt;/b&gt; 1.2 (version remise) &amp;nbsp;|&amp;nbsp; &lt;b&gt;Exigences :&lt;/b&gt; §2, §2.3, RM001, ENF001&lt;br&gt;&lt;b&gt;Légende :&lt;/b&gt; rectangle = acteur ou système ; flèche = échange ; cadre vert pointillé = périmètre du projet étudiant ; cadre rouge pointillé = serveur fourni, hors périmètre." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;strokeColor=#666666;fillColor=#f5f5f5;spacing=6;" vertex="1" parent="1"><mxGeometry x="80.0" y="510.0" width="880.0" height="78" as="geometry" /></mxCell></root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -153,16 +153,27 @@
 
             <!-- Historique du cours -->
             <Label Style="{StaticResource Section}" Text="Historique du cours" />
+
+            <!-- EF022 : période sélectionnable -->
+            <Border Style="{StaticResource Champ}">
+                <!-- Le texte de chaque choix vient de PeriodeCours.ToString() -->
+                <Picker Title="Période" ItemsSource="{Binding Periodes}" SelectedItem="{Binding PeriodeChoisie}"
+                        SemanticProperties.Description="Période de l'historique du cours"
+                        TextColor="{DynamicResource TextePrincipal}" TitleColor="{DynamicResource TexteSecondaire}"
+                        BackgroundColor="Transparent" FontSize="14" MinimumHeightRequest="46" />
+            </Border>
             <Border Style="{StaticResource Tuile}" Padding="8,12">
                 <Grid HeightRequest="220">
-                    <GraphicsView x:Name="Graphique" />
-                    <Label Text="Historique du cours indisponible pour cette carte."
+                    <GraphicsView x:Name="Graphique" SemanticProperties.Description="{Binding BornesGraphique}" />
+                    <Label Text="{Binding MessageGraphique}"
                            IsVisible="{Binding GraphiqueVide}"
                            TextColor="{DynamicResource TexteSecondaire}" FontSize="13"
                            HorizontalOptions="Center" VerticalOptions="Center"
                            HorizontalTextAlignment="Center" />
                 </Grid>
             </Border>
+            <!-- Bornes temporelles, nombre de points, unité, mini et maxi (EF022) -->
+            <Label Text="{Binding BornesGraphique}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
 
             <!-- Offres -->
             <Label Style="{StaticResource Section}" Text="Offres disponibles" />

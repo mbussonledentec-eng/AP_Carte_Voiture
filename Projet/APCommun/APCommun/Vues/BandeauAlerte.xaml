@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bandeau d'alerte en bas des pages : ordre exécuté, cadeau reçu… (EF044, EF063). -->
+<ContentView
+    x:Class="APCommun.Vues.BandeauAlerte"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:services="clr-namespace:APCommun.Services"
+    x:DataType="services:Session">
+
+    <Border IsVisible="{Binding AAlerte}"
+            BackgroundColor="{DynamicResource FondSecondaire}" Stroke="#7C5CFF" StrokeThickness="1"
+            Margin="12,0,12,6" Padding="12,8"
+            SemanticProperties.Description="{Binding Alerte}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="12" />
+        </Border.StrokeShape>
+        <Label Text="{Binding Alerte}" TextColor="{DynamicResource TextePrincipal}" FontSize="13"
+               HorizontalTextAlignment="Center" />
+    </Border>
+</ContentView>

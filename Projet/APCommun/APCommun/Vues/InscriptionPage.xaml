@@ -27,7 +27,7 @@
                             <Border Style="{StaticResource Champ}">
                                 <Entry SemanticProperties.Description="Sert à vous connecter" Text="{Binding Username}" Placeholder="Sert à vous connecter"
                                        PlaceholderColor="{DynamicResource TexteDiscret}" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent"
-                                       HeightRequest="46" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                                       MinimumHeightRequest="46" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
                             </Border>
                         </VerticalStackLayout>
 
@@ -36,7 +36,7 @@
                             <Border Style="{StaticResource Champ}">
                                 <Entry SemanticProperties.Description="Visible par les autres joueurs" Text="{Binding DisplayName}" Placeholder="Visible par les autres joueurs"
                                        PlaceholderColor="{DynamicResource TexteDiscret}" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent"
-                                       HeightRequest="46" />
+                                       MinimumHeightRequest="46" />
                             </Border>
                         </VerticalStackLayout>
 
@@ -45,11 +45,11 @@
                             <Border Style="{StaticResource Champ}">
                                 <Entry SemanticProperties.Description="••••••••" Text="{Binding Password}" Placeholder="••••••••" IsPassword="True"
                                        PlaceholderColor="{DynamicResource TexteDiscret}" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent"
-                                       HeightRequest="46" ReturnCommand="{Binding InscriptionCommand}" />
+                                       MinimumHeightRequest="46" ReturnCommand="{Binding InscriptionCommand}" />
                             </Border>
                         </VerticalStackLayout>
 
-                        <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+                        <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="{DynamicResource TexteAlerte}" FontSize="13" />
 
                         <Grid>
                             <Button Text="Créer le compte" Style="{StaticResource BoutonPrimaire}"

@@ -11,9 +11,13 @@ namespace APCommun
         private readonly IAuthentificationService authService;
         private readonly ISession session;
         private readonly IServiceProvider services;
+        private readonly IConnectivity connectivity;
+        private readonly INavigationService navigation;
+        private readonly IDialogueService dialogue;
 
         // App est créée par l'injection de dépendances (UseMauiApp<App> dans MauiProgram).
-        public App(ITempsReel tempsReel, IAuthentificationService authService, ISession session, IServiceProvider services)
+        public App(ITempsReel tempsReel, IAuthentificationService authService, ISession session, IServiceProvider services,
+                   IConnectivity connectivity, INavigationService navigation, IDialogueService dialogue)
         {
             InitializeComponent();
             ServiceTheme.AppliquerThemeMemorise();   // UX008 : thème clair ou sombre choisi dans les Paramètres
@@ -21,9 +25,12 @@ namespace APCommun
             this.authService = authService;
             this.session = session;
             this.services = services;
+            this.connectivity = connectivity;
+            this.navigation = navigation;
+            this.dialogue = dialogue;
 
             // Bandeau d'état : réseau perdu ou temps réel interrompu (UX002, EF023)
-            Connectivity.Current.ConnectivityChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ActualiserEtatConnexion);
+            connectivity.ConnectivityChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ActualiserEtatConnexion);
             tempsReel.EtatChange += (_, _) => ActualiserEtatConnexion();
 
             // Alertes des événements importants (EF044, EF063)
@@ -39,7 +46,18 @@ namespace APCommun
                     session.AfficherAlerte(Textes.Alerte_ReservationExpiree);
             };
 
+            // EF003 / REC15 : renouvellement impossible → retour à la connexion, sans perte silencieuse
+            authService.SessionExpiree += (_, _) => MainThread.BeginInvokeOnMainThread(RetourConnexionAsync);
+
             ActualiserEtatConnexion();
+        }
+
+        private async void RetourConnexionAsync()
+        {
+            await tempsReel.ArreterAsync();
+            authService.Deconnexion();
+            await navigation.AllerAsync("//Connexion");
+            await dialogue.InformerAsync(Textes.Erreur_SessionExpiree, Textes.Message_Reconnexion, Textes.Bouton_Ok);
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
@@ -58,7 +76,7 @@ namespace APCommun
 
         private void ActualiserEtatConnexion()
         {
-            bool reseau = Connectivity.Current.NetworkAccess == NetworkAccess.Internet;
+            bool reseau = connectivity.NetworkAccess == NetworkAccess.Internet;
             session.MettreAJourConnexion(reseau, tempsReel.Etat, authService.EstAuthentifie);
         }
     }

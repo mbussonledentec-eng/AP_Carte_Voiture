@@ -34,7 +34,7 @@
                             <Border Style="{StaticResource Champ}">
                                 <Entry SemanticProperties.Description="Votre nom d'utilisateur" Text="{Binding Identifiant}" Placeholder="Votre nom d'utilisateur"
                                        PlaceholderColor="{DynamicResource TexteDiscret}" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent"
-                                       HeightRequest="46" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                                       MinimumHeightRequest="46" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
                             </Border>
                         </VerticalStackLayout>
 
@@ -43,11 +43,11 @@
                             <Border Style="{StaticResource Champ}">
                                 <Entry SemanticProperties.Description="••••••••" Text="{Binding MotDePasse}" Placeholder="••••••••" IsPassword="True"
                                        PlaceholderColor="{DynamicResource TexteDiscret}" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent"
-                                       HeightRequest="46" ReturnCommand="{Binding SeConnecterCommand}" />
+                                       MinimumHeightRequest="46" ReturnCommand="{Binding SeConnecterCommand}" />
                             </Border>
                         </VerticalStackLayout>
 
-                        <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+                        <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="{DynamicResource TexteAlerte}" FontSize="13" />
 
                         <Grid>
                             <Button Text="Se connecter" Style="{StaticResource BoutonPrimaire}"

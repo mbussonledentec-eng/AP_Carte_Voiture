@@ -12,12 +12,14 @@ public partial class ConnexionVueModel : ObservableObject
 
     private readonly IAuthentificationService authService;
     private readonly ITempsReel tempsReel;
+    private readonly INavigationService navigation;
 
     // Services fournis par l'injection de dépendances (MauiProgram)
-    public ConnexionVueModel(IAuthentificationService authService, ITempsReel tempsReel)
+    public ConnexionVueModel(IAuthentificationService authService, ITempsReel tempsReel, INavigationService navigation)
     {
         this.authService = authService;
         this.tempsReel = tempsReel;
+        this.navigation = navigation;
     }
 
     [ObservableProperty]
@@ -66,7 +68,7 @@ public partial class ConnexionVueModel : ObservableObject
             MotDePasse = "";
             await tempsReel.DemarrerAsync();   // section 7.2 : connexion temps réel après authentification
             // Ouvre l'application (barre d'onglets), onglet Marché.
-            await Shell.Current.GoToAsync("//CartePage");
+            await navigation.AllerAsync("//CartePage");
         }
         catch (Exception erreur)
         {
@@ -88,7 +90,7 @@ public partial class ConnexionVueModel : ObservableObject
             if (await authService.RestaurerSessionAsync())
             {
                 await tempsReel.DemarrerAsync();
-                await Shell.Current.GoToAsync("//CartePage");
+                await navigation.AllerAsync("//CartePage");
             }
         }
         finally { EstOccupe = false; }
@@ -98,7 +100,7 @@ public partial class ConnexionVueModel : ObservableObject
     private async Task InscriptionAsync()
     {
         Message = "";
-        await Shell.Current.GoToAsync(nameof(InscriptionPage));
+        await navigation.AllerAsync(nameof(InscriptionPage));
     }
 
     #endregion

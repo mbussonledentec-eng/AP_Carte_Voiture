@@ -15,7 +15,7 @@
             <VerticalStackLayout Padding="16,4,16,30" Spacing="12" MaximumWidthRequest="720">
                 <Label Text="{Binding Titre}" Style="{StaticResource Titre}" SemanticProperties.HeadingLevel="Level1" />
                 <Label Text="{Binding SousTitre}" TextColor="{DynamicResource TexteSecondaire}" FontSize="13" />
-                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="{DynamicResource TexteAlerte}" FontSize="13" />
 
                 <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Lignes}">
                     <BindableLayout.ItemTemplate>

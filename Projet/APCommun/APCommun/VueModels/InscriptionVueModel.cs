@@ -11,12 +11,14 @@ public partial class InscriptionVueModel : ObservableObject
 
     private readonly IAuthentificationService authService;
     private readonly ITempsReel tempsReel;
+    private readonly INavigationService navigation;
 
     // Services fournis par l'injection de dépendances (MauiProgram)
-    public InscriptionVueModel(IAuthentificationService authService, ITempsReel tempsReel)
+    public InscriptionVueModel(IAuthentificationService authService, ITempsReel tempsReel, INavigationService navigation)
     {
         this.authService = authService;
         this.tempsReel = tempsReel;
+        this.navigation = navigation;
     }
 
     [ObservableProperty] private string username = "";
@@ -66,7 +68,7 @@ public partial class InscriptionVueModel : ObservableObject
             await authService.SeConnecterAsync(Username.Trim(), Password);
             Password = "";
             await tempsReel.DemarrerAsync();
-            await Shell.Current.GoToAsync("//CartePage");
+            await navigation.AllerAsync("//CartePage");
         }
         catch (Exception ex)
         {
@@ -81,7 +83,7 @@ public partial class InscriptionVueModel : ObservableObject
     [RelayCommand]
     private async Task RetourAsync()
     {
-        await Shell.Current.GoToAsync("..");
+        await navigation.RetourAsync();
     }
 
     #endregion

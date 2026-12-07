@@ -21,6 +21,7 @@ public partial class CarteDetailPage : ContentPage
             if (e.PropertyName == nameof(CarteDetailViewModel.Historique))
             {
                 dessin.Points = vm.Historique;
+                dessin.Unite = string.IsNullOrEmpty(vm.Carte.Devise) ? "CRD" : vm.Carte.Devise;
                 Graphique.Invalidate();
             }
         };

@@ -27,15 +27,17 @@ namespace APCommun.Services
 
         #region Attributs
         private readonly IAuthentificationService api;
+        private readonly IHorloge horloge;
         private HubConnection? connexion;
         private CancellationTokenSource? arret;
         private readonly SemaphoreSlim verrou = new(1, 1);
         private EtatTempsReel etat = EtatTempsReel.Deconnecte;
         #endregion
 
-        public ServiceTempsReel(IAuthentificationService api)
+        public ServiceTempsReel(IAuthentificationService api, IHorloge horloge)
         {
             this.api = api;
+            this.horloge = horloge;
         }
 
         #region Propriétés et événements
@@ -169,7 +171,7 @@ namespace APCommun.Services
 
         private void Publier(Action action)
         {
-            DernierEvenement = DateTime.Now;
+            DernierEvenement = horloge.Maintenant;
             MainThread.BeginInvokeOnMainThread(() =>
             {
                 try { action(); }
@@ -179,7 +181,8 @@ namespace APCommun.Services
         #endregion
 
         #region Lecture des messages
-        private static CoursRecu LireCours(JsonElement e) => new()
+        // internal (et non private) : vérifiées par les tests unitaires (APCommun.Tests)
+        internal static CoursRecu LireCours(JsonElement e) => new()
         {
             CarteId = LireGuid(e, "cardId"),
             Prix = Nombre(e, "price") ?? 0,
@@ -189,7 +192,7 @@ namespace APCommun.Services
             Version = (long)(Nombre(e, "version") ?? 0)
         };
 
-        private static OffreModifiee LireOffre(JsonElement e) => new()
+        internal static OffreModifiee LireOffre(JsonElement e) => new()
         {
             OffreId = Texte(e, "offerId") ?? "",
             CarteId = LireGuid(e, "cardId"),
@@ -198,14 +201,14 @@ namespace APCommun.Services
             Version = (long)(Nombre(e, "version") ?? 0)
         };
 
-        private static ReservationModifiee LireReservation(JsonElement e) => new()
+        internal static ReservationModifiee LireReservation(JsonElement e) => new()
         {
             ReservationId = Texte(e, "reservationId") ?? "",
             Statut = Texte(e, "status") ?? "",
             ExpireLe = Date(e, "expiresAt")
         };
 
-        private static OrdreExecute LireOrdre(JsonElement e) => new()
+        internal static OrdreExecute LireOrdre(JsonElement e) => new()
         {
             OrdreId = Texte(e, "orderId") ?? "",
             TransactionId = Texte(e, "transactionId"),
@@ -213,7 +216,7 @@ namespace APCommun.Services
             ExecuteLe = Date(e, "executedAt")
         };
 
-        private static CadeauRecu LireCadeau(JsonElement e)
+        internal static CadeauRecu LireCadeau(JsonElement e)
         {
             // « sender » peut être un texte ou un objet { username, displayName }
             string? expediteur = Texte(e, "sender");
@@ -268,7 +271,7 @@ namespace APCommun.Services
         #endregion
 
         /// <summary>Temporisation progressive des reconnexions : 0 s, 2 s, 5 s, 10 s, puis 30 s.</summary>
-        private class TemporisationProgressive : IRetryPolicy
+        internal class TemporisationProgressive : IRetryPolicy
         {
             private static readonly TimeSpan[] Paliers =
             {

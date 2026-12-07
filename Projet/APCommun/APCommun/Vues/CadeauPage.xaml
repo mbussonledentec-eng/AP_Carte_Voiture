@@ -45,7 +45,7 @@
                         <Label Text="Bénéficiaire" Style="{StaticResource Section}" Margin="0,6,0,0" />
                         <Border Style="{StaticResource Champ}">
                             <Entry Text="{Binding Destinataire}" Placeholder="Identifiant du membre" PlaceholderColor="{DynamicResource TexteDiscret}"
-                                   TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46"
+                                   TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" MinimumHeightRequest="46"
                                    SemanticProperties.Description="Identifiant du bénéficiaire" />
                         </Border>
 

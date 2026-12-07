@@ -75,6 +75,7 @@ namespace APCommun.Services
             identifiants = null;
             Profil = null;
             CartesConnues.Clear();   // cache isolé par compte (section 12)
+            cacheCatalogue.EffacerTout();   // cache local du catalogue : données du compte précédent supprimées
             session.Vider();
         }
 

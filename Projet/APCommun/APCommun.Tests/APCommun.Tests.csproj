@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--
+		Tests unitaires de l'application APCommun (section Tests et recette du cahier des charges).
+		Ils s'exécutent sur le PC (net10.0), sans émulateur ni connexion à l'API :
+		les réponses du serveur sont simulées par un faux client HTTP (Outils/FauxGestionnaireHttp.cs).
+		Lancement : Visual Studio > Test > Explorateur de tests > Exécuter tout,
+		ou en ligne de commande : dotnet test
+	-->
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<IsPackable>false</IsPackable>
+		<IsTestProject>true</IsTestProject>
+		<RootNamespace>APCommun.Tests</RootNamespace>
+		<!-- Avertissements « nullable » non bloquants, comme dans l'application -->
+		<NoWarn>$(NoWarn);CS8618;CS8625</NoWarn>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+		<PackageReference Include="xunit" Version="2.9.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="3.1.4">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- On teste la version net10.0 (sans plateforme) de l'application -->
+		<ProjectReference Include="..\APCommun\APCommun.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Using Include="Xunit" />
+		<Using Include="APCommun.Models" />
+		<Using Include="APCommun.Services" />
+	</ItemGroup>
+
+</Project>

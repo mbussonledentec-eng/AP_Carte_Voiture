@@ -2,6 +2,8 @@
 using APCommun.VueModels;
 using APCommun.Vues;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Maui.Networking;
+using Microsoft.Maui.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace APCommun
@@ -23,8 +25,26 @@ namespace APCommun
 
             // Services : une seule instance pour toute l'application.
             // Les ViewModels ne dépendent que des interfaces : on peut les remplacer par des doubles de test.
-            // Joueur connecté (solde, bandeaux) : une seule instance, la même que celle lue par le XAML.
-            builder.Services.AddSingleton<ISession>(Session.Instance);
+            // Horloge, navigation et fenêtres de confirmation (substituables dans les tests)
+            builder.Services.AddSingleton<IHorloge>(_ => Horloge.Actuelle);
+            builder.Services.AddSingleton<INavigationService, NavigationShell>();
+            builder.Services.AddSingleton<IDialogueService, DialogueShell>();
+
+            // Services de la plateforme MAUI, fournis par leur interface (réseau, préférences, stockage sécurisé, fichiers)
+            builder.Services.AddSingleton<IConnectivity>(_ => Connectivity.Current);
+            builder.Services.AddSingleton<IPreferences>(_ => Preferences.Default);
+            builder.Services.AddSingleton<ISecureStorage>(_ => SecureStorage.Default);
+            builder.Services.AddSingleton<IFileSystem>(_ => FileSystem.Current);
+
+            // Un seul HttpClient pour toute l'application (délai défini dans ConfigurationApi)
+            builder.Services.AddSingleton<HttpClient>(_ => new HttpClient { Timeout = ConfigurationApi.DelaiRequete });
+
+            // Cache local du catalogue (lecture hors ligne), isolé par compte
+            builder.Services.AddSingleton<ICacheCatalogue, CacheCatalogue>();
+
+            // Joueur connecté (solde, bandeaux) : une seule instance, aussi lue par la barre de titre.
+            builder.Services.AddSingleton<Session>();
+            builder.Services.AddSingleton<ISession>(sp => sp.GetRequiredService<Session>());
 
             // Client REST : une seule instance, exposée par domaine. Un ViewModel ne reçoit que
             // l'interface dont il a besoin : on peut la remplacer par un double de test.

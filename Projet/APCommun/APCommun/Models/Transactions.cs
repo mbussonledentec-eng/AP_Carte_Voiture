@@ -2,6 +2,7 @@ using APCommun.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Maui.Graphics;
 using System;
+using System.Collections.Generic;
 
 namespace APCommun.Models
 {
@@ -11,11 +12,38 @@ namespace APCommun.Models
         public int Statut { get; }
         public string Titre { get; }
 
-        public ApiException(int statut, string? detailApi)
-            : base(string.IsNullOrWhiteSpace(detailApi) ? Traduire(statut, null) : detailApi)
+        /// <summary>Code métier stable renvoyé par l'API (ex. OFFER_NOT_AVAILABLE), s'il existe.</summary>
+        public string? Code { get; }
+
+        /// <summary>Identifiant de corrélation du serveur ou de la requête : à citer pour le diagnostic.</summary>
+        public string? CorrelationId { get; }
+
+        /// <summary>Erreurs de validation champ par champ, si l'API en fournit.</summary>
+        public IReadOnlyList<string> Erreurs { get; }
+
+        /// <summary>Action de reprise proposée à l'utilisateur.</summary>
+        public string Reprise { get; }
+
+        public ApiException(int statut, string? detailApi, string? code = null, string? correlationId = null,
+                            IReadOnlyList<string>? erreurs = null)
+            : base(MessageUtilisateur(statut, detailApi, code, correlationId))
         {
             Statut = statut;
-            Titre = Traduire(statut, detailApi);
+            Code = code;
+            CorrelationId = correlationId;
+            Erreurs = erreurs ?? Array.Empty<string>();
+            Titre = CatalogueErreurs.Chercher(code)?.Titre ?? Traduire(statut, detailApi);
+            Reprise = CatalogueErreurs.Chercher(code)?.Reprise ?? CatalogueErreurs.RepriseParStatut(statut);
+        }
+
+        // Section 12 : un code connu donne un message maîtrisé ; une panne serveur n'expose pas son détail interne.
+        private static string MessageUtilisateur(int statut, string? detailApi, string? code, string? correlationId)
+        {
+            if (CatalogueErreurs.Chercher(code) is { } connue) return connue.Message;
+            string texte = statut >= 500 || string.IsNullOrWhiteSpace(detailApi) ? Traduire(statut, null) : detailApi!;
+            if (statut >= 500 && !string.IsNullOrWhiteSpace(correlationId))
+                texte += $" (référence {correlationId![..Math.Min(8, correlationId.Length)]})";
+            return texte;
         }
 
         public static string Traduire(int statut, string? api)
@@ -47,7 +75,7 @@ namespace APCommun.Models
         public string Vendeur { get; set; } = "";
         public decimal Montant { get; set; }
         public string Devise { get; set; }
-        public DateTime Date { get; set; } = DateTime.Now;
+        public DateTime Date { get; set; } = APCommun.Services.Horloge.Maintenant;
         public string Statut { get; set; } = "Confirmé";
 
         public string MontantAffiche => Affichage.Prix(Montant, Devise);
@@ -66,7 +94,7 @@ namespace APCommun.Models
 
         public string PrixAffiche => Affichage.Prix(Prix, Devise);
         private bool Terminee => StatutBrut is "cancelled" or "canceled" or "expired" or "completed" or "purchased" or "bought";
-        public bool Expiree => ExpireLe is DateTime d && d <= DateTime.Now;
+        public bool Expiree => ExpireLe is DateTime d && d <= APCommun.Services.Horloge.Maintenant;
         public bool EstActive => !Terminee && !Expiree;
 
         public string StatutLibelle => StatutBrut switch
@@ -78,7 +106,7 @@ namespace APCommun.Models
         };
 
         public string TempsRestantTexte =>
-            EstActive && ExpireLe is DateTime d ? Affichage.Compte(d - DateTime.Now) : "—";
+            EstActive && ExpireLe is DateTime d ? Affichage.Compte(d - APCommun.Services.Horloge.Maintenant) : "—";
 
         public Color CouleurStatut => StatutLibelle switch
         {

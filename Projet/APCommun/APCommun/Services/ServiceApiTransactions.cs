@@ -43,8 +43,8 @@ namespace APCommun.Services
         {
             try
             {
-                Preferences.Default.Remove(CleReservationsCompte);
-                Preferences.Default.Remove(CleReservations);   // ancienne clé globale
+                preferences.Remove(CleReservationsCompte);
+                preferences.Remove(CleReservations);   // ancienne clé globale
             }
             catch { }
         }
@@ -91,16 +91,44 @@ namespace APCommun.Services
         #endregion
 
         #region Achat
-        public async Task<List<Offre>> RecupererOffresAsync(Carte carte) =>
-            ConstruireOffres(Analyser(await EnvoyerAsync(HttpMethod.Get, RouteOffres(carte.Id))), carte);
+        public async Task<List<Offre>> RecupererOffresAsync(Carte carte, CancellationToken annulation = default) =>
+            ConstruireOffres(Analyser(await EnvoyerAsync(HttpMethod.Get, RouteOffres(carte.Id), annulation: annulation)), carte);
 
-        // Statuts négatifs ou non finaux renvoyés par le serveur : pas de reçu (RM005).
-        private static readonly string[] StatutsEchoues =
-            { "failed", "failure", "rejected", "error", "cancelled", "canceled", "refused", "pending", "processing" };
+        public async Task<Recu?> VerifierAchatAsync(Offre offre, Carte? carte, DateTime depuis)
+        {
+            List<LigneHistorique> lignes = await RecupererHistoriqueAsync();
+            string? nomCarte = carte?.NomComplet ?? offre.NomCarte;
+            LigneHistorique? trouvee = lignes.FirstOrDefault(l =>
+                l.TypeLibelle == "Achat" && l.StatutLibelle == "Réussie"
+                && l.Date is DateTime d && d >= depuis.AddSeconds(-30)
+                && (l.Montant == null || l.Montant == offre.Prix)
+                && (string.IsNullOrEmpty(nomCarte) || l.NomCarte == nomCarte));
+            if (trouvee == null) return null;
+
+            MarquerReservationsTerminees(offre.Id);
+            return new Recu
+            {
+                Reference = string.IsNullOrWhiteSpace(trouvee.Id) ? "—" : trouvee.Id,
+                Montant = trouvee.Montant ?? offre.Prix,
+                Devise = trouvee.Devise ?? offre.Devise,
+                Date = trouvee.Date ?? horloge.Maintenant,
+                NomCarte = nomCarte ?? "",
+                Vendeur = offre.Vendeur
+            };
+        }
+
+        // RM005 : seuls ces statuts finaux positifs valident un achat. Tout le reste (statut absent,
+        // inconnu, en attente, en cours, échoué…) est refusé : pas de reçu.
+        private static readonly string[] StatutsReussis =
+            { "success", "succeeded", "successful", "completed", "complete", "confirmed", "executed", "done", "paid" };
+
+        // Statuts « en attente » : l'issue est inconnue, il faut vérifier l'historique avant de réessayer.
+        private static readonly string[] StatutsEnAttente =
+            { "pending", "processing", "in_progress", "in-progress", "requested", "queued", "unknown" };
 
         /// <summary>
-        /// RM005 / RM006 : le reçu n'est produit que si le serveur renvoie un identifiant de transaction
-        /// et un statut qui n'est pas négatif. <paramref name="cleIdempotence"/> reste identique tant que
+        /// RM005 / RM006 : le reçu n'est produit que si le serveur renvoie un statut final positif
+        /// ET un identifiant de transaction. <paramref name="cleIdempotence"/> reste identique tant que
         /// l'utilisateur rejoue la même intention d'achat (réponse perdue, délai dépassé).
         /// </summary>
         public async Task<Recu> AcheterAsync(Offre offre, Carte? carte, string cleIdempotence)
@@ -108,9 +136,7 @@ namespace APCommun.Services
             JToken? t = Analyser(await EnvoyerAsync(HttpMethod.Post, RouteAcheter,
                 new JObject { { "offerId", offre.Id } }, cleIdempotence: cleIdempotence));
 
-            string? statut = Texte(t, "status", "state")?.ToLowerInvariant();
-            if (statut != null && Array.IndexOf(StatutsEchoues, statut) >= 0)
-                throw new ApiException(409, "Le serveur n'a pas confirmé l'achat (statut : " + statut + ").");
+            ControlerStatutAchat(Texte(t, "status", "state") ?? Texte(Cle(t, "transaction"), "status", "state"));
 
             string? transaction = Id(t, "transactionId", "transaction_id")
                                   ?? Id(Cle(t, "transaction"), "id")
@@ -125,10 +151,31 @@ namespace APCommun.Services
                 Reference = transaction,
                 Montant = Nombre(t, "price", "amount", "total") ?? offre.Prix,
                 Devise = offre.Devise,
-                Date = Date(t, "createdAt", "date", "executedAt", "timestamp") ?? DateTime.Now,
+                Date = Date(t, "createdAt", "date", "executedAt", "timestamp") ?? horloge.Maintenant,
                 NomCarte = carte?.NomComplet ?? offre.NomCarte,
                 Vendeur = offre.Vendeur
             };
+        }
+
+        /// <summary>
+        /// Valide le statut renvoyé par POST /orders/buy. Absent, inconnu ou non final : exception.
+        /// Un statut « en attente » est traité comme une réponse inconnue (code 502 : l'écran relit
+        /// l'historique avant de proposer de renvoyer la même demande avec la même clé).
+        /// </summary>
+        internal static void ControlerStatutAchat(string? statutBrut)
+        {
+            string statut = (statutBrut ?? "").Trim().ToLowerInvariant();
+            if (statut.Length == 0)
+                throw new ApiException(502, "Réponse incomplète : le serveur n'a indiqué aucun statut pour l'achat. " +
+                                            "Vérifiez votre historique avant de recommencer.");
+            if (Array.IndexOf(StatutsReussis, statut) >= 0) return;
+            if (Array.IndexOf(StatutsEnAttente, statut) >= 0)
+                throw new ApiException(502, "L'achat n'est pas encore confirmé par le serveur (statut : " + statut + "). " +
+                                            "Vérifiez votre historique avant de recommencer.");
+            if (statut is "failed" or "failure" or "rejected" or "error" or "cancelled" or "canceled" or "refused")
+                throw new ApiException(409, "Le serveur a refusé l'achat (statut : " + statut + ").");
+            throw new ApiException(502, "Statut d'achat inconnu : « " + statut + " ». " +
+                                        "Vérifiez votre historique avant de recommencer.");
         }
         #endregion
 
@@ -226,7 +273,7 @@ namespace APCommun.Services
                 new JObject { { "durationMinutes", DureeReservationMinutes } }));
 
             Reservation r = ConstruireReservation(t, offre);
-            r.ExpireLe ??= DateTime.Now.AddMinutes(DureeReservationMinutes);
+            r.ExpireLe ??= horloge.Maintenant.AddMinutes(DureeReservationMinutes);
 
             List<Reservation> locales = ChargerReservationsLocales();
             locales.Add(r);
@@ -262,7 +309,7 @@ namespace APCommun.Services
         {
             try
             {
-                JToken? t = Analyser(Preferences.Default.Get(CleReservationsCompte, ""));
+                JToken? t = Analyser(preferences.Get(CleReservationsCompte, ""));
                 return Liste(t).Select(r => new Reservation
                 {
                     Id = Texte(r, "id") ?? "",
@@ -280,7 +327,7 @@ namespace APCommun.Services
         private void SauvegarderReservationsLocales(List<Reservation> liste)
         {
             JArray tableau = new();
-            foreach (Reservation r in liste.Where(r => r.ExpireLe == null || r.ExpireLe > DateTime.Now.AddDays(-1)))
+            foreach (Reservation r in liste.Where(r => r.ExpireLe == null || r.ExpireLe > horloge.Maintenant.AddDays(-1)))
             {
                 tableau.Add(new JObject
                 {
@@ -290,7 +337,8 @@ namespace APCommun.Services
                     { "statut", r.StatutBrut }
                 });
             }
-            Preferences.Default.Set(CleReservationsCompte, tableau.ToString(Formatting.None));
+            try { preferences.Set(CleReservationsCompte, tableau.ToString(Formatting.None)); }
+            catch { /* stockage indisponible : la réservation reste valable côté serveur */ }
         }
         #endregion
 
@@ -303,14 +351,14 @@ namespace APCommun.Services
             date.Date.AddDays(1).AddSeconds(-1).ToUniversalTime().ToString("o");
 
         /// <summary>Achat : copie = null. Vente : copie = exemplaire à vendre.</summary>
-        public Task CreerOrdreAsync(Carte carte, PositionPortefeuille? copie, bool achat, decimal seuil, DateTime expiration) =>
+        public Task CreerOrdreAsync(Carte carte, PositionPortefeuille? copie, bool achat, decimal seuil, DateTime expiration, int quantite = 1) =>
             EnvoyerAsync(HttpMethod.Post, RouteOrdres, new JObject
             {
                 { "type", achat ? TypeOrdreAchat : TypeOrdreVente },
                 { "cardId", carte.Id },
                 { "copyId", achat || copie == null || string.IsNullOrEmpty(copie.Id) ? JValue.CreateNull() : new JValue(copie.Id) },
                 { "threshold", seuil },
-                { "quantity", 1 },
+                { "quantity", quantite },
                 { "expiresAt", Expiration(expiration) }
             });
 
@@ -324,40 +372,59 @@ namespace APCommun.Services
         #endregion
 
         #region Outils
-        private async Task<string?> EnvoyerAsync(HttpMethod methode, string chemin, object? corps = null, bool reessai = true, string? cleIdempotence = null)
+        private async Task<string?> EnvoyerAsync(HttpMethod methode, string chemin, object? corps = null, bool reessai = true,
+                                                  string? cleIdempotence = null, CancellationToken annulation = default)
         {
             if (!await AssurerAuthentificationAsync())
+            {
+                SignalerSessionExpiree();
                 throw new ApiException(401, "Connexion à l'API impossible.");
+            }
+
+            // RM006 / EF035 : toute création (POST) porte une clé d'idempotence, conservée lors du rejeu après 401.
+            if (methode == HttpMethod.Post) cleIdempotence ??= Guid.NewGuid().ToString("N");
+            string? contenu = corps == null ? null : JsonConvert.SerializeObject(corps);
             try
             {
-                using HttpRequestMessage requete = new(methode, new Uri(urlBase, chemin));
-                requete.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jeton);
-                // RM006 / EF035 : toute création (POST) porte une clé d'idempotence, conservée lors du rejeu après 401.
-                if (methode == HttpMethod.Post)
+                // Seules les lectures sont rejouées automatiquement (section 7.1) ; une écriture ne l'est jamais ici.
+                using HttpResponseMessage reponse = await EnvoyerHttpAsync(() =>
                 {
-                    cleIdempotence ??= Guid.NewGuid().ToString("N");
-                    requete.Headers.TryAddWithoutValidation("Idempotency-Key", cleIdempotence);
-                }
-                if (corps != null)
-                    requete.Content = new StringContent(JsonConvert.SerializeObject(corps), Encoding.UTF8, "application/json");
-
-                using HttpResponseMessage reponse = await client.SendAsync(requete);
+                    HttpRequestMessage requete = new(methode, new Uri(urlBase, chemin));
+                    requete.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jeton);
+                    if (cleIdempotence != null)
+                        requete.Headers.TryAddWithoutValidation("Idempotency-Key", cleIdempotence);
+                    if (contenu != null)
+                        requete.Content = new StringContent(contenu, Encoding.UTF8, "application/json");
+                    return requete;
+                }, methode == HttpMethod.Get, annulation);
                 Journal.Requete(methode.Method, chemin, (int)reponse.StatusCode, Journal.Correlation(reponse));
 
-                // Jeton expiré : on se reconnecte une fois, puis on rejoue la requête.
+                // Jeton expiré : on renouvelle la session une fois, puis on rejoue la requête (EF003, REC15).
                 if ((int)reponse.StatusCode == 401 && reessai)
                 {
                     jeton = "";
-                    return await EnvoyerAsync(methode, chemin, corps, false, cleIdempotence);
+                    return await EnvoyerAsync(methode, chemin, corps, false, cleIdempotence, annulation);
                 }
 
-                string texte = await reponse.Content.ReadAsStringAsync();
+                // Toujours 401 après le renouvellement : la session est perdue (pas de boucle, EF003)
+                if ((int)reponse.StatusCode == 401) SignalerSessionExpiree();
+
+                string texte = await reponse.Content.ReadAsStringAsync(annulation);
                 if (!reponse.IsSuccessStatusCode)
-                    throw new ApiException((int)reponse.StatusCode, ExtraireMessage(texte));
+                    throw CreerErreur(reponse, texte);
                 return texte;
             }
-            catch (TaskCanceledException) { throw new ApiException(0, "Le serveur ne répond pas."); }
+            catch (TaskCanceledException) when (!annulation.IsCancellationRequested) { throw new ApiException(0, "Le serveur ne répond pas."); }
             catch (HttpRequestException) { throw new ApiException(0, "Impossible de joindre le serveur."); }
+        }
+
+        public event EventHandler? SessionExpiree;
+
+        // Prévenu seulement si une session était ouverte (profil chargé) : Deconnexion() remet
+        // Profil à null, donc l'événement n'est envoyé qu'une fois et ne tourne pas en boucle.
+        private void SignalerSessionExpiree()
+        {
+            if (Profil != null) SessionExpiree?.Invoke(this, EventArgs.Empty);
         }
 
         private static string? ExtraireMessage(string? json)

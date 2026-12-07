@@ -1,3 +1,4 @@
+using Microsoft.Maui.Networking;
 using APCommun.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -10,17 +11,23 @@ public partial class ParametresVueModele : ObservableObject
     #region Attributs
     private readonly IAuthentificationService authService;
     private readonly ITempsReel tempsReel;
+    private readonly INavigationService navigation;
+    private readonly IDialogueService dialogue;
+    private readonly IConnectivity connectivity;
 
     [ObservableProperty] private string texteTheme = "";
     [ObservableProperty] private bool estOccupe;
     #endregion
 
     // Services fournis par l'injection de dépendances (MauiProgram)
-    public ParametresVueModele(IAuthentificationService authService, ITempsReel tempsReel)
+    public ParametresVueModele(IAuthentificationService authService, ITempsReel tempsReel, INavigationService navigation, IDialogueService dialogue, IConnectivity connectivity)
     {
         this.authService = authService;
         this.tempsReel = tempsReel;
         MettreAJourTexteTheme();
+        this.navigation = navigation;
+        this.dialogue = dialogue;
+        this.connectivity = connectivity;
     }
 
     #region Méthodes
@@ -42,7 +49,7 @@ public partial class ParametresVueModele : ObservableObject
     private async Task SeDeconnecterAsync()
     {
         if (EstOccupe) return;
-        bool confirme = await Shell.Current.DisplayAlertAsync(
+        bool confirme = await dialogue.ConfirmerAsync(
             Textes.Deconnexion_Titre, Textes.Deconnexion_Question,
             Textes.Deconnexion_Oui, Textes.Bouton_Annuler);
         if (!confirme) return;
@@ -53,7 +60,7 @@ public partial class ParametresVueModele : ObservableObject
             await tempsReel.ArreterAsync();
             authService.Deconnexion();
             // Navigation absolue : le bouton retour ne rouvre pas un écran authentifié
-            await Shell.Current.GoToAsync("//Connexion");
+            await navigation.AllerAsync("//Connexion");
         }
         finally { EstOccupe = false; }
     }

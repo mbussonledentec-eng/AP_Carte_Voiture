@@ -21,7 +21,7 @@
 
             <!-- Profil du joueur connecté -->
             <Border Style="{StaticResource Tuile}" Padding="16" Stroke="#7C5CFF"
-                    BindingContext="{x:Static services:Session.Instance}" x:DataType="services:Session">
+                    x:Name="ProfilJoueur" x:DataType="services:Session">
                 <Grid ColumnDefinitions="52,*" ColumnSpacing="12">
                     <Border WidthRequest="52" HeightRequest="52" BackgroundColor="{DynamicResource FondSecondaire}" StrokeThickness="0">
                         <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>

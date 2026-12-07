@@ -42,7 +42,7 @@
             <VerticalStackLayout Spacing="2">
                 <Label Text="Cartes automobiles" FontSize="26" FontAttributes="Bold" TextColor="{DynamicResource TextePrincipal}" />
                 <Label Text="{Binding Resume}" FontSize="13" TextColor="{DynamicResource TexteSecondaire}" />
-                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" FontSize="13" TextColor="#F87171" />
+                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" FontSize="13" TextColor="{DynamicResource TexteAlerte}" />
             </VerticalStackLayout>
 
             <Border Style="{StaticResource Champ}">
@@ -56,7 +56,7 @@
                         TextColor="{DynamicResource TextePrincipal}"
                         BackgroundColor="Transparent"
                         ClearButtonVisibility="WhileEditing"
-                        HeightRequest="46" />
+                        MinimumHeightRequest="46" />
                 </Grid>
             </Border>
 

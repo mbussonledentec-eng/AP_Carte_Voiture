@@ -46,9 +46,17 @@
                         <Label Text="{Binding InfoEdition}" TextColor="{DynamicResource Accent}" FontSize="13" IsVisible="{Binding EnEdition}" />
                         <Border Style="{StaticResource Champ}">
                             <Entry SemanticProperties.Description="Seuil de déclenchement" Text="{Binding SeuilTexte}" Placeholder="Seuil de déclenchement" PlaceholderColor="{DynamicResource TexteDiscret}"
-                                   Keyboard="Numeric" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" HeightRequest="46" />
+                                   Keyboard="Numeric" TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" MinimumHeightRequest="46" />
                         </Border>
                         <Label Text="{Binding AideSeuil}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
+
+                        <!-- EF040 : quantité (ordre d'achat uniquement) -->
+                        <Label Text="Quantité" Style="{StaticResource TuileTitre}" IsVisible="{Binding AfficherChoixAchat}" />
+                        <Border Style="{StaticResource Champ}" IsVisible="{Binding AfficherChoixAchat}">
+                            <Entry SemanticProperties.Description="Quantité à acheter" Text="{Binding QuantiteTexte}" Placeholder="1"
+                                   PlaceholderColor="{DynamicResource TexteDiscret}" MaxLength="2" Keyboard="Numeric"
+                                   TextColor="{DynamicResource TextePrincipal}" BackgroundColor="Transparent" MinimumHeightRequest="46" />
+                        </Border>
 
                         <Label Text="Date d'expiration" Style="{StaticResource TuileTitre}" />
                         <Border Style="{StaticResource Champ}">
@@ -80,8 +88,8 @@
                                     <Label Text="{Binding ExpirationAffichee}" TextColor="{DynamicResource TexteSecondaire}" FontSize="12" />
                                     <Label Text="{Binding StatutLibelle, StringFormat='Statut : {0}'}" TextColor="{Binding CouleurStatut}" FontSize="12" FontAttributes="Bold" />
                                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8" IsVisible="{Binding EstActif}">
-                                        <Button Text="Modifier" Style="{StaticResource BoutonSecondaire}" HeightRequest="38" Clicked="OnModifier" />
-                                        <Button Grid.Column="1" Text="Annuler l'ordre" Style="{StaticResource BoutonSecondaire}" TextColor="#F87171" HeightRequest="38" Clicked="OnAnnuler" />
+                                        <Button Text="Modifier" Style="{StaticResource BoutonSecondaire}" MinimumHeightRequest="44" Clicked="OnModifier" />
+                                        <Button Grid.Column="1" Text="Annuler l'ordre" Style="{StaticResource BoutonSecondaire}" TextColor="#F87171" MinimumHeightRequest="44" Clicked="OnAnnuler" />
                                     </Grid>
                                 </VerticalStackLayout>
                             </Border>

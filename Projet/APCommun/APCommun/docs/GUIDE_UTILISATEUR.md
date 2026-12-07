@@ -30,12 +30,19 @@ Deux bandeaux peuvent apparaître :
 4. Le cours de chaque carte se met à jour en direct, avec sa variation (▲ hausse, ▼ baisse).
 5. Toucher une carte ouvre sa **fiche**.
 
+## Hors ligne
+
+Si le réseau est coupé, le Marché affiche la dernière liste enregistrée sur l'appareil avec un message
+« Hors ligne ». Les cours peuvent être périmés. Tirez la liste vers le bas pour recharger quand le réseau revient.
+
 ## Fiche d'une carte
 
 - Image, marque, modèle, variante, année, rareté et nombre d'exemplaires en circulation.
 - Cours actuel, variation et heure de dernière mise à jour.
 - Indicateur **● En direct**, ou **⚠ Cours périmé** si la connexion est perdue.
 - Graphique de l'historique du cours et liste des offres disponibles.
+
+Sous la courbe de cours, le sélecteur **Période** (1 heure, 24 heures, 7 jours, 30 jours, tout l'historique) change la durée affichée ; les dates, le nombre de points, l'unité et les prix mini et maxi sont écrits sous le graphique.
 
 ## Acheter ou réserver
 
@@ -62,6 +69,8 @@ En cas de problème (solde insuffisant, offre expirée, offre déjà vendue), un
 4. Le serveur surveille le cours, même application fermée. Une alerte apparaît quand l'ordre est exécuté.
 5. Un ordre actif peut être modifié ou annulé. Son état est affiché : actif, en cours d'exécution,
    exécuté, annulé, expiré ou rejeté.
+
+Pour un **ordre d'achat**, indiquez aussi la **quantité** (de 1 à 99). Une vente porte sur un seul exemplaire.
 
 ## Garage (portefeuille)
 

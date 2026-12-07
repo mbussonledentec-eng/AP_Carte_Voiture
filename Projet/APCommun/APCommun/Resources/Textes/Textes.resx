@@ -23,6 +23,7 @@
   <data name="Erreur_OffreIndisponible" xml:space="preserve"><value>Offre indisponible</value></data>
   <data name="Erreur_ConnexionImpossible" xml:space="preserve"><value>Connexion impossible</value></data>
   <data name="Erreur_SessionExpiree" xml:space="preserve"><value>Session expirée</value></data>
+  <data name="Message_Reconnexion" xml:space="preserve"><value>Votre session n'a pas pu être renouvelée. Reconnectez-vous pour continuer.</value></data>
   <data name="Erreur_NonAutorise" xml:space="preserve"><value>Action non autorisée</value></data>
   <data name="Erreur_Introuvable" xml:space="preserve"><value>Élément introuvable</value></data>
   <data name="Erreur_DemandeInvalide" xml:space="preserve"><value>Demande invalide</value></data>
@@ -44,6 +45,8 @@
   <data name="Achat_CoursPerime" xml:space="preserve"><value>⚠ Le cours de cette carte n'est plus à jour. Le prix de l'offre est revérifié avant l'achat.</value></data>
   <data name="Achat_OffreDisparue" xml:space="preserve"><value>Cette offre n'est plus disponible : elle a été vendue, réservée ou retirée.</value></data>
   <data name="Achat_PrixChange" xml:space="preserve"><value>Le prix de l'offre a changé : {0} → {1}. Vérifiez puis confirmez à nouveau.</value></data>
+  <data name="Catalogue_HorsLigneCache" xml:space="preserve"><value>⚠ Hors ligne : ces cartes sont les dernières enregistrées sur l'appareil, leurs cours peuvent être périmés.</value></data>
+  <data name="Catalogue_Reprise" xml:space="preserve"><value>Chargement interrompu : tirez la liste vers le bas pour reprendre là où il s'est arrêté.</value></data>
   <data name="Cours_EnDirect" xml:space="preserve"><value>● En direct (temps réel)</value></data>
   <data name="Cours_Secours" xml:space="preserve"><value>● À jour · temps réel indisponible, vérification toutes les {0} s</value></data>
   <data name="Cours_MisAJour" xml:space="preserve"><value>Mis à jour le {0}</value></data>
@@ -60,4 +63,19 @@
   <data name="Deconnexion_Question" xml:space="preserve"><value>Voulez-vous vous déconnecter ? Les données privées de ce compte seront effacées de l'appareil.</value></data>
   <data name="Deconnexion_Oui" xml:space="preserve"><value>Se déconnecter</value></data>
   <data name="Bouton_Annuler" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Bouton_Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Periode_1h" xml:space="preserve"><value>1 heure</value></data>
+  <data name="Periode_24h" xml:space="preserve"><value>24 heures</value></data>
+  <data name="Periode_7j" xml:space="preserve"><value>7 jours</value></data>
+  <data name="Periode_30j" xml:space="preserve"><value>30 jours</value></data>
+  <data name="Periode_Tout" xml:space="preserve"><value>Tout l'historique</value></data>
+  <data name="Graphique_Periode" xml:space="preserve"><value>Période</value></data>
+  <data name="Graphique_Indisponible" xml:space="preserve"><value>Historique du cours indisponible pour cette carte.</value></data>
+  <data name="Graphique_PasAssezDePoints" xml:space="preserve"><value>Pas assez de points sur cette période : choisissez une période plus longue.</value></data>
+  <data name="Graphique_Bornes" xml:space="preserve"><value>Du {0} au {1} · {2} points · prix en {3}</value></data>
+  <data name="Bouton_Confirmer" xml:space="preserve"><value>Confirmer</value></data>
+  <data name="Confirmation_Titre" xml:space="preserve"><value>Confirmation</value></data>
+  <data name="Vente_RecapPublication" xml:space="preserve"><value>Mettre « {0} » en vente au prix de {1} ? L'offre sera visible par tous les joueurs.</value></data>
+  <data name="Vente_RecapModification" xml:space="preserve"><value>Modifier l'offre « {0} » : nouveau prix {1} ?</value></data>
+  <data name="Ordre_RecapAnnulation" xml:space="preserve"><value>Annuler l'ordre « {0} » sur {1} ? ({2})</value></data>
 </root>

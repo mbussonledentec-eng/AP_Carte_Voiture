@@ -35,12 +35,14 @@
         <Setter Property="LineBreakMode" Value="TailTruncation" />
     </Style>
     <Style x:Key="Section" TargetType="Label">
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
         <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="Margin" Value="0,10,0,0" />
     </Style>
     <Style x:Key="Titre" TargetType="Label">
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
         <Setter Property="TextColor" Value="{DynamicResource TextePrincipal}" />
         <Setter Property="FontSize" Value="26" />
         <Setter Property="FontAttributes" Value="Bold" />
@@ -51,7 +53,7 @@
         <Setter Property="TextColor" Value="White" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="HeightRequest" Value="48" />
+        <Setter Property="MinimumHeightRequest" Value="48" />
     </Style>
     <Style x:Key="BoutonSecondaire" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{DynamicResource FondSecondaire}" />
@@ -59,13 +61,13 @@
         <Setter Property="BorderColor" Value="{DynamicResource Bordure}" />
         <Setter Property="BorderWidth" Value="1" />
         <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
     <Style x:Key="BoutonDanger" TargetType="Button">
         <Setter Property="BackgroundColor" Value="#EF4444" />
         <Setter Property="TextColor" Value="White" />
         <Setter Property="FontAttributes" Value="Bold" />
         <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="MinimumHeightRequest" Value="44" />
     </Style>
 </ResourceDictionary>

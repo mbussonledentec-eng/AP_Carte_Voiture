@@ -5,14 +5,14 @@ namespace APCommun.Services
 {
     /// <summary>
     /// Joueur connecté : nom et solde, affichés en haut à droite de chaque page (BarreTitre).
-    /// Une seule instance pour toute l'application : le code la reçoit par l'injection de
-    /// dépendances (ISession) ; le XAML la lit avec {x:Static services:Session.Instance},
-    /// car une vue XAML n'a pas de constructeur injecté. C'est le même objet.
+    /// Une seule instance pour toute l'application, créée par l'injection de dépendances.
+    /// Le code la reçoit par son constructeur (ISession) ; les composants XAML la récupèrent
+    /// auprès du conteneur (voir Vues/LiaisonSession.cs). Aucune instance statique.
     /// </summary>
     public partial class Session : ObservableObject, ISession
     {
         #region Attributs
-        private static Session instance = new Session();
+        private readonly IHorloge horloge;
         private DateTime derniereMiseAJour = DateTime.MinValue;
 
         [ObservableProperty]
@@ -36,12 +36,10 @@ namespace APCommun.Services
         #endregion
 
         #region Constructeurs
-        private Session() { }
+        public Session(IHorloge horloge) { this.horloge = horloge; }
         #endregion
 
         #region Propriétés
-        public static Session Instance => instance;
-
         public bool AEtatConnexion => !string.IsNullOrEmpty(EtatConnexionTexte);
         public bool AAlerte => !string.IsNullOrEmpty(Alerte);
 
@@ -55,11 +53,11 @@ namespace APCommun.Services
             Solde = moi.Solde;
             NomAffiche = moi.DisplayName ?? moi.Username ?? "";
             Identifiant = moi.Username ?? "";
-            derniereMiseAJour = DateTime.Now;
+            derniereMiseAJour = horloge.Maintenant;
         }
 
         /// <summary>Vrai si le solde n'a pas été relu depuis <paramref name="delai"/> (la lecture est faite par IAuthentificationService).</summary>
-        public bool ActualisationDue(TimeSpan delai) => DateTime.Now - derniereMiseAJour >= delai;
+        public bool ActualisationDue(TimeSpan delai) => horloge.Maintenant - derniereMiseAJour >= delai;
 
         /// <summary>
         /// Met à jour le bandeau d'état. Texte + symbole, pas seulement une couleur (UX003).

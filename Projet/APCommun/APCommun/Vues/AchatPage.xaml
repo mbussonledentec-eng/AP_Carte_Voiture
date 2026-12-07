@@ -45,7 +45,7 @@
                                     </VerticalStackLayout>
                                     <VerticalStackLayout Grid.Column="1" Spacing="6" HorizontalOptions="End">
                                         <Label Text="{Binding PrixAffiche}" TextColor="{DynamicResource Accent}" FontAttributes="Bold" FontSize="20" HorizontalOptions="End" />
-                                        <Button Text="Choisir" Style="{StaticResource BoutonPrimaire}" HeightRequest="38" Padding="22,0" Clicked="OnChoisirOffre" />
+                                        <Button Text="Choisir" Style="{StaticResource BoutonPrimaire}" MinimumHeightRequest="44" Padding="22,0" Clicked="OnChoisirOffre" />
                                     </VerticalStackLayout>
                                 </Grid>
                             </Border>

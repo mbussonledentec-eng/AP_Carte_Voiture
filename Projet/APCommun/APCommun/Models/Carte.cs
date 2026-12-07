@@ -103,7 +103,7 @@ namespace APCommun.Models
         /// <summary>EF023 : le cours affiché date de plus de 60 s (aucune valeur récente du serveur).</summary>
         [JsonIgnore]
         public bool EstPerime =>
-            Cours?.Horodatage is DateTimeOffset h && DateTimeOffset.UtcNow - h > ConfigurationApi.DelaiPeremption;
+            Cours?.Horodatage is DateTimeOffset h && APCommun.Services.Horloge.MaintenantUtc - h > ConfigurationApi.DelaiPeremption;
 
         /// <summary>Appelée régulièrement par la liste : l'âge du cours change même sans nouvel événement.</summary>
         public void ReevaluerFraicheur() => OnPropertyChanged(nameof(EstPerime));

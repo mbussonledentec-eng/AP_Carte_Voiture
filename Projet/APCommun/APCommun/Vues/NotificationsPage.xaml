@@ -15,7 +15,7 @@
             <VerticalStackLayout Padding="16,4,16,30" Spacing="12" MaximumWidthRequest="720">
                 <Label Text="Notifications" Style="{StaticResource Titre}" />
                 <Label Text="Ordres exécutés, achats, ventes, cadeaux reçus et réservations expirées." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" />
-                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="{DynamicResource TexteAlerte}" FontSize="13" />
 
                 <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Notifications}">
                     <BindableLayout.ItemTemplate>
@@ -27,7 +27,7 @@
                                         <Label Grid.Column="1" Text="{Binding EtatLibelle}" TextColor="{DynamicResource Accent}" FontSize="11" FontAttributes="Bold" />
                                     </Grid>
                                     <Label Text="{Binding Message}" TextColor="{DynamicResource TextePrincipal}" FontSize="14" />
-                                    <Button Text="Marquer comme lue" Style="{StaticResource BoutonSecondaire}" HeightRequest="36"
+                                    <Button Text="Marquer comme lue" Style="{StaticResource BoutonSecondaire}" MinimumHeightRequest="44"
                                             IsVisible="{Binding NonLue}" Clicked="OnMarquerLue" />
                                 </VerticalStackLayout>
                             </Border>

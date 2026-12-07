@@ -19,29 +19,11 @@
             <ControlTemplate x:Key="PageAvecBarre">
                 <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="0">
 
-                    <Border Grid.Row="0" x:DataType="services:Session"
-                            BindingContext="{x:Static services:Session.Instance}"
-                            IsVisible="{Binding AEtatConnexion}"
-                            BackgroundColor="{DynamicResource FondAlerte}" StrokeThickness="0" Padding="12,6"
-                            SemanticProperties.Description="{Binding EtatConnexionTexte}">
-                        <Label Text="{Binding EtatConnexionTexte}" TextColor="{DynamicResource TexteAlerte}"
-                               FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-                    </Border>
+                    <vues:BandeauEtat Grid.Row="0" />
 
                     <ContentPresenter Grid.Row="1" />
 
-                    <Border Grid.Row="2" x:DataType="services:Session"
-                            BindingContext="{x:Static services:Session.Instance}"
-                            IsVisible="{Binding AAlerte}"
-                            BackgroundColor="{DynamicResource FondSecondaire}" Stroke="#7C5CFF" StrokeThickness="1"
-                            Margin="12,0,12,6" Padding="12,8"
-                            SemanticProperties.Description="{Binding Alerte}">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="12" />
-                        </Border.StrokeShape>
-                        <Label Text="{Binding Alerte}" TextColor="{DynamicResource TextePrincipal}" FontSize="13"
-                               HorizontalTextAlignment="Center" />
-                    </Border>
+                    <vues:BandeauAlerte Grid.Row="2" />
 
                     <vues:BarreNavigation Grid.Row="3" />
                 </Grid>

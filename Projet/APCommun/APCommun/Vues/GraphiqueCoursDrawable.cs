@@ -12,11 +12,14 @@ public class GraphiqueCoursDrawable : IDrawable
 
     public IReadOnlyList<PointCours> Points { get; set; } = Array.Empty<PointCours>();
 
+    /// <summary>Unité des prix (devise ou unité virtuelle), écrite au-dessus de l'axe (EF022).</summary>
+    public string Unite { get; set; } = "";
+
     public void Draw(ICanvas canvas, RectF zone)
     {
         if (Points.Count < 2) return;
 
-        const float gauche = 56, droite = 14, haut = 14, bas = 28;
+        const float gauche = 56, droite = 14, haut = 24, bas = 28;
         float l = zone.Width - gauche - droite;
         float h = zone.Height - haut - bas;
         if (l <= 0 || h <= 0) return;
@@ -39,6 +42,8 @@ public class GraphiqueCoursDrawable : IDrawable
         // Grille + repères de prix
         canvas.FontSize = 10;
         canvas.FontColor = Texte;
+        if (Unite.Length > 0)
+            canvas.DrawString(Unite, 0, 0, gauche - 8, 14, HorizontalAlignment.Right, VerticalAlignment.Top);
         canvas.StrokeSize = 1;
         canvas.StrokeColor = Grille;
         for (int k = 0; k < 4; k++)

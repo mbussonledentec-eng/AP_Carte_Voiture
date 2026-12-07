@@ -18,15 +18,21 @@ namespace APCommun.VueModels
         private readonly ITransactionService transactionService;
         private readonly IOrdreService ordreService;
         private readonly ITempsReel tempsReel;
+        private readonly IHorloge horloge;
+        private readonly IDialogueService dialogue;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public OrdresViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService, IOrdreService ordreService, ITempsReel tempsReel)
+        public OrdresViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService,
+                               IOrdreService ordreService, ITempsReel tempsReel, IHorloge horloge, IDialogueService dialogue)
         {
+            this.dialogue = dialogue;
             this.authService = authService;
             this.catalogueService = catalogueService;
             this.transactionService = transactionService;
             this.ordreService = ordreService;
             this.tempsReel = tempsReel;
+            this.horloge = horloge;
+            DateExpiration = horloge.Aujourdhui.AddDays(7);
         }
         private OrdreAuto? ordreEnEdition;
 
@@ -44,7 +50,8 @@ namespace APCommun.VueModels
         [ObservableProperty] private PositionPortefeuille? exemplaireChoisi;
         [ObservableProperty] private string infoEdition = "";
         [ObservableProperty] private string seuilTexte = "";
-        [ObservableProperty] private DateTime dateExpiration = DateTime.Today.AddDays(7);
+        [ObservableProperty] private string quantiteTexte = "1";   // EF040 : nombre de cartes visées par un ordre d'achat
+        [ObservableProperty] private DateTime dateExpiration;   // initialisée dans le constructeur (horloge injectée)
 
         [ObservableProperty] private string aideSeuil = "L'ordre achète automatiquement quand le cours passe sous le seuil.";
         [ObservableProperty] private string titreFormulaire = "Nouvel ordre automatique";
@@ -124,10 +131,16 @@ namespace APCommun.VueModels
             if (EstOccupe) return;
             if (!Affichage.TryPrix(SeuilTexte, out decimal seuil))
             { Erreur(new Exception("Saisissez un seuil de déclenchement supérieur à 0.")); return; }
-            if (DateExpiration.Date < DateTime.Today)
+            if (DateExpiration.Date < horloge.Aujourdhui)
             { Erreur(new Exception("La date d'expiration doit être aujourd'hui ou plus tard.")); return; }
 
             bool achat = TypeChoisi != Vente;
+
+            // EF040 : la quantité d'un ordre d'achat est un entier de 1 à 99 (une vente porte sur un seul exemplaire).
+            int quantite = 1;
+            if (achat && !EnEdition && (!int.TryParse(QuantiteTexte?.Trim(), out quantite) || quantite < 1 || quantite > 99))
+            { Erreur(new Exception("La quantité doit être un nombre entier entre 1 et 99.")); return; }
+
             if (!EnEdition)
             {
                 if (achat && CarteChoisie == null) { Erreur(new Exception("Choisissez la carte à acheter.")); return; }
@@ -144,7 +157,7 @@ namespace APCommun.VueModels
                 else
                 {
                     Carte carte = achat ? CarteChoisie! : ExemplaireChoisi!.Carte;
-                    await ordreService.CreerOrdreAsync(carte, achat ? null : ExemplaireChoisi, achat, seuil, DateExpiration);
+                    await ordreService.CreerOrdreAsync(carte, achat ? null : ExemplaireChoisi, achat, seuil, DateExpiration, quantite);
                     Info("Ordre créé.");
                 }
                 ReinitialiserFormulaire();
@@ -160,10 +173,11 @@ namespace APCommun.VueModels
             ordreEnEdition = null;
             EnEdition = false;
             SeuilTexte = "";
+            QuantiteTexte = "1";
             CarteChoisie = null;
             ExemplaireChoisi = null;
             InfoEdition = "";
-            DateExpiration = DateTime.Today.AddDays(7);
+            DateExpiration = horloge.Aujourdhui.AddDays(7);
             TitreFormulaire = "Nouvel ordre automatique";
             BoutonTexte = "Créer l'ordre";
         }
@@ -178,7 +192,7 @@ namespace APCommun.VueModels
             TypeChoisi = ordre.EstAchat ? Achat : Vente;
             InfoEdition = $"{ordre.TypeLibelle} · {ordre.NomCarte} (seuil et expiration modifiables)";
             SeuilTexte = ordre.Seuil.ToString("0.##", Affichage.Fr);
-            DateExpiration = ordre.ExpireLe?.Date >= DateTime.Today ? ordre.ExpireLe.Value.Date : DateTime.Today.AddDays(7);
+            DateExpiration = ordre.ExpireLe?.Date >= horloge.Aujourdhui ? ordre.ExpireLe.Value.Date : horloge.Aujourdhui.AddDays(7);
             TitreFormulaire = "Modifier l'ordre";
             BoutonTexte = "Enregistrer les modifications";
             Message = "";
@@ -210,6 +224,11 @@ namespace APCommun.VueModels
 
         public async Task AnnulerOrdreAsync(OrdreAuto ordre)
         {
+            // UX006 : récapitulatif avant d'annuler un ordre
+            if (!await dialogue.ConfirmerAsync(Textes.Confirmation_Titre,
+                    string.Format(Textes.Ordre_RecapAnnulation, ordre.TypeLibelle, ordre.NomCarte, ordre.Condition),
+                    Textes.Bouton_Confirmer, Textes.Bouton_Annuler))
+                return;
             try
             {
                 EstOccupe = true;

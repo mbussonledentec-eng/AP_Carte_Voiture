@@ -1,0 +1,297 @@
+<mxfile host="65bd71144e">
+    <diagram name="1 - Connexion et session" id="seq-01_connexion_session">
+        <mxGraphModel dx="1158" dy="841" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="2833" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=16;fontStyle=1;" value="Diagramme 1 — Connexion et restauration de session" vertex="1">
+                    <mxGeometry height="30" width="900" x="60" y="15" as="geometry" />
+                </mxCell>
+                <mxCell id="l_U" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fontStyle=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;" value="Utilisateur" vertex="1">
+                    <mxGeometry height="2573.0" width="120" x="60" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="l_LP" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fontStyle=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="ConnexionPage" vertex="1">
+                    <mxGeometry height="2573.0" width="120" x="250" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="l_VM" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fontStyle=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;" value="ConnexionVueModel" vertex="1">
+                    <mxGeometry height="2573.0" width="120" x="440" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="l_AS" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fontStyle=1;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;" value="ServiceApi&lt;br&gt;(authentification)" vertex="1">
+                    <mxGeometry height="2573.0" width="120" x="630" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="l_SS" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fontStyle=1;fontSize=11;fillColor=#e1d5e7;strokeColor=#9673a6;" value="SecureStorage" vertex="1">
+                    <mxGeometry height="2573.0" width="120" x="820" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="l_API" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;size=40;fontStyle=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;" value="API REST" vertex="1">
+                    <mxGeometry height="2573.0" width="120" x="1010" y="70" as="geometry" />
+                </mxCell>
+                <mxCell id="c28" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=22;fillColor=none;strokeColor=#666666;fontStyle=1;fontSize=11;swimlaneFillColor=none;" value="alt" vertex="1">
+                    <mxGeometry height="352" width="1102" x="44" y="473" as="geometry" />
+                </mxCell>
+                <mxCell id="c29" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=22;fillColor=none;strokeColor=#666666;fontStyle=1;fontSize=11;swimlaneFillColor=none;" value="opt" vertex="1">
+                    <mxGeometry height="680" width="1130" x="30" y="167" as="geometry" />
+                </mxCell>
+                <mxCell id="c49" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=22;fillColor=none;strokeColor=#666666;fontStyle=1;fontSize=11;swimlaneFillColor=none;" value="alt" vertex="1">
+                    <mxGeometry height="512" width="1130" x="30" y="1081" as="geometry" />
+                </mxCell>
+                <mxCell id="c59" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=22;fillColor=none;strokeColor=#666666;fontStyle=1;fontSize=11;swimlaneFillColor=none;" value="opt" vertex="1">
+                    <mxGeometry height="374" width="1130" x="30" y="1621" as="geometry" />
+                </mxCell>
+                <mxCell id="c11" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" value="[Session déjà existante]" vertex="1">
+                    <mxGeometry height="22" width="330" x="88" y="167" as="geometry" />
+                </mxCell>
+                <mxCell id="c18" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;labelBackgroundColor=#ffffff;" value="GET /auth/me (Bearer)&lt;br&gt;valide le jeton" vertex="1">
+                    <mxGeometry height="26" width="220" x="740" y="414" as="geometry" />
+                </mxCell>
+                <mxCell id="c19" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" value="[Token valide]" vertex="1">
+                    <mxGeometry height="22" width="330" x="102" y="473" as="geometry" />
+                </mxCell>
+                <mxCell id="c24" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" value="[Token absent ou expiré]" vertex="1">
+                    <mxGeometry height="22" width="330" x="52" y="654" as="geometry" />
+                </mxCell>
+                <mxCell id="c35" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;labelBackgroundColor=#ffffff;" value="Valider les identifiants" vertex="1">
+                    <mxGeometry height="26" width="220" x="1120" y="1022" as="geometry" />
+                </mxCell>
+                <mxCell id="c36" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" value="[Authentification réussie]" vertex="1">
+                    <mxGeometry height="22" width="330" x="88" y="1081" as="geometry" />
+                </mxCell>
+                <mxCell id="c44" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" value="[Identifiants invalides]" vertex="1">
+                    <mxGeometry height="22" width="330" x="38" y="1382" as="geometry" />
+                </mxCell>
+                <mxCell id="c50" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" value="[Déconnexion]" vertex="1">
+                    <mxGeometry height="22" width="330" x="88" y="1621" as="geometry" />
+                </mxCell>
+                <mxCell id="c12" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="Ouvrir l'application">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="215" as="sourcePoint" />
+                        <mxPoint x="310" y="215" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c13" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="OnAppearing → RestaurerSessionAsync()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="255" as="sourcePoint" />
+                        <mxPoint x="500" y="255" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c14" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="RestaurerSessionAsync()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="295" as="sourcePoint" />
+                        <mxPoint x="690" y="295" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c15" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="GetAsync(&quot;auth.access&quot;)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="335" as="sourcePoint" />
+                        <mxPoint x="880" y="335" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c16" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="token JWT">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="880" y="375" as="sourcePoint" />
+                        <mxPoint x="690" y="375" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c17" edge="1" parent="1" style="html=1;endArrow=block;endFill=1;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="735" y="415" />
+                            <mxPoint x="735" y="439" />
+                        </Array>
+                        <mxPoint x="690" y="415" as="sourcePoint" />
+                        <mxPoint x="690" y="439" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c20" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Session valide">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="521" as="sourcePoint" />
+                        <mxPoint x="500" y="521" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c21" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="DemarrerAsync() (temps réel)&lt;br&gt;GoToAsync(&quot;//CartePage&quot;)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="561" as="sourcePoint" />
+                        <mxPoint x="310" y="561" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c22" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Afficher le Marché (CartePage)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="601" as="sourcePoint" />
+                        <mxPoint x="120" y="601" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c23" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="44" y="651" as="sourcePoint" />
+                        <mxPoint x="1146" y="651" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c25" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Session invalide">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="699" as="sourcePoint" />
+                        <mxPoint x="500" y="699" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c26" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Rester sur ConnexionPage">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="739" as="sourcePoint" />
+                        <mxPoint x="310" y="739" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c27" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Afficher le formulaire">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="779" as="sourcePoint" />
+                        <mxPoint x="120" y="779" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c30" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="Saisir identifiants">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="863" as="sourcePoint" />
+                        <mxPoint x="310" y="863" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c31" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="SeConnecterCommand.Execute()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="903" as="sourcePoint" />
+                        <mxPoint x="500" y="903" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c32" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="SeConnecterAsync(identifiant, motDePasse)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="943" as="sourcePoint" />
+                        <mxPoint x="690" y="943" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c33" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="POST /auth/login">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="983" as="sourcePoint" />
+                        <mxPoint x="1070" y="983" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c34" edge="1" parent="1" style="html=1;endArrow=block;endFill=1;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1115" y="1023" />
+                            <mxPoint x="1115" y="1047" />
+                        </Array>
+                        <mxPoint x="1070" y="1023" as="sourcePoint" />
+                        <mxPoint x="1070" y="1047" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c37" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="200 OK + JWT">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1070" y="1129" as="sourcePoint" />
+                        <mxPoint x="690" y="1129" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c38" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="SetAsync(&quot;auth.access&quot; et &quot;auth.refresh&quot;)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="1169" as="sourcePoint" />
+                        <mxPoint x="880" y="1169" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c39" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="OK">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="880" y="1209" as="sourcePoint" />
+                        <mxPoint x="690" y="1209" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c40" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Succès">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="1249" as="sourcePoint" />
+                        <mxPoint x="500" y="1249" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c41" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="DemarrerAsync() + GoToAsync(&quot;//CartePage&quot;)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="1289" as="sourcePoint" />
+                        <mxPoint x="310" y="1289" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c42" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Afficher le Marché (CartePage)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="1329" as="sourcePoint" />
+                        <mxPoint x="120" y="1329" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c43" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" value="">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="30" y="1379" as="sourcePoint" />
+                        <mxPoint x="1160" y="1379" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c45" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="401 Unauthorized">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="1070" y="1427" as="sourcePoint" />
+                        <mxPoint x="690" y="1427" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c46" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Échec d'authentification">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="1467" as="sourcePoint" />
+                        <mxPoint x="500" y="1467" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c47" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Message « Identifiant ou mot de passe incorrect. »">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="1507" as="sourcePoint" />
+                        <mxPoint x="310" y="1507" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c48" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Afficher le message d'erreur">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="1547" as="sourcePoint" />
+                        <mxPoint x="120" y="1547" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c51" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="Se déconnecter">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="120" y="1669" as="sourcePoint" />
+                        <mxPoint x="310" y="1669" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c52" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="SeDeconnecterCommand (confirmation UX006)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="1709" as="sourcePoint" />
+                        <mxPoint x="500" y="1709" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c53" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="ArreterAsync() puis Deconnexion()">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="1749" as="sourcePoint" />
+                        <mxPoint x="690" y="1749" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c54" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" value="Remove(&quot;auth.access&quot; et &quot;auth.refresh&quot;)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="1789" as="sourcePoint" />
+                        <mxPoint x="880" y="1789" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c55" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="OK">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="880" y="1829" as="sourcePoint" />
+                        <mxPoint x="690" y="1829" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c56" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Déconnecté">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="690" y="1869" as="sourcePoint" />
+                        <mxPoint x="500" y="1869" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c57" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="GoToAsync(&quot;//Connexion&quot;) (pas de retour arrière)">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="500" y="1909" as="sourcePoint" />
+                        <mxPoint x="310" y="1909" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="c58" edge="1" parent="1" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" value="Afficher ConnexionPage">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="310" y="1949" as="sourcePoint" />
+                        <mxPoint x="120" y="1949" as="targetPoint" />
+                    </mxGeometry>
+                </mxCell>
+            <mxCell id="add0_g0" value="[Renouvellement réussi] — une seule tentative, sans boucle" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="88" y="2035.0" width="520" height="22" as="geometry" /></mxCell><mxCell id="add0_m1" value="POST /auth/refresh (jeton de renouvellement)" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="690.0" y="2089.0" as="sourcePoint" /><mxPoint x="1070.0" y="2089.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m2" value="200 OK + nouveaux jetons" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1070.0" y="2133.0" as="sourcePoint" /><mxPoint x="690.0" y="2133.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m3" value="SetAsync(&quot;auth.access&quot; et &quot;auth.refresh&quot;)" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="690.0" y="2177.0" as="sourcePoint" /><mxPoint x="880.0" y="2177.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m4" value="OK" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="880.0" y="2221.0" as="sourcePoint" /><mxPoint x="690.0" y="2221.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m5" value="Rejouer la requête (même Idempotency-Key si POST)" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="690.0" y="2265.0" as="sourcePoint" /><mxPoint x="1070.0" y="2265.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m6" value="Réponse de la requête" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1070.0" y="2309.0" as="sourcePoint" /><mxPoint x="690.0" y="2309.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_g1" value="[Renouvellement refusé] — EF003 : pas de boucle, pas de perte silencieuse" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="88" y="2343.0" width="520" height="22" as="geometry" /></mxCell><mxCell id="add0_m7" value="POST /auth/refresh" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="690.0" y="2395.0" as="sourcePoint" /><mxPoint x="1070.0" y="2395.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m8" value="401 Unauthorized" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1070.0" y="2439.0" as="sourcePoint" /><mxPoint x="690.0" y="2439.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m9" value="Remove(&quot;auth.access&quot; et &quot;auth.refresh&quot;) (Deconnexion)" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="690.0" y="2483.0" as="sourcePoint" /><mxPoint x="880.0" y="2483.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m10" value="SessionExpiree (événement) → App" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;dashed=1;endArrow=open;endFill=0;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="690.0" y="2527.0" as="sourcePoint" /><mxPoint x="500.0" y="2527.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_m11" value="GoToAsync(&quot;//Connexion&quot;) + alerte « Session expirée »" style="html=1;verticalAlign=bottom;fontSize=11;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="500.0" y="2571.0" as="sourcePoint" /><mxPoint x="310.0" y="2571.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="add0_frame" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=22;fillColor=none;strokeColor=#666666;fontStyle=1;fontSize=11;swimlaneFillColor=none;" vertex="1" parent="1"><mxGeometry x="30" y="2035.0" width="1120.0" height="568.0" as="geometry" /></mxCell><mxCell id="add0_sep0" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#666666;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="30" y="2339.0" as="sourcePoint" /><mxPoint x="1150.0" y="2339.0" as="targetPoint" /></mxGeometry></mxCell><mxCell id="legende_bloc" value="&lt;b&gt;Titre :&lt;/b&gt; Diagramme de séquence — Connexion et restauration de session &amp;nbsp;|&amp;nbsp; &lt;b&gt;Version du projet :&lt;/b&gt; 1.2 (version remise) &amp;nbsp;|&amp;nbsp; &lt;b&gt;Exigences :&lt;/b&gt; EF001 à EF004, RM011, REC01, REC15&lt;br&gt;&lt;b&gt;Légende :&lt;/b&gt; flèche pleine = message ; flèche pointillée = réponse ; alt = alternative ; opt = optionnel ; loop = boucle. « ServiceApi » implémente IAuthentificationService, ICatalogueService, ITransactionService, IOrdreService et IActiviteService.&lt;br&gt;&lt;b&gt;Note :&lt;/b&gt; la déconnexion est déclenchée depuis ParametresPage / ParametresVueModele ; le renouvellement (alt du bas) est ajouté pour couvrir EF003 et REC15." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;fontSize=11;strokeColor=#666666;fillColor=#f5f5f5;spacing=6;" vertex="1" parent="1"><mxGeometry x="30" y="2663.0" width="1100" height="100" as="geometry" /></mxCell></root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -21,7 +21,7 @@
         <ScrollView>
             <VerticalStackLayout Padding="16,8,16,30" Spacing="12" MaximumWidthRequest="720">
 
-                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="{DynamicResource TexteAlerte}" FontSize="13" />
 
                 <!-- ───── Résumé du portefeuille ───── -->
                 <Border Style="{StaticResource Tuile}" Padding="18" Stroke="#7C5CFF">
@@ -95,7 +95,7 @@
                                         <!-- EF054 : historique des opérations de cette carte -->
                                         <Button Text="🧾 Historique" Clicked="OnHistoriqueCarte"
                                                 Style="{StaticResource BoutonSecondaire}"
-                                                FontSize="11" Padding="10,0" HeightRequest="40" MinimumHeightRequest="40"
+                                                FontSize="11" Padding="10,0" MinimumHeightRequest="44"
                                                 HorizontalOptions="End" Margin="0,4,0,0"
                                                 SemanticProperties.Description="Historique de cette carte" />
                                     </VerticalStackLayout>

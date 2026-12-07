@@ -12,11 +12,13 @@ namespace APCommun.VueModels
         private static readonly Color Vert = Color.FromArgb("#34D399");
 
         private readonly ITransactionService transactionService;
+        private readonly IDialogueService dialogue;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public VenteViewModel(ITransactionService transactionService)
+        public VenteViewModel(ITransactionService transactionService, IDialogueService dialogue)
         {
             this.transactionService = transactionService;
+            this.dialogue = dialogue;
         }
         private Offre? offreEnEdition;
 
@@ -87,6 +89,15 @@ namespace APCommun.VueModels
                 Erreur(new Exception("Choisissez d'abord une carte à vendre."));
                 return;
             }
+
+            // UX006 : récapitulatif avant de publier ou modifier une offre
+            bool modification = EnEdition && offreEnEdition != null;
+            string recapitulatif = modification
+                ? string.Format(Textes.Vente_RecapModification, offreEnEdition!.NomCarte, Affichage.Prix(prix, offreEnEdition.Devise))
+                : string.Format(Textes.Vente_RecapPublication, PositionChoisie!.Carte.NomComplet, Affichage.Prix(prix, PositionChoisie.Carte.Devise));
+            if (!await dialogue.ConfirmerAsync(Textes.Confirmation_Titre, recapitulatif, Textes.Bouton_Confirmer, Textes.Bouton_Annuler))
+                return;
+
             try
             {
                 EstOccupe = true;

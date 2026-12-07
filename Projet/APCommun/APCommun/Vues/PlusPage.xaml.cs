@@ -1,3 +1,4 @@
+using APCommun.Services;
 namespace APCommun.Vues;
 
 public record EntreeMenu(string Emoji, string Titre, string Resume, string Details, string? Route = null);
@@ -17,10 +18,12 @@ public partial class PlusPage : ContentPage
             "Changer le thème · déconnexion", nameof(ParametresPage)),
     };
 
-    public PlusPage()
+    // La session est fournie par l'injection de dépendances (MauiProgram).
+    public PlusPage(Session session)
     {
         InitializeComponent();
         BindingContext = this;
+        ProfilJoueur.BindingContext = session;   // carte « profil » : nom et identifiant du joueur
     }
 
     private async void OnEntreeTapped(object? sender, TappedEventArgs e)

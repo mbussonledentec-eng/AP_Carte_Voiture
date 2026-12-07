@@ -22,7 +22,7 @@
             <VerticalStackLayout Padding="16,4,16,30" Spacing="12" MaximumWidthRequest="720">
                 <Label Text="Mes réservations" Style="{StaticResource Titre}" />
                 <Label Text="Une offre réservée vous est gardée jusqu'à la fin du compte à rebours." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" />
-                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="#F87171" FontSize="13" />
+                <Label Text="{Binding Message}" IsVisible="{Binding AMessage}" TextColor="{DynamicResource TexteAlerte}" FontSize="13" />
 
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Reservations}">
                     <BindableLayout.ItemTemplate>
@@ -44,7 +44,7 @@
                                         <Label Grid.Column="1" Text="{Binding PrixAffiche}" TextColor="{DynamicResource Accent}" FontSize="18" FontAttributes="Bold" VerticalOptions="End" />
                                     </Grid>
                                     <Button Text="Annuler la réservation" Style="{StaticResource BoutonSecondaire}" TextColor="#F87171"
-                                            IsVisible="{Binding EstActive}" HeightRequest="40" Clicked="OnAnnuler" />
+                                            IsVisible="{Binding EstActive}" MinimumHeightRequest="44" Clicked="OnAnnuler" />
                                 </VerticalStackLayout>
                             </Border>
                         </DataTemplate>

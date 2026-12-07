@@ -23,8 +23,11 @@ namespace APCommun.VueModels
 
         private readonly ICatalogueService catalogueService;
         private readonly ITempsReel tempsReel;
+        private readonly INavigationService navigation;
+        private readonly IHorloge horloge;
 
         private CancellationTokenSource? actualisation;
+        private readonly CancellationTokenSource detail = new();   // annulé quand la fiche est quittée (section 7.1)
         private DateTime derniereReussite = DateTime.MinValue;   // dernière réponse reçue du serveur
         private DateTimeOffset? horodatageCours;                  // heure du cours donnée par le serveur
 
@@ -36,6 +39,13 @@ namespace APCommun.VueModels
         [ObservableProperty] private string miseAJourTexte = "";
         [ObservableProperty] private ObservableCollection<Offre> offres = new();
         [ObservableProperty] private List<PointCours> historique = new();
+
+        // EF022 : historique complet reçu de l'API, puis points de la période choisie (propriété Historique)
+        private List<PointCours> historiqueComplet = new();
+        public IReadOnlyList<PeriodeCours> Periodes => PeriodeCours.Toutes;
+        [ObservableProperty] private PeriodeCours? periodeChoisie = PeriodeCours.ParDefaut;
+        [ObservableProperty] private string bornesGraphique = "";
+        [ObservableProperty] private string messageGraphique = "";
         [ObservableProperty] private bool estOccupe;
         [ObservableProperty] private bool aucuneOffre;
         [ObservableProperty] private bool graphiqueVide;
@@ -46,15 +56,17 @@ namespace APCommun.VueModels
         [ObservableProperty] private Color etatCoursCouleur = Gris;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public CarteDetailViewModel(ICatalogueService catalogueService, ITempsReel tempsReel)
+        public CarteDetailViewModel(ICatalogueService catalogueService, ITempsReel tempsReel, INavigationService navigation, IHorloge horloge)
         {
             this.catalogueService = catalogueService;
             this.tempsReel = tempsReel;
+            this.navigation = navigation;
+            this.horloge = horloge;
         }
 
         [RelayCommand]
         private async Task AcheterAsync() =>
-            await Shell.Current.GoToAsync(nameof(AchatPage), new ShellNavigationQueryParameters { { "Carte", Carte } });
+            await navigation.AllerAsync(nameof(AchatPage), new Dictionary<string, object> { { "Carte", Carte } });
 
         public void ApplyQueryAttributes(IDictionary<string, object> query)
         {
@@ -66,20 +78,45 @@ namespace APCommun.VueModels
             }
         }
 
+        partial void OnPeriodeChoisieChanged(PeriodeCours? value) => AppliquerPeriode();
+
+        /// <summary>
+        /// EF022 : garde les points de la période choisie (comptée depuis le point le plus récent, voir PeriodeCours)
+        /// et prépare les textes autour du graphique : bornes, nombre de points, unité, mini et maxi.
+        /// </summary>
+        private void AppliquerPeriode()
+        {
+            PeriodeCours periode = PeriodeChoisie ?? PeriodeCours.ParDefaut;
+            List<PointCours> points = periode.Filtrer(historiqueComplet);
+
+            Historique = points;   // la page redessine la courbe
+            GraphiqueVide = points.Count < 2;
+
+            if (historiqueComplet.Count < 2) MessageGraphique = Textes.Graphique_Indisponible;
+            else if (GraphiqueVide) MessageGraphique = Textes.Graphique_PasAssezDePoints;
+            else MessageGraphique = "";
+
+            string unite = string.IsNullOrEmpty(Carte.Devise) ? "CRD" : Carte.Devise;
+            BornesGraphique = GraphiqueVide ? "" :
+                string.Format(Textes.Graphique_Bornes,
+                    points[0].Date.ToString("g", Affichage.Fr), points[^1].Date.ToString("g", Affichage.Fr), points.Count, unite)
+                + $" · min {Affichage.Prix(points.Min(p => p.Prix), Carte.Devise)} · max {Affichage.Prix(points.Max(p => p.Prix), Carte.Devise)}";
+        }
+
         private async Task ChargerDetailAsync()
         {
             try
             {
                 EstOccupe = true;
-                DetailCarte d = await catalogueService.RecupererDetailAsync(Carte);
+                DetailCarte d = await catalogueService.RecupererDetailAsync(Carte, detail.Token);
 
                 if (d.PrixActuel is decimal p) PrixTexte = Affichage.Prix(p, Carte.Devise);
 
                 Offres = new ObservableCollection<Offre>(d.Offres);
                 AucuneOffre = d.Offres.Count == 0;
 
-                Historique = d.Historique;
-                GraphiqueVide = d.Historique.Count < 2;
+                historiqueComplet = d.Historique;
+                AppliquerPeriode();
 
                 MiseAJourTexte = d.MiseAJour is DateTime t
                     ? string.Format(Textes.Cours_MisAJour, t.ToString("G", Affichage.Fr))   // ENF009 : format local
@@ -87,6 +124,7 @@ namespace APCommun.VueModels
 
                 if (d.Variation is decimal v) AfficherVariation(v);
             }
+            catch (OperationCanceledException) { return; }   // fiche quittée : plus rien à afficher
             catch (Exception ex)
             {
                 MiseAJourTexte = ex.Message;
@@ -105,7 +143,7 @@ namespace APCommun.VueModels
         /// <summary>Appelé quand la fiche s'affiche : abonnement temps réel + vérification régulière.</summary>
         public void DemarrerActualisation()
         {
-            ArreterActualisation();
+            ArreterBoucle();   // pas d'annulation du chargement initial de la fiche, qui peut être en cours
 
             // Section 13.1 : un seul abonnement à la fois (pas de doublon ni de fuite mémoire)
             tempsReel.CoursMisAJour += OnCoursMisAJour;
@@ -119,6 +157,12 @@ namespace APCommun.VueModels
 
         /// <summary>Appelé quand on quitte la fiche : plus aucun abonnement ni requête (ENF010).</summary>
         public void ArreterActualisation()
+        {
+            ArreterBoucle();
+            detail.Cancel();   // le chargement initial de la fiche s'arrête aussi (section 7.1)
+        }
+
+        private void ArreterBoucle()
         {
             tempsReel.CoursMisAJour -= OnCoursMisAJour;
             tempsReel.OffreMiseAJour -= OnOffreMiseAJour;
@@ -136,7 +180,7 @@ namespace APCommun.VueModels
         {
             if (cours.CarteId != Carte.Id) return;
             AppliquerCours(cours.VersCours());
-            derniereReussite = DateTime.Now;
+            derniereReussite = horloge.Maintenant;
             MettreAJourFraicheur();
         }
 
@@ -167,7 +211,7 @@ namespace APCommun.VueModels
                     // Si le temps réel est connecté et vivant, il suffit : on ne relit pas le cours.
                     // Sinon (coupure, aucun événement depuis 20 s), on relit par REST en secours.
                     bool tempsReelVivant = tempsReel.Etat == EtatTempsReel.Connecte &&
-                                           DateTime.Now - tempsReel.DernierEvenement < TimeSpan.FromSeconds(2 * IntervalleSecondes);
+                                           horloge.Maintenant - tempsReel.DernierEvenement < TimeSpan.FromSeconds(2 * IntervalleSecondes);
                     if (!tempsReelVivant || tour % ToursEntreOffres == 0)
                         await ActualiserCoursAsync(rechargerOffres: tour % ToursEntreOffres == 0);
                     else
@@ -188,7 +232,7 @@ namespace APCommun.VueModels
             {
                 CoursCarte? cours = await catalogueService.RecupererCoursAsync(Carte.Id);
                 if (cours != null) AppliquerCours(cours);
-                derniereReussite = DateTime.Now;
+                derniereReussite = horloge.Maintenant;
 
                 // EF024 : une offre vendue ou retirée entre-temps disparaît de la liste.
                 if (rechargerOffres) await RechargerOffresAsync();
@@ -230,8 +274,8 @@ namespace APCommun.VueModels
         private void MettreAJourFraicheur()
         {
             TimeSpan limite = TimeSpan.FromSeconds(DelaiPeremptionSecondes);
-            bool serveurJoignable = DateTime.Now - derniereReussite < limite;
-            bool coursRecent = horodatageCours is not DateTimeOffset h || DateTimeOffset.UtcNow - h < limite;
+            bool serveurJoignable = horloge.Maintenant - derniereReussite < limite;
+            bool coursRecent = horodatageCours is not DateTimeOffset h || horloge.MaintenantUtc - h < limite;
 
             EstPerime = !(serveurJoignable && coursRecent);
             if (EstPerime)

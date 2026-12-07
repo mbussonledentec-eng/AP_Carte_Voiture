@@ -19,7 +19,10 @@ namespace APCommun.Services
     {
         #region Routes (à ajuster si besoin d'après /swagger)
         private static string RouteDetail(Guid id) => $"cards/{id}";
-        private static string RouteHistorique(Guid id) => $"cards/{id}/quotes?limit=50";
+        // EF022 : l'API n'accepte que « limit » ; on demande les 500 derniers points,
+        // puis la fiche garde ceux de la période choisie (PeriodeCours).
+        private const int PointsHistorique = 500;
+        private static string RouteHistorique(Guid id) => $"cards/{id}/quotes?limit={PointsHistorique}";
         private static string RouteOffres(Guid id) => $"cards/{id}/offers";
         #endregion
 
@@ -27,18 +30,32 @@ namespace APCommun.Services
         private readonly HttpClient client;
         private readonly Uri urlBase;
         private readonly ISession session;
+        private readonly ISecureStorage stockageSecurise;
+        private readonly IPreferences preferences;
+        private readonly IHorloge horloge;
+        private readonly ICacheCatalogue cacheCatalogue;
         private string jeton = string.Empty;
         private string jetonRenouvellement = string.Empty;
         private const string CleStockageJeton = "auth.access";
         private const string CleStockageRenouvellement = "auth.refresh";
         #endregion
 
-        // Créé par l'injection de dépendances (MauiProgram), qui fournit la session (solde, bandeaux).
-        public ServiceApi(ISession session)
+        // Créé par l'injection de dépendances (MauiProgram) : session, client HTTP, stockage sécurisé,
+        // préférences, horloge et cache local sont tous substituables dans les tests.
+        public ServiceApi(ISession session, HttpClient client, ISecureStorage stockageSecurise,
+                          IPreferences preferences, IHorloge horloge, ICacheCatalogue cacheCatalogue)
         {
             this.session = session;
-            client = new HttpClient { Timeout = ConfigurationApi.DelaiRequete };
+            this.client = client;
+            this.stockageSecurise = stockageSecurise;
+            this.preferences = preferences;
+            this.horloge = horloge;
+            this.cacheCatalogue = cacheCatalogue;
             urlBase = new Uri(ConfigurationApi.UrlBase);
+
+            // Section 12 : pas de connexion non chiffrée, sauf environnement local explicite.
+            if (urlBase.Scheme != Uri.UriSchemeHttps && !urlBase.IsLoopback)
+                throw new InvalidOperationException("ConfigurationApi.UrlBase doit utiliser HTTPS.");
         }
 
         public bool EstAuthentifie => !string.IsNullOrWhiteSpace(jeton);
@@ -72,21 +89,21 @@ namespace APCommun.Services
         {
             try
             {
-                await SecureStorage.Default.SetAsync(CleStockageJeton, jeton);
+                await stockageSecurise.SetAsync(CleStockageJeton, jeton);
                 if (!string.IsNullOrEmpty(jetonRenouvellement))
-                    await SecureStorage.Default.SetAsync(CleStockageRenouvellement, jetonRenouvellement);
+                    await stockageSecurise.SetAsync(CleStockageRenouvellement, jetonRenouvellement);
                 else
-                    SecureStorage.Default.Remove(CleStockageRenouvellement);
+                    stockageSecurise.Remove(CleStockageRenouvellement);
             }
             catch { /* stockage indisponible : la session reste en mémoire uniquement */ }
         }
 
-        private static void EffacerJetonsStockes()
+        private void EffacerJetonsStockes()
         {
             try
             {
-                SecureStorage.Default.Remove(CleStockageJeton);
-                SecureStorage.Default.Remove(CleStockageRenouvellement);
+                stockageSecurise.Remove(CleStockageJeton);
+                stockageSecurise.Remove(CleStockageRenouvellement);
             }
             catch { }
         }
@@ -122,8 +139,8 @@ namespace APCommun.Services
         {
             try
             {
-                string? acces = await SecureStorage.Default.GetAsync(CleStockageJeton);
-                string? renouv = await SecureStorage.Default.GetAsync(CleStockageRenouvellement);
+                string? acces = await stockageSecurise.GetAsync(CleStockageJeton);
+                string? renouv = await stockageSecurise.GetAsync(CleStockageRenouvellement);
                 if (string.IsNullOrWhiteSpace(acces) && string.IsNullOrWhiteSpace(renouv)) return false;
 
                 jeton = acces ?? string.Empty;
@@ -142,12 +159,12 @@ namespace APCommun.Services
         #region Cartes
         /// <summary>Récupère UNE page de cartes (chargement progressif).</summary>
         public async Task<(List<Carte> Items, int TotalPages)> RecupererPageCartesAsync(
-            int page, int taille = 20)
+            int page, int taille = 20, CancellationToken annulation = default)
         {
             if (!EstAuthentifie)
                 throw new InvalidOperationException("Authentifiez-vous avant de récupérer les cartes.");
 
-            string json = (await GetBrutAsync($"cards?page={page}&pageSize={taille}", true))!;
+            string json = (await GetBrutAsync($"cards?page={page}&pageSize={taille}", true, annulation))!;
             // RM012 : les montants sont lus en decimal (pas de flottant binaire)
             JObject enveloppe = JsonConvert.DeserializeObject<JObject>(json, ReglagesJson)
                 ?? throw new JsonSerializationException("Réponse vide pour les cartes.");
@@ -168,13 +185,13 @@ namespace APCommun.Services
         }
 
         /// <summary>Récupère toutes les cartes (toutes les pages).</summary>
-        public async Task<List<Carte>> RecupererCartesAsync()
+        public async Task<List<Carte>> RecupererCartesAsync(CancellationToken annulation = default)
         {
             List<Carte> cartes = new List<Carte>();
             int page = 1, totalPages = 1;
             while (page <= totalPages)
             {
-                var (items, total) = await RecupererPageCartesAsync(page);
+                var (items, total) = await RecupererPageCartesAsync(page, 20, annulation);
                 cartes.AddRange(items);
                 totalPages = total;
                 page++;
@@ -184,12 +201,12 @@ namespace APCommun.Services
         #endregion
 
         #region Détail d'une carte (variation, mise à jour, offres, historique)
-        public async Task<DetailCarte> RecupererDetailAsync(Carte carte)
+        public async Task<DetailCarte> RecupererDetailAsync(Carte carte, CancellationToken annulation = default)
         {
             // Trois appels en parallèle ; chacun est facultatif (null si la route n'existe pas).
-            Task<string?> tRacine = GetBrutAsync(RouteDetail(carte.Id), false);
-            Task<string?> tHisto = GetBrutAsync(RouteHistorique(carte.Id), false);
-            Task<string?> tOffres = GetBrutAsync(RouteOffres(carte.Id), false);
+            Task<string?> tRacine = GetBrutAsync(RouteDetail(carte.Id), false, annulation);
+            Task<string?> tHisto = GetBrutAsync(RouteHistorique(carte.Id), false, annulation);
+            Task<string?> tOffres = GetBrutAsync(RouteOffres(carte.Id), false, annulation);
             await Task.WhenAll(tRacine, tHisto, tOffres);
 
             JToken? racine = Analyser(tRacine.Result);
@@ -233,9 +250,9 @@ namespace APCommun.Services
         /// EF021 : relit seulement le cours d'une carte (GET /cards/{id}, objet "quote").
         /// Appelé régulièrement par la fiche pour suivre le cours sans rechargement manuel.
         /// </summary>
-        public async Task<CoursCarte?> RecupererCoursAsync(Guid idCarte)
+        public async Task<CoursCarte?> RecupererCoursAsync(Guid idCarte, CancellationToken annulation = default)
         {
-            string json = (await GetBrutAsync(RouteDetail(idCarte), true))!;
+            string json = (await GetBrutAsync(RouteDetail(idCarte), true, annulation))!;
             JToken? racine = Analyser(json);
             return Cle(racine, "quote")?.ToObject<CoursCarte>();
         }
@@ -252,19 +269,86 @@ namespace APCommun.Services
         #endregion
 
         #region Outils HTTP / JSON
-        private async Task<string?> GetBrutAsync(string chemin, bool obligatoire)
+        // Lectures (GET) : jusqu'à 3 essais avec temporisation progressive (0,5 s puis 1 s), uniquement pour
+        // une coupure réseau, un délai dépassé, 429 (Retry-After respecté) ou 502/503/504 (section 7.1, ENF005).
+        // Les écritures ne sont jamais rejouées ici : elles passent par la clé d'idempotence.
+        private const int EssaisLecture = 3;
+
+        private static bool EstTransitoire(HttpResponseMessage reponse)
+        {
+            int code = (int)reponse.StatusCode;
+            return code is 429 or 502 or 503 or 504;
+        }
+
+        private static TimeSpan AttenteAvantReprise(HttpResponseMessage? reponse, int essai)
+        {
+            if (reponse?.Headers.RetryAfter?.Delta is TimeSpan delta && delta > TimeSpan.Zero)
+                return delta <= TimeSpan.FromSeconds(5) ? delta : TimeSpan.FromSeconds(5);
+            return TimeSpan.FromMilliseconds(500 * Math.Pow(2, essai - 1));
+        }
+
+        /// <summary>
+        /// Envoie une requête neuve à chaque essai, avec un identifiant de corrélation (en-tête X-Correlation-Id)
+        /// propagé au serveur et repris dans le journal. Annulable : écran quitté ou recherche remplacée.
+        /// </summary>
+        private async Task<HttpResponseMessage> EnvoyerHttpAsync(Func<HttpRequestMessage> creer, bool rejouable, CancellationToken annulation)
+        {
+            int essais = rejouable ? EssaisLecture : 1;
+            for (int essai = 1; ; essai++)
+            {
+                annulation.ThrowIfCancellationRequested();
+                using HttpRequestMessage requete = creer();
+                requete.Headers.TryAddWithoutValidation("X-Correlation-Id", Guid.NewGuid().ToString("N"));
+                try
+                {
+                    HttpResponseMessage reponse = await client.SendAsync(requete, annulation);
+                    if (essai < essais && EstTransitoire(reponse))
+                    {
+                        TimeSpan attente = AttenteAvantReprise(reponse, essai);
+                        reponse.Dispose();
+                        await Task.Delay(attente, annulation);
+                        continue;
+                    }
+                    return reponse;
+                }
+                catch (HttpRequestException) when (essai < essais)
+                {
+                    await Task.Delay(AttenteAvantReprise(null, essai), annulation);
+                }
+                catch (TaskCanceledException) when (!annulation.IsCancellationRequested && essai < essais)
+                {
+                    await Task.Delay(AttenteAvantReprise(null, essai), annulation);   // délai dépassé : nouvel essai
+                }
+            }
+        }
+
+        private async Task<string?> GetBrutAsync(string chemin, bool obligatoire, CancellationToken annulation = default)
         {
             try
             {
-                using HttpRequestMessage requete = new HttpRequestMessage(HttpMethod.Get, new Uri(urlBase, chemin));
-                if (EstAuthentifie)
-                    requete.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jeton);
-
-                using HttpResponseMessage reponse = await client.SendAsync(requete);
+                using HttpResponseMessage reponse = await EnvoyerHttpAsync(() =>
+                {
+                    HttpRequestMessage requete = new(HttpMethod.Get, new Uri(urlBase, chemin));
+                    if (EstAuthentifie)
+                        requete.Headers.Authorization = new AuthenticationHeaderValue("Bearer", jeton);
+                    return requete;
+                }, true, annulation);
                 Journal.Requete("GET", chemin, (int)reponse.StatusCode, Journal.Correlation(reponse));
 
-                if (obligatoire) return await LireReponseAsync(reponse);
-                return reponse.IsSuccessStatusCode ? await reponse.Content.ReadAsStringAsync() : null;
+                if (obligatoire) return await LireReponseAsync(reponse, annulation);
+                return reponse.IsSuccessStatusCode ? await reponse.Content.ReadAsStringAsync(annulation) : null;
+            }
+            catch (TaskCanceledException) when (obligatoire && !annulation.IsCancellationRequested)
+            {
+                throw new ApiException(0, "Le serveur ne répond pas.");
+            }
+            catch (HttpRequestException) when (obligatoire)
+            {
+                throw new ApiException(0, "Impossible de joindre le serveur.");
+            }
+            catch (OperationCanceledException) when (annulation.IsCancellationRequested)
+            {
+                throw;   // écran quitté : l'appelant ignore l'annulation
             }
             catch when (!obligatoire)
             {
@@ -272,12 +356,47 @@ namespace APCommun.Services
             }
         }
 
-        private async Task<string> LireReponseAsync(HttpResponseMessage reponse)
+        private async Task<string> LireReponseAsync(HttpResponseMessage reponse, CancellationToken annulation = default)
         {
-            string json = await reponse.Content.ReadAsStringAsync();
+            string json = await reponse.Content.ReadAsStringAsync(annulation);
             if (!reponse.IsSuccessStatusCode)
-                throw new ApiException((int)reponse.StatusCode, ExtraireMessage(json));
+                throw CreerErreur(reponse, json);
             return json;
+        }
+
+        /// <summary>
+        /// Format d'erreur recommandé (annexe A) : { code, message, correlationId, errors[] }.
+        /// Le code métier sert à choisir le message et l'action de reprise (CatalogueErreurs).
+        /// </summary>
+        private static ApiException CreerErreur(HttpResponseMessage reponse, string? corps)
+        {
+            JToken? t = Analyser(corps);
+            string? code = Texte(t, "code", "errorCode");
+            string? message = Texte(t, "message", "error", "detail", "title");
+            string? correlation = Texte(t, "correlationId") ?? Journal.Correlation(reponse);
+            return new ApiException((int)reponse.StatusCode, message, code, correlation, ExtraireErreurs(Cle(t, "errors")));
+        }
+
+        private static List<string> ExtraireErreurs(JToken? t)
+        {
+            List<string> messages = new();
+            switch (t)
+            {
+                case JArray tableau:
+                    foreach (JToken e in tableau)
+                        messages.AddRange(e.Type == JTokenType.String
+                            ? new List<string> { e.ToString() }
+                            : new List<string> { Texte(e, "message", "description") ?? e.ToString(Formatting.None) });
+                    break;
+                case JObject objet:   // { "champ": ["message", ...] }
+                    foreach (JProperty p in objet.Properties())
+                        messages.AddRange(ExtraireErreurs(p.Value));
+                    break;
+                case JValue valeur when valeur.Type == JTokenType.String:
+                    messages.Add(valeur.ToString());
+                    break;
+            }
+            return messages;
         }
 
         /// <summary>

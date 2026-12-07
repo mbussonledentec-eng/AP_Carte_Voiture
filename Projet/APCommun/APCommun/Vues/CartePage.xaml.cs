@@ -20,8 +20,8 @@ public partial class CartePage : ContentPage
     {
         base.OnAppearing();
         vm.Activer();   // cours en direct dans la liste
-        // Ne recharge que la première fois (au retour du détail, la liste est conservée).
-        if (vm.NombreTotal == 0)
+        // Ne recharge que la première fois ou si le chargement s'était arrêté (au retour du détail, la liste est conservée).
+        if (vm.NombreTotal == 0 || vm.ChargementIncomplet)
             await vm.ChargerCartesCommand.ExecuteAsync(null);
     }
 

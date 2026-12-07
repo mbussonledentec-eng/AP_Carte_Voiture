@@ -14,6 +14,12 @@ namespace APCommun.Services
         bool EstAuthentifie { get; }
         Moi? Profil { get; }
 
+        /// <summary>
+        /// EF003 / REC15 : la session ouverte ne peut plus être renouvelée (renouvellement refusé).
+        /// L'application revient alors à l'écran de connexion (abonnement dans App.xaml.cs).
+        /// </summary>
+        event EventHandler? SessionExpiree;
+
         Task SeConnecterAsync(string identifiant, string motDePasse);
         Task InscriptionAsync(string username, string displayName, string password);
         Task<bool> RestaurerSessionAsync();
@@ -32,17 +38,23 @@ namespace APCommun.Services
     public interface ICatalogueService
     {
         Dictionary<Guid, Carte> CartesConnues { get; }
-        Task<(List<Carte> Items, int TotalPages)> RecupererPageCartesAsync(int page, int taille = 20);
-        Task<List<Carte>> RecupererCartesAsync();
-        Task<DetailCarte> RecupererDetailAsync(Carte carte);
-        Task<CoursCarte?> RecupererCoursAsync(Guid idCarte);
-        Task<List<Offre>> RecupererOffresAsync(Carte carte);
+        Task<(List<Carte> Items, int TotalPages)> RecupererPageCartesAsync(int page, int taille = 20, CancellationToken annulation = default);
+        Task<List<Carte>> RecupererCartesAsync(CancellationToken annulation = default);
+        Task<DetailCarte> RecupererDetailAsync(Carte carte, CancellationToken annulation = default);
+        Task<CoursCarte?> RecupererCoursAsync(Guid idCarte, CancellationToken annulation = default);
+        Task<List<Offre>> RecupererOffresAsync(Carte carte, CancellationToken annulation = default);
     }
 
     /// <summary>Achat, réservation, portefeuille et vente.</summary>
     public interface ITransactionService
     {
         Task<Recu> AcheterAsync(Offre offre, Carte? carte, string cleIdempotence);
+
+        /// <summary>
+        /// Section 7.3 (réponse de transaction inconnue) : relit l'historique pour savoir si l'achat a bien eu lieu
+        /// avant de proposer un nouvel essai. Renvoie le reçu reconstitué, ou null si aucun achat n'est trouvé.
+        /// </summary>
+        Task<Recu?> VerifierAchatAsync(Offre offre, Carte? carte, DateTime depuis);
         Task<Reservation> ReserverAsync(Offre offre);
         Task<List<Reservation>> RecupererReservationsAsync();
         Task AnnulerReservationAsync(Reservation r);
@@ -60,7 +72,7 @@ namespace APCommun.Services
     public interface IOrdreService
     {
         Task<List<OrdreAuto>> RecupererOrdresAsync();
-        Task CreerOrdreAsync(Carte carte, PositionPortefeuille? copie, bool achat, decimal seuil, DateTime expiration);
+        Task CreerOrdreAsync(Carte carte, PositionPortefeuille? copie, bool achat, decimal seuil, DateTime expiration, int quantite = 1);
         Task ModifierOrdreAsync(OrdreAuto ordre, decimal seuil, DateTime expiration);
         Task AnnulerOrdreAsync(OrdreAuto ordre);
     }

@@ -34,6 +34,7 @@ namespace APCommun.Services
         public static string Erreur_OffreIndisponible => Lire(nameof(Erreur_OffreIndisponible));
         public static string Erreur_ConnexionImpossible => Lire(nameof(Erreur_ConnexionImpossible));
         public static string Erreur_SessionExpiree => Lire(nameof(Erreur_SessionExpiree));
+        public static string Message_Reconnexion => Lire(nameof(Message_Reconnexion));
         public static string Erreur_NonAutorise => Lire(nameof(Erreur_NonAutorise));
         public static string Erreur_Introuvable => Lire(nameof(Erreur_Introuvable));
         public static string Erreur_DemandeInvalide => Lire(nameof(Erreur_DemandeInvalide));
@@ -51,6 +52,8 @@ namespace APCommun.Services
         public static string Alerte_UnJoueur => Lire(nameof(Alerte_UnJoueur));
         public static string Alerte_ReservationExpiree => Lire(nameof(Alerte_ReservationExpiree));
         public static string Cours_Perime => Lire(nameof(Cours_Perime));
+        public static string Catalogue_HorsLigneCache => Lire(nameof(Catalogue_HorsLigneCache));
+        public static string Catalogue_Reprise => Lire(nameof(Catalogue_Reprise));
         public static string Cours_PerimeCourt => Lire(nameof(Cours_PerimeCourt));
         public static string Achat_CoursPerime => Lire(nameof(Achat_CoursPerime));
         public static string Achat_OffreDisparue => Lire(nameof(Achat_OffreDisparue));
@@ -71,5 +74,20 @@ namespace APCommun.Services
         public static string Deconnexion_Question => Lire(nameof(Deconnexion_Question));
         public static string Deconnexion_Oui => Lire(nameof(Deconnexion_Oui));
         public static string Bouton_Annuler => Lire(nameof(Bouton_Annuler));
+        public static string Bouton_Ok => Lire(nameof(Bouton_Ok));
+        public static string Periode_1h => Lire(nameof(Periode_1h));
+        public static string Periode_24h => Lire(nameof(Periode_24h));
+        public static string Periode_7j => Lire(nameof(Periode_7j));
+        public static string Periode_30j => Lire(nameof(Periode_30j));
+        public static string Periode_Tout => Lire(nameof(Periode_Tout));
+        public static string Graphique_Periode => Lire(nameof(Graphique_Periode));
+        public static string Graphique_Indisponible => Lire(nameof(Graphique_Indisponible));
+        public static string Graphique_PasAssezDePoints => Lire(nameof(Graphique_PasAssezDePoints));
+        public static string Graphique_Bornes => Lire(nameof(Graphique_Bornes));
+        public static string Bouton_Confirmer => Lire(nameof(Bouton_Confirmer));
+        public static string Confirmation_Titre => Lire(nameof(Confirmation_Titre));
+        public static string Vente_RecapPublication => Lire(nameof(Vente_RecapPublication));
+        public static string Vente_RecapModification => Lire(nameof(Vente_RecapModification));
+        public static string Ordre_RecapAnnulation => Lire(nameof(Ordre_RecapAnnulation));
     }
 }

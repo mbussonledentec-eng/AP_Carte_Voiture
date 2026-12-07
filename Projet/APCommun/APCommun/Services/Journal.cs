@@ -36,6 +36,10 @@ namespace APCommun.Services
             foreach (string nom in new[] { "X-Correlation-Id", "X-Request-Id", "Request-Id" })
                 if (reponse.Headers.TryGetValues(nom, out IEnumerable<string>? valeurs))
                     return valeurs.FirstOrDefault();
+
+            // Pas d'identifiant côté serveur : on cite celui que l'application a envoyé (X-Correlation-Id).
+            if (reponse.RequestMessage?.Headers.TryGetValues("X-Correlation-Id", out IEnumerable<string>? envoyes) == true)
+                return envoyes.FirstOrDefault();
             return null;
         }
     }

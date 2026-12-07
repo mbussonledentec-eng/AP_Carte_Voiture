@@ -25,9 +25,9 @@ namespace APCommun.Models
 
         public string PrixAffiche => Affichage.Prix(Prix, Devise);
         public string QuantiteAffichee => Quantite is int q ? $"Quantité : {q}" : "Offre disponible";
-        public bool Expiree => ExpireLe is DateTime d && d <= DateTime.Now;
+        public bool Expiree => ExpireLe is DateTime d && d <= APCommun.Services.Horloge.Maintenant;
         public string ExpirationAffichee =>
-            ExpireLe is DateTime d ? (d <= DateTime.Now ? "Expirée" : "Expire dans " + Affichage.Compte(d - DateTime.Now)) : "";
+            ExpireLe is DateTime d ? (d <= APCommun.Services.Horloge.Maintenant ? "Expirée" : "Expire dans " + Affichage.Compte(d - APCommun.Services.Horloge.Maintenant)) : "";
         public string Resume => string.IsNullOrEmpty(ExpirationAffichee) ? QuantiteAffichee : QuantiteAffichee + " · " + ExpirationAffichee;
     }
 

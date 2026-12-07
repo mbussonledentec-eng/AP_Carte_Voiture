@@ -12,17 +12,22 @@ namespace APCommun.VueModels
         private readonly IAuthentificationService authService;
         private readonly ICatalogueService catalogueService;
         private readonly ITransactionService transactionService;
+        private readonly INavigationService navigation;
+        private readonly IHorloge horloge;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public AchatViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService)
+        public AchatViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService, INavigationService navigation, IHorloge horloge)
         {
             this.authService = authService;
             this.catalogueService = catalogueService;
             this.transactionService = transactionService;
+            this.navigation = navigation;
+            this.horloge = horloge;
         }
 
         // RM006 : même clé d'idempotence tant que l'intention d'achat n'a pas reçu de réponse définitive.
         private string? cleAchat;
+        private DateTime debutAchat;   // début de la tentative : sert à retrouver l'achat dans l'historique
 
         [ObservableProperty] private Carte carte = new();
         [ObservableProperty] private ObservableCollection<Offre> offres = new();
@@ -63,7 +68,11 @@ namespace APCommun.VueModels
         {
             string titre = ex is ApiException a ? a.Titre : "Opération impossible";
             ErreurTitre = titre;
-            ErreurDetail = ex.Message == titre ? "" : ex.Message;
+            string detail = ex.Message == titre ? "" : ex.Message;
+            // Action de reprise du catalogue d'erreurs (ex. « Actualisez la liste des offres »).
+            if (ex is ApiException api && !string.IsNullOrWhiteSpace(api.Reprise) && !detail.Contains(api.Reprise))
+                detail = string.IsNullOrEmpty(detail) ? api.Reprise : detail + "\n" + api.Reprise;
+            ErreurDetail = detail;
             Aller(3);
         }
 
@@ -143,7 +152,7 @@ namespace APCommun.VueModels
                 // Nouvelle intention : on relit l'offre avant de payer (elle a pu être vendue ou changer de prix).
                 // Nouvel essai après une réponse inconnue (clé gardée) : on renvoie la même demande sans relire.
                 if (cleAchat == null && !await OffreToujoursValideAsync()) return;
-                cleAchat ??= Guid.NewGuid().ToString("N");
+                if (cleAchat == null) { cleAchat = Guid.NewGuid().ToString("N"); debutAchat = horloge.Maintenant; }
                 Recu = await transactionService.AcheterAsync(OffreChoisie, Carte, cleAchat);
                 cleAchat = null;   // succès : l'intention est terminée
                 Aller(2);
@@ -151,6 +160,9 @@ namespace APCommun.VueModels
             }
             catch (Exception ex)
             {
+                // Section 7.3 : réponse inconnue → on interroge l'historique avant de proposer un nouvel essai.
+                if (ex is ApiException { Statut: 0 or >= 500 } && await RecupererAchatDejaExecuteAsync()) return;
+
                 // Réponse inconnue (réseau coupé, délai, 5xx) : on garde la clé pour rejouer SANS doublon.
                 // Réponse définitive (4xx) : l'intention est close, la prochaine tentative aura une nouvelle clé.
                 if (ex is ApiException { Statut: > 0 and < 500 }) cleAchat = null;
@@ -161,6 +173,26 @@ namespace APCommun.VueModels
                 MontrerErreur(ex);
             }
             finally { EstOccupe = false; }
+        }
+
+        /// <summary>
+        /// Après une réponse inconnue, l'achat a-t-il quand même abouti ? Si oui, on affiche son reçu
+        /// au lieu de proposer de payer une seconde fois (RM005, RM006, section 7.3).
+        /// </summary>
+        private async Task<bool> RecupererAchatDejaExecuteAsync()
+        {
+            if (OffreChoisie == null) return false;
+            try
+            {
+                Recu? retrouve = await transactionService.VerifierAchatAsync(OffreChoisie, Carte, debutAchat);
+                if (retrouve == null) return false;
+                Recu = retrouve;
+                cleAchat = null;
+                Aller(2);
+                await ActualiserSoldeAsync();
+                return true;
+            }
+            catch { return false; }   // vérification impossible : on garde la clé et on propose de réessayer
         }
 
         /// <summary>
@@ -214,9 +246,9 @@ namespace APCommun.VueModels
         }
 
         [RelayCommand]
-        private async Task TerminerAsync() => await Shell.Current.GoToAsync("..");
+        private async Task TerminerAsync() => await navigation.RetourAsync();
 
         [RelayCommand]
-        private async Task VoirReservationsAsync() => await Shell.Current.GoToAsync("//ReservationsPage");
+        private async Task VoirReservationsAsync() => await navigation.AllerAsync("//ReservationsPage");
     }
 }
