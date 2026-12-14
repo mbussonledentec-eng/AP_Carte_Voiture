@@ -1,0 +1,13 @@
+# Visual Studio et compilation
+.vs/
+bin/
+obj/
+*.user
+TestResults/
+
+# Secrets : jamais dans le dépôt (ENF011)
+.env
+*.env
+*.pfx
+*.keystore
+secrets.json

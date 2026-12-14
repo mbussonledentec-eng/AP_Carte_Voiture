@@ -1,6 +1,6 @@
 # Correspondance diagrammes → code (APCommun)
 
-Version du projet : 1.2 (version remise). Tous les noms ci-dessous ont été vérifiés dans le code remis.
+Version du projet : 1.3 (version commune unique). Tous les noms ci-dessous ont été vérifiés dans le code remis.
 
 À joindre au dossier de conception : elle relie chaque nom conceptuel à ce qui existe dans le code (§16 : correspondance avec le code).
 
@@ -27,14 +27,15 @@ Version du projet : 1.2 (version remise). Tous les noms ci-dessous ont été vé
 | Client HTTP | `HttpClient` injecté dans `ServiceApi(ISession, HttpClient, ISecureStorage, IPreferences, IHorloge, ICacheCatalogue)` |
 | Cache local (fichier) | `ICacheCatalogue` / `CacheCatalogue` |
 | Navigation, confirmations, heure | `INavigationService`, `IDialogueService`, `IHorloge` (plus de `Shell.Current` ni `DateTime.Now` dans les ViewModels) |
-| Vérification d'un achat inconnu | `ITransactionService.VerifierAchatAsync` (§7.3) |
+| Achat à réponse inconnue | `AchatViewModel.AcheterAvecRejeuAsync` : même demande renvoyée avec la même clé (§7.3, DA-27) ; `VerifierAchatAsync` supprimée en 1.3 |
+| Changement de compte | `ISession.Generation`, événement `ISession.Videe`, base `VueModeleCompte` (`ViderDonnees`), `SessionChangeeException` (DA-29) |
 
 ## Méthodes
 | Ancien nom | Nom dans le code |
 |---|---|
 | LoginAsync | `SeConnecterAsync` |
 | RestoreSessionAsync | `RestaurerSessionAsync` |
-| LogoutAsync | `Deconnexion` (et `ArreterAsync` du temps réel) |
+| LogoutAsync | `Deconnexion` (et `ArreterAsync` du temps réel) ; appelle `Session.Vider()` |
 | (session expirée) | événement `IAuthentificationService.SessionExpiree`, traité dans `App.xaml.cs` |
 | GetCardsAsync | `RecupererPageCartesAsync` |
 | GetOffersAsync | `RecupererOffresAsync` |

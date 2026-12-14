@@ -106,15 +106,20 @@ APCommun/
 - **Identifiant de corrélation** : chaque requête porte un en-tête `X-Correlation-Id`, repris dans le journal
   et cité dans les messages d'erreur serveur (« référence xxxxxxxx ») pour faciliter le diagnostic.
 - **Lectures rejouées** : un GET est tenté jusqu'à 3 fois (attente 0,5 s puis 1 s) après une coupure réseau, un
-  délai dépassé, un 429 (l'en-tête `Retry-After` est respecté) ou un 502/503/504. **Les écritures ne sont jamais
-  rejouées automatiquement** : seule la clé d'idempotence permet de renvoyer la même demande.
+  délai dépassé, un 429 (l'en-tête `Retry-After` est respecté) ou un 502/503/504. **Le client HTTP ne rejoue
+  jamais une écriture** : seul l'écran d'achat renvoie une fois la même demande, avec la même clé d'idempotence.
 - **Annulation** : le chargement du Marché et de la fiche carte sont annulés dès que l'écran est quitté.
 - **Erreurs structurées** : le format `{ code, message, correlationId, errors[] }` est lu ; un code connu donne un
   titre, un message et une action de reprise (`Documentation/CatalogueErreurs.md`). Le détail technique d'une erreur
   serveur (5xx) n'est jamais affiché tel quel.
-- **Réponse de transaction inconnue** (7.3) : après un délai ou une erreur serveur pendant un achat, l'application
-  relit l'historique pour savoir si l'achat a abouti ; si oui elle affiche le reçu, sinon elle propose de renvoyer
-  la même demande avec la même clé d'idempotence (jamais de double achat).
+- **Réponse de transaction inconnue** (7.3, DA-27) : après un délai, une coupure ou une erreur serveur pendant un
+  achat, l'application attend 1 s et renvoie **une fois** la même demande avec la **même** clé d'idempotence ; le
+  serveur renvoie le résultat de la première demande, donc le reçu exact de cette offre. Toujours sans réponse :
+  « Achat non confirmé », la clé est gardée pour « Réessayer ». L'historique n'est jamais lu pour deviner un achat
+  (deux offres semblables ne peuvent pas être confondues).
+- **Changement de compte** (DA-29) : à la déconnexion, les onglets restés en mémoire (Marché, Garage, Vendre,
+  Réservations, Ordres) effacent les données du compte ; une réponse réseau ou un message temps réel arrivé
+  après la déconnexion est ignoré et ne touche jamais la session du compte suivant.
 - **Hors ligne** : la dernière liste du catalogue est gardée sur l'appareil (par compte, effacée à la
   déconnexion) et relue si le réseau est coupé, avec un message clair. Un chargement interrompu reprend à la
   page où il s'est arrêté, sans doublon (EF014).
@@ -126,7 +131,9 @@ APCommun/
 - Événements écoutés : `quote.updated`, `offer.updated`, `reservation.updated`, `order.executed`, `gift.received`.
 - Reconnexion avec temporisation progressive : 0 s, 2 s, 5 s, 10 s, puis toutes les 30 s.
 - Après chaque reconnexion, les écrans relisent leur état par REST avant de reprendre les événements.
-- La connexion est coupée quand l'application passe en arrière-plan, puis relancée au retour.
+- La connexion est coupée quand l'application passe en arrière-plan, puis relancée au retour ; pendant
+  l'arrière-plan, la fiche ne relit plus le cours (DA-30).
+- Au retour du réseau, la connexion est relancée tout de suite, sans attendre le palier de 30 s (DA-30).
 - Un événement plus ancien que la valeur affichée (numéro de version) est ignoré.
 - **Secours** : si le temps réel est coupé, la fiche relit le cours toutes les 10 s par REST et
   affiche « ⚠ Cours périmé » au-delà de 60 s sans valeur récente (délai réglé dans `ConfigurationApi`).
@@ -160,26 +167,30 @@ APCommun/
   reçoit tous les cours et ne garde que ceux des écrans affichés.
 - **Réservations** : l'API n'a pas de route « mes réservations » ; celles créées sur l'appareil sont
   conservées localement, propres au compte, et effacées à la déconnexion.
-- **Clé d'idempotence** : envoyée dans l'en-tête `Idempotency-Key` ; le nom exact est à confirmer
-  avec le contrat de l'encadrant.
+- **Clé d'idempotence** : envoyée dans l'en-tête `Idempotency-Key`. Le contrat OpenAPI ne décrit ni l'en-tête
+  ni le comportement d'un rejeu : il faut confirmer avec l'encadrant que le serveur mémorise le résultat d'une clé
+  (hypothèse de DA-27). Sinon, après une réponse perdue, l'appli affiche un message prudent, jamais un faux reçu.
 - **Codes d'erreur** : le catalogue (`Services/CatalogueErreurs.cs`) suppose des codes comme `OFFER_NOT_AVAILABLE` ;
   les codes réels du serveur sont à confirmer. Sans code connu, l'application se fonde sur le statut HTTP.
 - **Objets d'échange** : les modèles servent à la fois à lire l'API et à l'affichage (pas de couche DTO séparée).
 - **Jeton du canal temps réel** : SignalR en WebSocket le place dans l'adresse de connexion (HTTPS uniquement),
   voir `docs/SECURITE.md`.
 - **Statut d'une transaction (§7.3)** : l'API n'a pas de route pour interroger un achat par sa clé
-  d'idempotence ; après une réponse inconnue, l'application relit l'historique (`GET /transactions`).
+  d'idempotence ; après une réponse inconnue, l'application renvoie la même demande avec la même clé (DA-27).
 - **Historique de cours (EF022)** : l'API ne filtre pas par date ; l'application reçoit les 500 derniers
   points et garde ceux de la période choisie (DA-24).
-- **Compilation** : le projet a été préparé sans compilateur MAUI ; à compiler et recetter sur Windows et Android
-  avant la soutenance.
+- **Compilation et recette** : la version 1.3 a été préparée sans compilateur MAUI. Il reste à la compiler,
+  relever les avertissements, lancer les tests et remplir le procès-verbal sur un appareil réel avec deux comptes
+  (`Documentation/Recette/Proces_verbal_recette.md`, contrôles PV-00 à PV-08).
 
 ## 8. Tests automatisés
 
-Le projet `APCommun.Tests` (à côté du dossier `APCommun`) contient plus de 200 cas de test xUnit :
+Le projet `APCommun.Tests` (à côté du dossier `APCommun`) contient 209 cas de test xUnit :
 modèles, `ServiceApi` (faux serveur HTTP, faux stockage sécurisé, fausses préférences, faux cache),
 lecture des messages temps réel et ViewModels de tous les écrans de données (fausse navigation,
-faux dialogues). Ils ne contactent jamais la vraie API.
+faux dialogues), et des tests d'intégration (`Integration/`) où le vrai `ServiceApi`, la vraie session et les
+vrais écrans travaillent ensemble face au faux serveur (changement de compte, achat à réponse perdue).
+Ils ne contactent jamais la vraie API.
 
 1. Dans Visual Studio : clic droit sur la solution → *Ajouter* → *Projet existant…* →
    `APCommun.Tests/APCommun.Tests.csproj`.

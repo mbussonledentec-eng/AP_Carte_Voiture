@@ -50,11 +50,6 @@ namespace APCommun.Services
     {
         Task<Recu> AcheterAsync(Offre offre, Carte? carte, string cleIdempotence);
 
-        /// <summary>
-        /// Section 7.3 (réponse de transaction inconnue) : relit l'historique pour savoir si l'achat a bien eu lieu
-        /// avant de proposer un nouvel essai. Renvoie le reçu reconstitué, ou null si aucun achat n'est trouvé.
-        /// </summary>
-        Task<Recu?> VerifierAchatAsync(Offre offre, Carte? carte, DateTime depuis);
         Task<Reservation> ReserverAsync(Offre offre);
         Task<List<Reservation>> RecupererReservationsAsync();
         Task AnnulerReservationAsync(Reservation r);

@@ -57,7 +57,9 @@ public partial class ParametresVueModele : ObservableObject
         EstOccupe = true;
         try
         {
-            await tempsReel.ArreterAsync();
+            // EF004 : la déconnexion a lieu même si l'arrêt du temps réel échoue.
+            try { await tempsReel.ArreterAsync(); }
+            catch (Exception ex) { Journal.Erreur("Arrêt du temps réel", ex); }
             authService.Deconnexion();
             // Navigation absolue : le bouton retour ne rouvre pas un écran authentifié
             await navigation.AllerAsync("//Connexion");

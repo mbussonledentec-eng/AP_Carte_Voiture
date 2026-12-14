@@ -13,7 +13,7 @@ namespace APCommun.Tests.VueModeles
 
         public GarageViewModelTests()
         {
-            vm = new GarageViewModel(transactions, tempsReel);
+            vm = new GarageViewModel(transactions, tempsReel, Fabrique.Session());
         }
 
         [Fact]

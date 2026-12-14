@@ -1,6 +1,6 @@
 # Dossier de conception — APCommun (cartes automobiles, .NET MAUI)
 
-Livrable 4 du §15.1 du cahier des charges, avec la matrice de traçabilité (livrable 6). Version du projet : **1.2 (version remise)**. Les diagrammes décrivent l'architecture et les interactions de la version finale (§18).
+Livrable 4 du §15.1 du cahier des charges, avec la matrice de traçabilité (livrable 6). Version du projet : **1.3 (version commune unique)**. Les diagrammes décrivent l'architecture et les interactions de la version finale (§18).
 
 ## Contenu
 
@@ -27,10 +27,12 @@ Livrable 4 du §15.1 du cahier des charges, avec la matrice de traçabilité (li
 | Historique des corrections des diagrammes | — | `Uml/Corrections_UML.md` |
 | Dictionnaire des données | §9.3 | `Dictionnaire.md` |
 | Catalogue des erreurs | §9.3 | `CatalogueErreurs.md` |
-| Journal des décisions d'architecture (DA-01 à DA-28) | §9.3 | `JournalDecisions.md` |
+| Journal des décisions d'architecture (DA-01 à DA-30) | §9.3 | `JournalDecisions.md` |
 | Contrats d'interfaces | §9.3 | `ContratsInterfaces.md` |
 | Matrice de traçabilité | §9.1, §15.1-6 | `Matrice/Matrice_de_tracabilite.md` |
 | Fiche de recette à remplir (annexe B) et rapport d'exécution des tests | §14.1, §15.1-5 | `Recette/Fiche_de_recette.md`, `Recette/rapport-tests.html` |
+| Procès-verbal d'exécution sur appareil (deux comptes, captures, version, résultats) — **à remplir** | §14.1, §15 | `Recette/Proces_verbal_recette.md` |
+| Revue statique des risques 1.3 (nullabilité, `async void`, accessibilité, réseau, arrière-plan) | ENF006, §12 | `Recette/Revue_statique_1.3.md` |
 
 Dans le dossier de l'application (`APCommun/`) : `README.md` (installation, configuration, limites), `docs/PLAN_DE_TESTS.md` (plan de tests, données de test, fiche de recette REC01 à REC15), `docs/GUIDE_UTILISATEUR.md`, `docs/DEMONSTRATION.md`, `docs/SECURITE.md` (analyse des menaces). Les tests automatisés sont dans le projet `APCommun.Tests`.
 

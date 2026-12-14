@@ -13,21 +13,28 @@ namespace APCommun.VueModels
         private readonly ICatalogueService catalogueService;
         private readonly ITransactionService transactionService;
         private readonly INavigationService navigation;
-        private readonly IHorloge horloge;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public AchatViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService, INavigationService navigation, IHorloge horloge)
+        public AchatViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService, INavigationService navigation)
         {
             this.authService = authService;
             this.catalogueService = catalogueService;
             this.transactionService = transactionService;
             this.navigation = navigation;
-            this.horloge = horloge;
         }
 
         // RM006 : même clé d'idempotence tant que l'intention d'achat n'a pas reçu de réponse définitive.
         private string? cleAchat;
-        private DateTime debutAchat;   // début de la tentative : sert à retrouver l'achat dans l'historique
+
+        // Vrai dès qu'une demande de cette intention est restée sans réponse : un refus reçu ensuite
+        // ne prouve pas que l'achat a échoué (la première demande a pu aboutir).
+        private bool demandeSansReponse;
+
+        /// <summary>
+        /// DA-27 : attente avant de renvoyer automatiquement la même demande d'achat quand la réponse
+        /// est perdue. Réglable par les tests (InternalsVisibleTo) pour ne pas les ralentir.
+        /// </summary>
+        internal TimeSpan DelaiRejeu { get; set; } = TimeSpan.FromSeconds(1);
 
         [ObservableProperty] private Carte carte = new();
         [ObservableProperty] private ObservableCollection<Offre> offres = new();
@@ -66,12 +73,20 @@ namespace APCommun.VueModels
 
         private void MontrerErreur(Exception ex)
         {
+            if (ex is OperationCanceledException) return;   // compte changé (DA-29) : la page va être fermée
             string titre = ex is ApiException a ? a.Titre : "Opération impossible";
             ErreurTitre = titre;
             string detail = ex.Message == titre ? "" : ex.Message;
             // Action de reprise du catalogue d'erreurs (ex. « Actualisez la liste des offres »).
             if (ex is ApiException api && !string.IsNullOrWhiteSpace(api.Reprise) && !detail.Contains(api.Reprise))
                 detail = string.IsNullOrEmpty(detail) ? api.Reprise : detail + "\n" + api.Reprise;
+            ErreurDetail = detail;
+            Aller(3);
+        }
+
+        private void MontrerErreur(string titre, string detail)
+        {
+            ErreurTitre = titre;
             ErreurDetail = detail;
             Aller(3);
         }
@@ -151,49 +166,62 @@ namespace APCommun.VueModels
                 EstOccupe = true;
                 // Nouvelle intention : on relit l'offre avant de payer (elle a pu être vendue ou changer de prix).
                 // Nouvel essai après une réponse inconnue (clé gardée) : on renvoie la même demande sans relire.
-                if (cleAchat == null && !await OffreToujoursValideAsync()) return;
-                if (cleAchat == null) { cleAchat = Guid.NewGuid().ToString("N"); debutAchat = horloge.Maintenant; }
-                Recu = await transactionService.AcheterAsync(OffreChoisie, Carte, cleAchat);
+                if (cleAchat == null)
+                {
+                    if (!await OffreToujoursValideAsync()) return;
+                    cleAchat = Guid.NewGuid().ToString("N");
+                    demandeSansReponse = false;
+                }
+                Recu = await AcheterAvecRejeuAsync(OffreChoisie, cleAchat);
                 cleAchat = null;   // succès : l'intention est terminée
                 Aller(2);
                 await ActualiserSoldeAsync();
             }
             catch (Exception ex)
             {
-                // Section 7.3 : réponse inconnue → on interroge l'historique avant de proposer un nouvel essai.
-                if (ex is ApiException { Statut: 0 or >= 500 } && await RecupererAchatDejaExecuteAsync()) return;
+                if (EstReponseInconnue(ex))
+                {
+                    // Toujours pas de réponse après le rejeu : on garde la clé. « Réessayer » renverra
+                    // exactement la même demande, que le serveur ne peut pas exécuter deux fois (RM006).
+                    MontrerErreur(Textes.Achat_NonConfirme, Textes.Achat_ResultatInconnu);
+                    return;
+                }
 
-                // Réponse inconnue (réseau coupé, délai, 5xx) : on garde la clé pour rejouer SANS doublon.
                 // Réponse définitive (4xx) : l'intention est close, la prochaine tentative aura une nouvelle clé.
-                if (ex is ApiException { Statut: > 0 and < 500 }) cleAchat = null;
-                if (ex is ApiException { Statut: 0 or >= 500 })
-                    ex = new ApiException(((ApiException)ex).Statut,
-                        "Le résultat de l'achat est inconnu. Vérifiez l'historique avant de recommencer : " +
-                        "un nouvel essai ne créera pas de doublon.");
-                MontrerErreur(ex);
+                cleAchat = null;
+                // Refus reçu APRÈS une demande restée sans réponse : la première a pu aboutir.
+                // On ne devine pas en cherchant dans l'historique (risque de confusion entre deux offres
+                // semblables) : on le dit clairement (DA-27).
+                if (demandeSansReponse && ex is ApiException { Statut: 404 or 409 or 410 } refus)
+                    MontrerErreur(refus.Titre, Textes.Achat_PeutEtreDejaAchete);
+                else
+                    MontrerErreur(ex);
             }
             finally { EstOccupe = false; }
         }
 
         /// <summary>
-        /// Après une réponse inconnue, l'achat a-t-il quand même abouti ? Si oui, on affiche son reçu
-        /// au lieu de proposer de payer une seconde fois (RM005, RM006, section 7.3).
+        /// DA-27 / RM006 : envoie l'achat. Si la réponse est perdue (réseau coupé, délai dépassé, 5xx, statut
+        /// « en attente »), renvoie UNE fois la même demande avec la MÊME clé d'idempotence : le serveur
+        /// renvoie alors le résultat de la première demande, donc le reçu exact de CETTE offre.
         /// </summary>
-        private async Task<bool> RecupererAchatDejaExecuteAsync()
+        private async Task<Recu> AcheterAvecRejeuAsync(Offre offre, string cle)
         {
-            if (OffreChoisie == null) return false;
             try
             {
-                Recu? retrouve = await transactionService.VerifierAchatAsync(OffreChoisie, Carte, debutAchat);
-                if (retrouve == null) return false;
-                Recu = retrouve;
-                cleAchat = null;
-                Aller(2);
-                await ActualiserSoldeAsync();
-                return true;
+                return await transactionService.AcheterAsync(offre, Carte, cle);
             }
-            catch { return false; }   // vérification impossible : on garde la clé et on propose de réessayer
+            catch (Exception ex) when (EstReponseInconnue(ex))
+            {
+                demandeSansReponse = true;   // la première demande est peut-être arrivée au serveur
+                await Task.Delay(DelaiRejeu);
+                return await transactionService.AcheterAsync(offre, Carte, cle);
+            }
         }
+
+        /// <summary>Réponse inconnue : on ne sait pas si le serveur a exécuté la demande (section 7.3).</summary>
+        private static bool EstReponseInconnue(Exception ex) =>
+            ex is ApiException { Statut: 0 or >= 500 };
 
         /// <summary>
         /// Resynchronisation avant paiement : l'offre existe-t-elle encore, au même prix ?

@@ -1,6 +1,6 @@
 # Diagramme de séquence — Ordre automatique
 
-Version du projet : 1.2 (version remise) — Exigences : EF040 à EF044, RM007, RM008, UX006, REC09, REC10. Fichier : `08_Sequence_Ordre_Automatique.drawio`.
+Version du projet : 1.3 (version commune unique) — Exigences : EF040 à EF044, RM007, RM008, UX006, REC09, REC10. Fichier : `08_Sequence_Ordre_Automatique.drawio`.
 
 ## Participants
 Utilisateur, OrdresPage, OrdresViewModel, ServiceApi (ordres), API REST, Moteur serveur, ITempsReel (SignalR).

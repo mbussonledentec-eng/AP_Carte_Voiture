@@ -18,7 +18,7 @@
                 <Border HorizontalOptions="Center" WidthRequest="84" HeightRequest="84"
                         BackgroundColor="{DynamicResource FondSecondaire}" Stroke="#7C5CFF" StrokeThickness="2">
                     <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>
-                    <Label Text="🏎️" FontSize="40" HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Label AutomationProperties.IsInAccessibleTree="False" Text="🏎️" FontSize="40" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
                 <VerticalStackLayout Spacing="4">
                     <Label Text="Cartes automobiles" Style="{StaticResource Titre}" HorizontalOptions="Center" />
@@ -61,7 +61,10 @@
                 <!-- Inscription -->
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="6">
                     <Label Text="Pas encore de compte ?" TextColor="{DynamicResource TexteSecondaire}" FontSize="13" VerticalOptions="Center" />
-                    <Label Text="Créer un compte" TextColor="{DynamicResource Accent}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center">
+                    <!-- Lien : zone tactile d'au moins 44 px et indice lu par le lecteur d'écran (UX003) -->
+                    <Label Text="Créer un compte" TextColor="{DynamicResource Accent}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center"
+                           MinimumHeightRequest="44" VerticalTextAlignment="Center"
+                           SemanticProperties.Hint="Ouvre le formulaire d'inscription">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding InscriptionCommand}" />
                         </Label.GestureRecognizers>

@@ -58,6 +58,9 @@ namespace APCommun.Services
         public static string Achat_CoursPerime => Lire(nameof(Achat_CoursPerime));
         public static string Achat_OffreDisparue => Lire(nameof(Achat_OffreDisparue));
         public static string Achat_PrixChange => Lire(nameof(Achat_PrixChange));
+        public static string Achat_NonConfirme => Lire(nameof(Achat_NonConfirme));
+        public static string Achat_ResultatInconnu => Lire(nameof(Achat_ResultatInconnu));
+        public static string Achat_PeutEtreDejaAchete => Lire(nameof(Achat_PeutEtreDejaAchete));
         public static string Cours_EnDirect => Lire(nameof(Cours_EnDirect));
         public static string Cours_Secours => Lire(nameof(Cours_Secours));
         public static string Cours_MisAJour => Lire(nameof(Cours_MisAJour));

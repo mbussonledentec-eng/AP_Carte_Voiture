@@ -2,7 +2,7 @@
 
 Document de la section 9.3 du cahier des charges (contrats d'interfaces principales). Il décrit les interfaces qui permettent de remplacer le serveur réel par un double de test (ENF006, ENF007).
 
-Version du projet : 1.2 (version remise) — Exigences concernées : ENF006, ENF007, section 13.
+Version du projet : 1.3 (version commune unique) — Exigences concernées : ENF006, ENF007, section 13.
 
 Tous les contrats sont dans `Services/`. Les noms de types viennent du code ; les règles décrivent ce que chaque appelant peut attendre.
 
@@ -31,7 +31,8 @@ Règles communes à tous les contrats de service :
 - Les montants sont des `decimal` ; les dates sont en UTC (RM011, RM012).
 - Toute création (POST) porte une clé d'idempotence (RM006).
 - `ServiceApi` reçoit tout par injection : `ServiceApi(ISession, HttpClient, ISecureStorage, IPreferences, IHorloge, ICacheCatalogue)` (délai HTTP de 15 s réglé dans `MauiProgram`). Les tests lui donnent un faux client HTTP et des doubles en mémoire.
-- Les lectures (GET) sont rejouées jusqu'à 3 fois en cas d'erreur passagère ; les écritures jamais (DA-26). Les opérations du catalogue acceptent un `CancellationToken` (écran quitté, §7.1).
+- Les lectures (GET) sont rejouées jusqu'à 3 fois en cas d'erreur passagère ; les écritures jamais par le client HTTP (DA-26). Seul l'écran d'achat renvoie une fois la même demande, avec la même clé (DA-27).
+- Une réponse arrivée après une déconnexion lève `SessionChangeeException` (hérite d'`OperationCanceledException`) : l'appelant l'ignore, sans message (DA-29). Les opérations du catalogue acceptent un `CancellationToken` (écran quitté, §7.1).
 
 ## 2. `IAuthentificationService`
 
@@ -75,7 +76,6 @@ Achat, réservation, portefeuille et vente.
 | Membre | Signature | Entrée | Sortie / effet | Erreurs métier | Exigences |
 |---|---|---|---|---|---|
 | `AcheterAsync` | `Task<Recu> (Offre offre, Carte? carte, string cleIdempotence)` | offre relue, clé unique par intention | `Recu` avec référence de transaction | solde insuffisant, offre indisponible, offre expirée | EF030, EF035, RM005, RM006 |
-| `VerifierAchatAsync` | `Task<Recu?> (Offre offre, Carte? carte, DateTime depuis)` | après une réponse inconnue | Relit l'historique : reçu reconstitué si l'achat a eu lieu, sinon `null` | — | §7.3, RM006 |
 | `ReserverAsync` | `Task<Reservation> (Offre offre)` | offre réservable | Réservation active, durée de 5 minutes, conservée localement | offre indisponible | EF033, RM004 |
 | `RecupererReservationsAsync` | `Task<List<Reservation>>` | — | Réservations locales du compte, hors périmées depuis plus d'un jour | — | EF033 |
 | `AnnulerReservationAsync` | `Task (Reservation r)` | réservation active | Réservation annulée, état resynchronisé | état incompatible | EF034 |
@@ -148,7 +148,9 @@ Joueur connecté et bandeaux d'état (implémentation `Session`, `INotifyPropert
 | `ActualisationDue(TimeSpan delai)` | `bool` | Vrai si le solde n'a pas été relu depuis `delai` |
 | `MettreAJourConnexion(bool reseauDisponible, EtatTempsReel etat, bool authentifie)` | `void` | Met à jour le bandeau haut |
 | `AfficherAlerte(string texte)` | `void` | Affiche une alerte |
-| `Vider()` | `void` | Remet la session à zéro (déconnexion) |
+| `Vider()` | `void` | Remet la session à zéro (déconnexion), augmente `Generation` puis envoie `Videe` |
+| `Generation` | `int` | Numéro de session, augmenté à chaque `Vider()` : `ServiceApi` ignore une réponse dont la génération a changé (`SessionChangeeException`, DA-29) |
+| `Videe` | `event EventHandler?` | Prévient les ViewModels d'onglet (`VueModeleCompte`) qu'ils doivent effacer les données du compte (DA-29) |
 
 ## 9. Modèles échangés
 
@@ -184,4 +186,4 @@ Les doubles de `ITempsReel` permettent de rejouer REC03 (événement de cours), 
 
 - Noms exacts des événements SignalR et de l'en-tête `Idempotency-Key` (contrat de l'encadrant).
 - Codes métier réels renvoyés par le serveur (`Services/CatalogueErreurs.cs` utilise les codes attendus).
-- Pas de route de statut par clé d'idempotence : `VerifierAchatAsync` relit l'historique à la place (§7.3).
+- Pas de route de statut par clé d'idempotence : après une réponse inconnue, l'écran d'achat renvoie `AcheterAsync` avec la **même** clé et affiche le reçu renvoyé par le serveur (§7.3, DA-27). L'historique n'est jamais utilisé pour deviner un achat (version 1.3). Hypothèse à confirmer : le serveur mémorise le résultat de chaque clé (RM006), ce que le contrat OpenAPI ne documente pas.

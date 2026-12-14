@@ -32,6 +32,10 @@ namespace APCommun.Services
         private CancellationTokenSource? arret;
         private readonly SemaphoreSlim verrou = new(1, 1);
         private EtatTempsReel etat = EtatTempsReel.Deconnecte;
+
+        // Augmente à chaque arrêt (déconnexion, passage en arrière-plan) : un message de l'ancienne
+        // connexion encore en attente sur le thread d'interface est ignoré (DA-29).
+        private int numeroConnexion;
         #endregion
 
         public ServiceTempsReel(IAuthentificationService api, IHorloge horloge)
@@ -75,6 +79,7 @@ namespace APCommun.Services
             {
                 arret?.Cancel();
                 arret = null;
+                numeroConnexion++;
                 if (connexion != null)
                 {
                     HubConnection ancienne = connexion;
@@ -171,9 +176,11 @@ namespace APCommun.Services
 
         private void Publier(Action action)
         {
+            int numero = numeroConnexion;
             DernierEvenement = horloge.Maintenant;
             MainThread.BeginInvokeOnMainThread(() =>
             {
+                if (numero != numeroConnexion) return;   // reçu avant l'arrêt, traité après : ignoré
                 try { action(); }
                 catch { /* un message mal formé ne doit pas arrêter l'application (ENF005) */ }
             });

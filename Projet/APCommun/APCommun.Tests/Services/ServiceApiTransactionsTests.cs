@@ -107,34 +107,6 @@ namespace APCommun.Tests.Services
         }
 
         [Fact]
-        public async Task Section7_3_achat_retrouve_dans_l_historique()
-        {
-            FauxGestionnaireHttp serveur = new();
-            ServiceApi service = await Fabrique.ServiceConnecteAsync(serveur);
-            Carte carte = Fabrique.Carte("Alpine", "A110");
-            DateTime depuis = DateTime.Now.AddMinutes(-1);
-            serveur.Repondre("GET", "transactions?page=1&pageSize=50", 200,
-                "[{\"id\":\"T-77\",\"type\":\"buy\",\"status\":\"completed\",\"cardName\":\"Alpine A110\",\"price\":50,\"createdAt\":\""
-                + DateTime.UtcNow.ToString("o") + "\"}]");
-
-            Recu? recu = await service.VerifierAchatAsync(Fabrique.Offre("o1", 50m), carte, depuis);
-
-            Assert.Equal("T-77", recu!.Reference);
-        }
-
-        [Fact]
-        public async Task Section7_3_achat_absent_de_l_historique()
-        {
-            FauxGestionnaireHttp serveur = new();
-            ServiceApi service = await Fabrique.ServiceConnecteAsync(serveur);
-            serveur.Repondre("GET", "transactions?page=1&pageSize=50", 200, "[]");
-
-            Recu? recu = await service.VerifierAchatAsync(Fabrique.Offre(), Fabrique.Carte(), DateTime.Now);
-
-            Assert.Null(recu);
-        }
-
-        [Fact]
         public async Task EF036_solde_insuffisant_message_de_l_API()
         {
             FauxGestionnaireHttp serveur = new();

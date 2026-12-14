@@ -1,6 +1,6 @@
 # Diagramme d'états — Ordre conditionnel
 
-Version du projet : 1.2 (version remise) — Exigences : RM007, RM008, EF042, EF043, UX006, REC09, REC10. Fichier : `12_Etat_Ordre_Conditionnel.drawio`. Chaque transition est notée « événement [garde] / résultat ».
+Version du projet : 1.3 (version commune unique) — Exigences : RM007, RM008, EF042, EF043, UX006, REC09, REC10. Fichier : `12_Etat_Ordre_Conditionnel.drawio`. Chaque transition est notée « événement [garde] / résultat ».
 
 | De | Vers | Événement | Garde | Résultat |
 |---|---|---|---|---|

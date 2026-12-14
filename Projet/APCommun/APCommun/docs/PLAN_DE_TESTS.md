@@ -36,13 +36,15 @@ APCommun.Tests/
 │   └── Attente.cs                attendre la fin d'un rechargement déclenché par un événement
 ├── Modeles/                      Carte, Affichage, LigneGarage, OrdreAuto, Reservation, ApiException, Moi, LigneHistorique
 ├── Services/                     ServiceApi (connexion, achat, lecture), Session, lecture des messages temps réel
-└── VueModeles/                   Achat, Marché (liste), Vente, Ordres, Cadeau, Garage, Historique,
-                                  Notifications, fiche d'une carte
+├── VueModeles/                   Achat, Marché (liste), Vente, Ordres, Cadeau, Garage, Historique,
+│                                 Notifications, fiche d'une carte
+└── Integration/                  vrai ServiceApi + vraie Session + vrais ViewModels face au faux serveur :
+                                  changement de compte (DA-29), achat à réponse perdue (DA-27)
 ```
 
 Pour être testable, l'application :
 - cible aussi `net10.0` (sans plateforme, en dernier dans `TargetFrameworks`) ;
-- reçoit son `HttpClient` par injection (`ServiceApi(ISession, HttpClient)`) ;
+- reçoit son `HttpClient` par injection (`ServiceApi(ISession, HttpClient, ISecureStorage, IPreferences, IHorloge, ICacheCatalogue)`) ;
 - donne accès à ses éléments `internal` au projet de tests (`InternalsVisibleTo`).
 
 ## 4. Traçabilité exigences → tests
@@ -57,10 +59,12 @@ Résumé par classe de test :
 | `LigneGarageTests`, `OrdreEtReservationTests`, `LigneHistoriqueTests` | EF033, EF042, EF052, EF062, RM004, RM007, REC08, REC11 |
 | `ApiExceptionTests`, `MoiTests` | EF036, §14.2 (codes d'erreur), propre offre |
 | `ServiceApiConnexionTests`, `SessionTests` | EF001 à EF004, REC01 (session restaurée), REC15, ENF011, UX002 |
-| `ServiceApiAchatTests` | EF030, EF035, EF036, RM005, RM006, §7.3 (achat retrouvé dans l'historique), REC06, ENF005 |
+| `ServiceApiAchatTests` | EF030, EF035, EF036, RM005, RM006, §7.3 (statut final en liste blanche), REC06, ENF005 |
 | `ServiceApiLectureTests` | EF014, EF021, EF024, EF050, §14.2 (400, 403, 404, 409, 422, 429, 5xx, délai dépassé), §7.1 (lectures rejouées, corrélation), annexe A (code métier, erreurs de validation) |
 | `LectureTempsReelTests` | §7.2 (5 événements, reconnexion progressive), RM011 |
-| `AchatViewModelTests` | EF023, EF030, EF033, EF036, RM006, §7.3 (historique relu), REC05, REC07 |
+| `AchatViewModelTests` | EF023, EF030, EF033, EF036, RM006, §7.3 (rejeu unique avec la même clé, message prudent après un refus), REC05, REC07 |
+| `AchatRejeuTests` (Integration) | RM006, §7.3, DA-27 : deux offres semblables achetées coup sur coup → deux reçus exacts, aucun doublon, aucune lecture de l'historique |
+| `ChangementDeCompteTests` (Integration) | EF004, §12, DA-29 : A puis B hors ligne sans aucune donnée de A ; réponse tardive de A ignorée ; 401 tardif sans effet sur B |
 | `CarteListeViewModelTests` | EF011 à EF015, EF021, ENF010, REC02, REC14, §2.1 (catalogue hors ligne, isolé par compte) |
 | `VenteViewModelTests` | EF031, EF032, UX006 (faux dialogue) |
 | `OrdresViewModelTests` | EF040 à EF044 (dont la quantité), RM007, UX006, REC09, REC10 |
@@ -84,7 +88,7 @@ Version détaillée, étape par étape, à imprimer ou remplir : `Documentation/
 | REC03 | Fiche ouverte, un cours change sur le serveur | Cours, variation et heure changent en moins de 2 s | `REC03_le_cours_change_sans_rechargement` | | |
 | REC04 | Couper le Wi-Fi sur une fiche | Dernière valeur visible, signalée « ⚠ Cours périmé » | `REC04_EF023_…` | | |
 | REC05 | Acheter une offre avec un solde suffisant | Un seul reçu, garage et solde à jour | `Achat_reussi_affiche_le_recu` | | |
-| REC06 | Couper le réseau pendant l'achat puis « Réessayer » | Une seule transaction dans l'historique | `RM006_resultat_inconnu_…` | | |
+| REC06 | Couper le réseau juste après « Confirmer » puis « Réessayer » (contrôle PV-03) | Une seule transaction dans l'historique ; reçu exact | `DA27_…`, `RM006_reseau_coupe_meme_cle_au_rejeu` | | |
 | REC07 | Acheter une offre vendue entre-temps (2ᵉ compte) | Conflit expliqué, liste des offres actualisée | `Offre_vendue_entre_temps_pas_d_achat` | | |
 | REC08 | Réserver puis attendre la fin du compte à rebours | Compte à rebours arrêté, bouton de confirmation retiré | `Une_reservation_depassee_est_expiree` | | |
 | REC09 | Créer un ordre d'achat, le seuil est franchi | Ordre « Exécuté », garage mis à jour | `EF044_ordre_execute_…` | | |

@@ -7,7 +7,7 @@ using System.Globalization;
 
 namespace APCommun.VueModels
 {
-    public partial class CarteListeViewModel : ObservableObject
+    public partial class CarteListeViewModel : VueModeleCompte
     {
         private const string ToutesMarques = "Toutes les marques";
         private const string TousModeles = "Tous les modèles";
@@ -29,7 +29,9 @@ namespace APCommun.VueModels
         private readonly ICacheCatalogue cacheCatalogue;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public CarteListeViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITempsReel tempsReel, ICacheCatalogue cacheCatalogue)
+        public CarteListeViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITempsReel tempsReel,
+                                   ICacheCatalogue cacheCatalogue, ISession session)
+            : base(session)
         {
             this.authService = authService;
             this.catalogueService = catalogueService;
@@ -219,6 +221,26 @@ namespace APCommun.VueModels
                 EstOccupe = false;
                 MajResume();
             }
+        }
+
+        /// <summary>
+        /// DA-29 : déconnexion → la liste et le cache affiché du compte précédent disparaissent.
+        /// Sinon, hors ligne, le compte suivant reprendrait la liste déjà chargée au lieu de son propre cache.
+        /// </summary>
+        protected override void ViderDonnees()
+        {
+            chargement?.Cancel();
+            toutes.Clear();
+            filtrees = new List<Carte>();
+            Cartes = new ObservableCollection<Carte>();
+            pageSuivante = 1;
+            totalPagesConnu = 1;
+            chargementIncomplet = false;
+            Reinitialiser();
+            MettreAJourOptions();
+            Message = "";
+            EstOccupe = false;
+            MajResume();
         }
 
         // UX002 : réseau coupé et aucune carte à l'écran → on montre la dernière liste enregistrée, clairement signalée.

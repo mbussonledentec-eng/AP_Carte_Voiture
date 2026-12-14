@@ -1,6 +1,6 @@
 # Diagramme de cas d'utilisation
 
-Version du projet : 1.2 (version remise) — Exigences : EF001 à EF064 (voir le tableau). Fichier : `02_Cas_Utilisation.drawio`.
+Version du projet : 1.3 (version commune unique) — Exigences : EF001 à EF064 (voir le tableau). Fichier : `02_Cas_Utilisation.drawio`.
 
 ## Acteurs
 | Acteur | Rôle (§3) |

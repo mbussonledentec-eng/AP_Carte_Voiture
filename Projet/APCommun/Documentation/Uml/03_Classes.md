@@ -1,6 +1,6 @@
 # Diagramme de classes du domaine
 
-Version du projet : 1.2 (version remise) — Exigences : RM001 à RM012, §8.1, §8.2. Fichier : `03_Classes.drawio`.
+Version du projet : 1.3 (version commune unique) — Exigences : RM001 à RM012, §8.1, §8.2. Fichier : `03_Classes.drawio`.
 
 ## Objectif
 Représenter les entités du domaine, leurs relations (avec cardinalités), les valeurs d'état et les invariants. Deux paquets, à droite du diagramme, distinguent les **objets de transfert** (classes C# du dossier `Models/`) et les **services** (contrats du dossier `Services/`), comme le demande le §9.1. Détails : `../ContratsInterfaces.md` et `../Dictionnaire.md`.

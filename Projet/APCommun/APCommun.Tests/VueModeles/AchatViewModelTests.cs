@@ -17,7 +17,11 @@ namespace APCommun.Tests.VueModeles
 
         public AchatViewModelTests()
         {
-            vm = new AchatViewModel(auth, catalogue, transactions, navigation, new HorlogeSysteme()) { Carte = Fabrique.Carte() };
+            vm = new AchatViewModel(auth, catalogue, transactions, navigation)
+            {
+                Carte = Fabrique.Carte(),
+                DelaiRejeu = TimeSpan.Zero   // pas d'attente avant le rejeu automatique pendant les tests
+            };
         }
 
         /// <summary>Ouvre l'écran avec ces offres puis choisit la première.</summary>
@@ -73,46 +77,64 @@ namespace APCommun.Tests.VueModeles
         }
 
         [Fact]
-        public async Task RM006_resultat_inconnu_le_nouvel_essai_garde_la_meme_cle()
+        public async Task DA27_reponse_perdue_rejouee_automatiquement_avec_la_meme_cle()
         {
             await ChoisirPremiereOffreAsync(Fabrique.Offre("o1", 50m));
             transactions.ErreursAchat.Enqueue(new ApiException(503, "Service indisponible"));
 
-            await vm.ConfirmerAchatCommand.ExecuteAsync(null);   // 1er essai : réponse inconnue
-            Assert.True(vm.EtapeErreur);
-
-            await vm.ReessayerCommand.ExecuteAsync(null);        // retour à la confirmation
-            await vm.ConfirmerAchatCommand.ExecuteAsync(null);   // 2e essai : réussi
+            await vm.ConfirmerAchatCommand.ExecuteAsync(null);   // 1re demande perdue, rejeu automatique réussi
 
             Assert.True(vm.EtapeRecu);
+            Assert.Equal("T-1", vm.Recu!.Reference);         // reçu renvoyé par le serveur, pas reconstitué
             Assert.Equal(2, transactions.ClesRecues.Count);
             Assert.Equal(transactions.ClesRecues[0], transactions.ClesRecues[1]);   // pas de double achat possible
         }
 
         [Fact]
-        public async Task Section7_3_resultat_inconnu_mais_achat_retrouve_dans_l_historique()
+        public async Task DA27_toujours_sans_reponse_la_cle_est_gardee_pour_le_nouvel_essai()
         {
             await ChoisirPremiereOffreAsync(Fabrique.Offre("o1", 50m));
             transactions.ErreursAchat.Enqueue(new ApiException(0, "Le serveur ne répond pas."));
-            transactions.AchatRetrouve = new Recu { Reference = "T-77", Montant = 50m, Devise = "EUR" };
+            transactions.ErreursAchat.Enqueue(new ApiException(0, "Le serveur ne répond pas."));
 
-            await vm.ConfirmerAchatCommand.ExecuteAsync(null);
+            await vm.ConfirmerAchatCommand.ExecuteAsync(null);   // demande + rejeu : aucune réponse
 
-            Assert.True(vm.EtapeRecu);                       // le reçu est montré…
-            Assert.Equal("T-77", vm.Recu!.Reference);
-            Assert.Single(transactions.ClesRecues);          // … sans repayer
-            Assert.Equal(1, transactions.AppelsVerification);
+            Assert.True(vm.EtapeErreur);
+            Assert.StartsWith(Textes.Achat_ResultatInconnu, vm.ErreurDetail);
+            Assert.Null(vm.Recu);                                // aucun reçu deviné
+
+            await vm.ReessayerCommand.ExecuteAsync(null);
+            await vm.ConfirmerAchatCommand.ExecuteAsync(null);   // l'utilisateur relance : même demande
+
+            Assert.True(vm.EtapeRecu);
+            Assert.Equal(3, transactions.ClesRecues.Count);
+            Assert.Single(transactions.ClesRecues.Distinct());   // une seule intention, une seule clé
         }
 
         [Fact]
-        public async Task Section7_3_refus_definitif_pas_de_verification_de_l_historique()
+        public async Task DA27_refus_apres_une_reponse_perdue_n_affirme_rien()
+        {
+            await ChoisirPremiereOffreAsync(Fabrique.Offre("o1", 50m));
+            transactions.ErreursAchat.Enqueue(new ApiException(0, "Le serveur ne répond pas."));
+            transactions.ErreursAchat.Enqueue(new ApiException(409, "Offer not available", "OFFER_NOT_AVAILABLE"));
+
+            await vm.ConfirmerAchatCommand.ExecuteAsync(null);
+
+            Assert.True(vm.EtapeErreur);
+            Assert.StartsWith(Textes.Achat_PeutEtreDejaAchete, vm.ErreurDetail);   // la 1re demande a pu aboutir
+            Assert.Null(vm.Recu);
+        }
+
+        [Fact]
+        public async Task Refus_definitif_direct_pas_de_rejeu()
         {
             await ChoisirPremiereOffreAsync(Fabrique.Offre("o1", 50m));
             transactions.ErreursAchat.Enqueue(new ApiException(409, "Offer reserved"));
 
             await vm.ConfirmerAchatCommand.ExecuteAsync(null);
 
-            Assert.Equal(0, transactions.AppelsVerification);
+            Assert.Single(transactions.ClesRecues);   // un refus n'est jamais rejoué
+            Assert.DoesNotContain(Textes.Achat_PeutEtreDejaAchete, vm.ErreurDetail);
         }
 
         [Fact]
@@ -124,13 +146,11 @@ namespace APCommun.Tests.VueModeles
         }
 
         [Fact]
-        public async Task RM006_reseau_coupe_meme_cle_au_nouvel_essai()
+        public async Task RM006_reseau_coupe_meme_cle_au_rejeu()
         {
             await ChoisirPremiereOffreAsync(Fabrique.Offre("o1", 50m));
             transactions.ErreursAchat.Enqueue(new ApiException(0, "Impossible de joindre le serveur."));
 
-            await vm.ConfirmerAchatCommand.ExecuteAsync(null);
-            await vm.ReessayerCommand.ExecuteAsync(null);
             await vm.ConfirmerAchatCommand.ExecuteAsync(null);
 
             Assert.Equal(transactions.ClesRecues[0], transactions.ClesRecues[1]);

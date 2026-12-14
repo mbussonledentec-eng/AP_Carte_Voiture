@@ -1,6 +1,6 @@
 # Diagramme de déploiement
 
-Version du projet : 1.2 (version remise) — Exigences : §12, EF002, ENF011. Fichier : `15_Deploiement.drawio`.
+Version du projet : 1.3 (version commune unique) — Exigences : §12, EF002, ENF011. Fichier : `15_Deploiement.drawio`.
 
 ## Éléments
 | Nœud | Contenu |

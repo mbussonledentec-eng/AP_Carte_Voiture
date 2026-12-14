@@ -94,42 +94,20 @@ namespace APCommun.Services
         public async Task<List<Offre>> RecupererOffresAsync(Carte carte, CancellationToken annulation = default) =>
             ConstruireOffres(Analyser(await EnvoyerAsync(HttpMethod.Get, RouteOffres(carte.Id), annulation: annulation)), carte);
 
-        public async Task<Recu?> VerifierAchatAsync(Offre offre, Carte? carte, DateTime depuis)
-        {
-            List<LigneHistorique> lignes = await RecupererHistoriqueAsync();
-            string? nomCarte = carte?.NomComplet ?? offre.NomCarte;
-            LigneHistorique? trouvee = lignes.FirstOrDefault(l =>
-                l.TypeLibelle == "Achat" && l.StatutLibelle == "Réussie"
-                && l.Date is DateTime d && d >= depuis.AddSeconds(-30)
-                && (l.Montant == null || l.Montant == offre.Prix)
-                && (string.IsNullOrEmpty(nomCarte) || l.NomCarte == nomCarte));
-            if (trouvee == null) return null;
-
-            MarquerReservationsTerminees(offre.Id);
-            return new Recu
-            {
-                Reference = string.IsNullOrWhiteSpace(trouvee.Id) ? "—" : trouvee.Id,
-                Montant = trouvee.Montant ?? offre.Prix,
-                Devise = trouvee.Devise ?? offre.Devise,
-                Date = trouvee.Date ?? horloge.Maintenant,
-                NomCarte = nomCarte ?? "",
-                Vendeur = offre.Vendeur
-            };
-        }
-
         // RM005 : seuls ces statuts finaux positifs valident un achat. Tout le reste (statut absent,
         // inconnu, en attente, en cours, échoué…) est refusé : pas de reçu.
         private static readonly string[] StatutsReussis =
             { "success", "succeeded", "successful", "completed", "complete", "confirmed", "executed", "done", "paid" };
 
-        // Statuts « en attente » : l'issue est inconnue, il faut vérifier l'historique avant de réessayer.
+        // Statuts « en attente » : l'issue est inconnue ; l'écran renvoie la même demande avec la même clé (DA-27).
         private static readonly string[] StatutsEnAttente =
             { "pending", "processing", "in_progress", "in-progress", "requested", "queued", "unknown" };
 
         /// <summary>
         /// RM005 / RM006 : le reçu n'est produit que si le serveur renvoie un statut final positif
         /// ET un identifiant de transaction. <paramref name="cleIdempotence"/> reste identique tant que
-        /// l'utilisateur rejoue la même intention d'achat (réponse perdue, délai dépassé).
+        /// la même intention d'achat est rejouée (réponse perdue, délai dépassé) : le serveur renvoie
+        /// alors le résultat de la première demande, donc le reçu exact de cette offre (DA-27).
         /// </summary>
         public async Task<Recu> AcheterAsync(Offre offre, Carte? carte, string cleIdempotence)
         {
@@ -159,8 +137,8 @@ namespace APCommun.Services
 
         /// <summary>
         /// Valide le statut renvoyé par POST /orders/buy. Absent, inconnu ou non final : exception.
-        /// Un statut « en attente » est traité comme une réponse inconnue (code 502 : l'écran relit
-        /// l'historique avant de proposer de renvoyer la même demande avec la même clé).
+        /// Un statut « en attente » est traité comme une réponse inconnue (code 502 : l'écran renvoie
+        /// la même demande avec la même clé, DA-27).
         /// </summary>
         internal static void ControlerStatutAchat(string? statutBrut)
         {
@@ -228,6 +206,7 @@ namespace APCommun.Services
                 foreach (var tr in transactions)
                     couts[tr.Copie!] = tr.Prix!.Value;   // la plus récente écrase les anciennes
             }
+            catch (OperationCanceledException) { throw; }   // compte changé (DA-29) : ne pas continuer avec l'ancien portefeuille
             catch { /* historique indisponible : le coût restera inconnu */ }
             return couts;
         }
@@ -238,14 +217,16 @@ namespace APCommun.Services
         /// </summary>
         public async Task<List<Offre>> RecupererMesOffresAsync(IEnumerable<Carte> cartes)
         {
+            int generation = session.Generation;
             Moi moi = Profil ?? await RecupererMoiAsync();
             List<Carte> distinctes = cartes.GroupBy(c => c.Id).Select(g => g.First()).ToList();
 
             List<Offre>[] resultats = await Task.WhenAll(distinctes.Select(async c =>
             {
                 try { return await RecupererOffresAsync(c); }
-                catch { return new List<Offre>(); }
+                catch (Exception e) when (e is not OperationCanceledException) { return new List<Offre>(); }
             }));
+            VerifierGeneration(generation);   // DA-29 : les offres de l'ancien compte ne sont jamais renvoyées
 
             return resultats.SelectMany(x => x).Where(moi.EstVendeur).OrderBy(o => o.NomCarte).ToList();
         }
@@ -372,11 +353,33 @@ namespace APCommun.Services
         #endregion
 
         #region Outils
+        /// <summary>
+        /// Envoie une requête authentifiée. DA-29 : le numéro de session est noté au départ ; si l'utilisateur
+        /// s'est déconnecté avant la réponse, celle-ci (ou son erreur) appartient à l'ancien compte : elle est
+        /// ignorée (SessionChangeeException) et ne modifie ni le jeton, ni le profil, ni les écrans.
+        /// </summary>
         private async Task<string?> EnvoyerAsync(HttpMethod methode, string chemin, object? corps = null, bool reessai = true,
                                                   string? cleIdempotence = null, CancellationToken annulation = default)
         {
+            int generation = session.Generation;
+            try
+            {
+                string? texte = await EnvoyerPourSessionAsync(generation, methode, chemin, corps, reessai, cleIdempotence, annulation);
+                VerifierGeneration(generation);
+                return texte;
+            }
+            catch (Exception) when (session.Generation != generation)
+            {
+                throw new SessionChangeeException();
+            }
+        }
+
+        private async Task<string?> EnvoyerPourSessionAsync(int generation, HttpMethod methode, string chemin, object? corps,
+                                                            bool reessai, string? cleIdempotence, CancellationToken annulation)
+        {
             if (!await AssurerAuthentificationAsync())
             {
+                VerifierGeneration(generation);   // déconnecté entre-temps : ne pas fermer la session du compte suivant
                 SignalerSessionExpiree();
                 throw new ApiException(401, "Connexion à l'API impossible.");
             }
@@ -397,13 +400,14 @@ namespace APCommun.Services
                         requete.Content = new StringContent(contenu, Encoding.UTF8, "application/json");
                     return requete;
                 }, methode == HttpMethod.Get, annulation);
+                VerifierGeneration(generation);   // avant de toucher au jeton : il peut appartenir au compte suivant
                 Journal.Requete(methode.Method, chemin, (int)reponse.StatusCode, Journal.Correlation(reponse));
 
                 // Jeton expiré : on renouvelle la session une fois, puis on rejoue la requête (EF003, REC15).
                 if ((int)reponse.StatusCode == 401 && reessai)
                 {
                     jeton = "";
-                    return await EnvoyerAsync(methode, chemin, corps, false, cleIdempotence, annulation);
+                    return await EnvoyerPourSessionAsync(generation, methode, chemin, corps, false, cleIdempotence, annulation);
                 }
 
                 // Toujours 401 après le renouvellement : la session est perdue (pas de boucle, EF003)
@@ -416,6 +420,12 @@ namespace APCommun.Services
             }
             catch (TaskCanceledException) when (!annulation.IsCancellationRequested) { throw new ApiException(0, "Le serveur ne répond pas."); }
             catch (HttpRequestException) { throw new ApiException(0, "Impossible de joindre le serveur."); }
+        }
+
+        /// <summary>DA-29 : la session a changé depuis l'envoi → la réponse appartient à l'ancien compte.</summary>
+        private void VerifierGeneration(int generation)
+        {
+            if (session.Generation != generation) throw new SessionChangeeException();
         }
 
         public event EventHandler? SessionExpiree;

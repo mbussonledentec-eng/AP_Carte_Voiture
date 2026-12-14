@@ -1,5 +1,14 @@
 # Corrections apportées aux diagrammes UML
 
+## 000. Mise à jour 1.3 — version commune unique : changement de compte et achats fiabilisés
+
+| Mise à jour | Fichiers |
+|---|---|
+| Version portée à **1.3 (version commune unique)** dans chaque légende | tous |
+| Achat : réponse inconnue → rejeu automatique de `POST /orders/buy` avec la **même** clé, reçu exact renvoyé par le serveur ; plus de lecture de l'historique (`VerifierAchatAsync` supprimée) ; refus au rejeu → message prudent | 07, 14, 16 |
+| Déconnexion : `Session.Vider()` augmente `Generation` et envoie `Videe` (onglets vidés, réponses de l'ancien compte ignorées) | 05 |
+| Composants : `VueModeleCompte`, `Generation` / `Videe` de la session, reprise réseau dans `App` | 04 |
+
 ## 00. Mise à jour 1.2 — fusion des deux versions du code (décembre 2026)
 
 | Mise à jour | Fichiers |

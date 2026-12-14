@@ -84,25 +84,19 @@ namespace APCommun.Tests.Outils
             return Task.FromResult(new Recu { Reference = "T-1", Montant = offre.Prix, Devise = offre.Devise });
         }
 
-        /// <summary>Reçu renvoyé par VerifierAchatAsync (null = aucun achat retrouvé dans l'historique).</summary>
-        public Recu? AchatRetrouve { get; set; }
-        public int AppelsVerification { get; private set; }
-
-        public Task<Recu?> VerifierAchatAsync(Offre offre, Carte? carte, DateTime depuis)
-        {
-            AppelsVerification++;
-            return Task.FromResult(AchatRetrouve);
-        }
-
         public Task<Reservation> ReserverAsync(Offre offre) =>
             Task.FromResult(new Reservation { Id = "r1", OffreId = offre.Id, ExpireLe = DateTime.Now.AddMinutes(5) });
 
         public Task<List<Reservation>> RecupererReservationsAsync() => Task.FromResult(new List<Reservation>());
         public Task AnnulerReservationAsync(Reservation r) => Task.CompletedTask;
 
+        /// <summary>Erreur levée par RecupererPortefeuilleAsync (null = réponse normale) : simule le hors-ligne.</summary>
+        public Exception? ErreurPortefeuille { get; set; }
+
         public Task<List<PositionPortefeuille>> RecupererPortefeuilleAsync()
         {
             AppelsPortefeuille++;
+            if (ErreurPortefeuille != null) throw ErreurPortefeuille;
             return Task.FromResult(Portefeuille);
         }
 

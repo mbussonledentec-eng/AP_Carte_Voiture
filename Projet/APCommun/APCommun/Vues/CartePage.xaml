@@ -47,7 +47,7 @@
 
             <Border Style="{StaticResource Champ}">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                    <Label Text="🔍" VerticalOptions="Center" FontSize="15" />
+                    <Label AutomationProperties.IsInAccessibleTree="False" Text="🔍" VerticalOptions="Center" FontSize="15" />
                     <Entry SemanticProperties.Description="Rechercher une marque, un modèle…"
                         Grid.Column="1"
                         Text="{Binding Recherche}"
@@ -105,7 +105,7 @@
 
                 <CollectionView.EmptyView>
                     <VerticalStackLayout Padding="30,50" Spacing="10" HorizontalOptions="Center">
-                        <Label Text="🏎️" FontSize="44" HorizontalOptions="Center" />
+                        <Label AutomationProperties.IsInAccessibleTree="False" Text="🏎️" FontSize="44" HorizontalOptions="Center" />
                         <Label Text="Aucune carte à afficher" FontSize="18" FontAttributes="Bold"
                                TextColor="{DynamicResource TextePrincipal}" HorizontalOptions="Center" />
                         <Label Text="Modifiez votre recherche ou vos filtres." FontSize="13"

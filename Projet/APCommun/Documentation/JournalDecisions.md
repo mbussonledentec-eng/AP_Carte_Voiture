@@ -2,7 +2,7 @@
 
 Document de la section 9.3 du cahier des charges (journal des décisions d'architecture). Chaque décision indique le contexte, les options étudiées, le choix retenu et ses conséquences.
 
-Version du projet : 1.2 (version remise, fusion des deux versions de l'équipe) — Exigences concernées : ENF006, ENF007, section 13 du cahier.
+Version du projet : 1.3 (version commune unique : fusion de l'équipe + fiabilisation du changement de compte et des achats) — Exigences concernées : ENF006, ENF007, section 13 du cahier.
 
 Statuts : **Retenue** (appliquée dans le code), **À revoir** (limite connue).
 
@@ -35,9 +35,11 @@ Statuts : **Retenue** (appliquée dans le code), **À revoir** (limite connue).
 | DA-23 | Pas de booster ni de modification de l'API | Retenue |
 | DA-24 | Période de l'historique filtrée dans l'application | Retenue |
 | DA-25 | Horloge, navigation, dialogues et services de l'appareil injectés | Retenue |
-| DA-26 | Lectures rejouées, écritures jamais rejouées | Retenue |
-| DA-27 | Achat confirmé seulement par un statut final, vérification par l'historique | Retenue |
+| DA-26 | Lectures rejouées par le client HTTP, écritures jamais rejouées par lui | Retenue |
+| DA-27 | Achat à réponse perdue : rejeu de la même clé, jamais de rapprochement par l'historique | Retenue (1.3) |
 | DA-28 | Modèles partagés entre lecture de l'API et affichage | À revoir |
+| DA-29 | Changement de compte : génération de session et écrans vidés | Retenue (1.3) |
+| DA-30 | Arrière-plan et reprise du réseau | Retenue (1.3) |
 
 ## DA-01 — MVVM avec CommunityToolkit.Mvvm
 
@@ -100,7 +102,7 @@ Statuts : **Retenue** (appliquée dans le code), **À revoir** (limite connue).
 - **Contexte** : une demande répétée après un délai réseau ne doit pas créer de double transaction (RM006, EF035).
 - **Options** : (a) clé seulement pour achat et cadeau ; (b) clé sur tous les POST ; (c) aucune clé, blocage du bouton seul.
 - **Décision** : option (b). L'en-tête `Idempotency-Key` est ajouté à tout POST ; la clé est créée une fois par intention (GUID) et conservée lors du rejeu après un 401. Les boutons sont aussi bloqués pendant l'envoi.
-- **Conséquences** : protection contre la double transaction à deux niveaux. Le nom exact de l'en-tête reste à confirmer avec le contrat. Après une réponse inconnue, l'historique est relu avant tout nouvel essai (DA-27).
+- **Conséquences** : protection contre la double transaction à deux niveaux. Le nom exact de l'en-tête reste à confirmer avec le contrat. Après une réponse inconnue, l'écran d'achat renvoie une fois la même demande avec la même clé (DA-27, version 1.3).
 
 ## DA-10 — Jetons en stockage sécurisé, identifiants gardés en mémoire
 
@@ -214,19 +216,21 @@ Statuts : **Retenue** (appliquée dans le code), **À revoir** (limite connue).
 - **Décision** : option (b) : `IHorloge`, `INavigationService`, `IDialogueService`, et les interfaces MAUI `IConnectivity`, `IPreferences`, `ISecureStorage`, `IFileSystem`, toutes enregistrées dans `MauiProgram`. Les modèles d'affichage, qui n'ont pas de constructeur injecté, lisent `Horloge.Maintenant` (même instance que le conteneur).
 - **Conséquences** : un test fige l'heure, enregistre les navigations, répond aux confirmations et remplace le stockage par un dictionnaire. Compromis assumé pour les modèles (accès statique à l'horloge, remplaçable en une ligne).
 
-## DA-26 — Lectures rejouées, écritures jamais rejouées
+## DA-26 — Lectures rejouées par le client HTTP, écritures jamais rejouées par lui
 
 - **Contexte** : §7.1 : « limiter les relances automatiques aux opérations sûres » ; ENF005 : supporter perte de réseau et délai dépassé.
 - **Options** : (a) aucune relance ; (b) relance de toutes les requêtes ; (c) relance des seules lectures.
 - **Décision** : option (c). Un GET est tenté jusqu'à 3 fois (attente 0,5 s puis 1 s, `Retry-After` respecté) après une coupure, un délai dépassé, un 429 ou un 502/503/504. Un POST, PATCH ou DELETE n'est jamais rejoué automatiquement. Chaque requête porte un `X-Correlation-Id` (ENF008). Le chargement du Marché et de la fiche est annulé quand l'écran est quitté (`CancellationToken`).
 - **Conséquences** : moins d'erreurs passagères visibles, aucune double écriture. Une erreur durable apparaît après environ 1,5 s de plus.
+- **Précision 1.3** : le seul rejeu d'une écriture est celui de l'achat, décidé par l'écran d'achat avec la **même** clé d'idempotence (DA-27). `EnvoyerHttpAsync` ne rejoue toujours que les GET.
 
-## DA-27 — Achat confirmé seulement par un statut final, vérification par l'historique
+## DA-27 — Achat à réponse perdue : rejeu de la même clé, jamais de rapprochement par l'historique
 
-- **Contexte** : RM005 (réussite = statut final positif + identifiant) et §7.3 (« interroger le statut avant de proposer une nouvelle tentative »). Le contrat n'a pas de route de statut par clé d'idempotence.
-- **Options** : (a) accepter tout statut non négatif ; (b) liste blanche de statuts finaux ; (c) (b) + relecture de l'historique après une réponse inconnue.
-- **Décision** : option (c). `ControlerStatutAchat` n'accepte que `success`, `completed`, `confirmed`, `executed`… ; statut absent, inconnu ou en attente → réponse inconnue (502). Après une réponse inconnue (0 ou 5xx), `AchatViewModel` appelle `VerifierAchatAsync`, qui relit `GET /transactions` : si l'achat y figure, le reçu est affiché ; sinon la même clé est gardée pour un nouvel essai.
-- **Conséquences** : jamais de reçu inventé ni de double achat. Si l'historique est lui-même injoignable, l'achat reste « à vérifier ».
+- **Contexte** : RM005 (réussite = statut final positif + identifiant), RM006 (une clé envoyée deux fois = une seule transaction) et §7.3 (réponse inconnue). Jusqu'à la 1.2, après une réponse perdue, `VerifierAchatAsync` cherchait dans `GET /transactions` un achat de même nom de carte, même prix et date récente. Revue de l'équipe : deux offres semblables (même carte, même prix, même vendeur) achetées à quelques secondes d'écart pouvaient être confondues, et un reçu pouvait être attribué à la mauvaise offre.
+- **Options** : (a) garder le rapprochement par l'historique ; (b) rapprocher par identifiant d'offre dans l'historique (le contrat OpenAPI ne décrit pas ce champ) ; (c) renvoyer la même demande avec la même clé et afficher le reçu que le serveur renvoie.
+- **Décision** : option (c). `ControlerStatutAchat` n'accepte toujours que les statuts finaux positifs ; statut absent, inconnu ou « en attente » = réponse inconnue (502). Sur une réponse inconnue (réseau coupé, délai dépassé, 5xx, en attente), `AchatViewModel.AcheterAvecRejeuAsync` attend 1 s puis renvoie **une fois** `POST /orders/buy` avec la **même** `Idempotency-Key` : le serveur renvoie le résultat de la première demande, donc l'identifiant de transaction exact de **cette** offre. Si le rejeu reste sans réponse, la clé est gardée et « Réessayer » renvoie encore la même demande (« Achat non confirmé »). Si le rejeu reçoit un refus (404, 409, 410), l'écran n'affirme rien : la première demande a pu aboutir, l'utilisateur est invité à vérifier son garage (`Achat_PeutEtreDejaAchete`). `VerifierAchatAsync` est supprimée.
+- **Hypothèse à confirmer avec l'encadrant** : le serveur applique RM006, c'est-à-dire qu'il mémorise le résultat de chaque clé. Le contrat OpenAPI du groupe 4 ne documente ni l'en-tête `Idempotency-Key` ni le comportement d'un rejeu. Si le serveur ignore la clé, le rejeu d'un achat déjà exécuté reçoit « offre indisponible » (une offre ne se vend qu'une fois) : l'écran affiche alors le message prudent ci-dessus, jamais un faux reçu ni un double paiement.
+- **Conséquences** : un reçu n'est affiché que s'il vient du serveur pour cette clé ; deux achats proches ne peuvent plus être confondus (test `DA27_deux_offres_semblables_achetees_coup_sur_coup_ne_sont_jamais_confondues`). Coût : une seconde d'attente avant le rejeu.
 
 ## DA-28 — Modèles partagés entre lecture de l'API et affichage
 
@@ -234,4 +238,23 @@ Statuts : **Retenue** (appliquée dans le code), **À revoir** (limite connue).
 - **Options** : (a) DTO séparés + conversion ; (b) mêmes classes (`Carte`, `Offre`, `Reservation`…) pour lire l'API et afficher.
 - **Décision** : option (b), pour limiter le code dupliqué ; les noms JSON sont isolés par `[JsonProperty]` et par la lecture par clés de `ServiceApi`.
 - **Conséquences** : moins de code ; à séparer si l'API change souvent. Écart assumé, noté dans le README.
+
+## DA-29 — Changement de compte : génération de session et écrans vidés
+
+- **Contexte** : EF004 et §12 (aucune donnée d'un compte visible par le suivant). Les pages des onglets (Marché, Garage, Vendre, Réservations, Ordres) restent en mémoire dans le Shell avec leur ViewModel. Revue de l'équipe : après « A se déconnecte, B se connecte puis passe hors ligne », le garage et la liste d'A restaient affichés, car le chargement de B échouait et rien ne les remplaçait. Une réponse réseau d'A arrivée après la déconnexion pouvait aussi remplir l'écran de B, et un 401 tardif d'A pouvait effacer le jeton de B.
+- **Options** : (a) recréer tout le Shell à chaque connexion ; (b) vider les écrans à la déconnexion et ignorer les réponses de l'ancienne session.
+- **Décision** : option (b).
+  - `Session.Vider()` augmente `Generation` puis envoie l'événement `Videe`.
+  - Les ViewModels d'onglet héritent de `VueModeleCompte` : à `Videe`, `ViderDonnees()` remet listes, formulaires, messages et indicateurs à zéro.
+  - `ServiceApi.EnvoyerAsync` et `GetBrutAsync` notent la génération au départ ; si elle a changé à l'arrivée, la réponse (ou son erreur) est remplacée par `SessionChangeeException` (une `OperationCanceledException`) **avant** toute action sur le jeton, le profil ou le 401. Le renouvellement et la connexion ignorent aussi un jeton reçu après une déconnexion.
+  - Les écrans traitent `OperationCanceledException` comme une annulation : aucun message.
+  - `ServiceTempsReel` ignore un message reçu avant l'arrêt mais traité après (numéro de connexion).
+- **Conséquences** : aucune donnée d'A ne réapparaît chez B, même hors ligne (test `DA29_A_consulte_son_garage_puis_B_hors_ligne_ne_voit_rien_de_A`). Les pages poussées (fiche, achat, historique…) sont fermées par la navigation vers `//Connexion` ; elles ne sont pas abonnées à `Videe` (elles seraient gardées en mémoire par la session).
+
+## DA-30 — Arrière-plan et reprise du réseau
+
+- **Contexte** : ENF010 (pas de travail réseau inutile en arrière-plan), ENF005 et §7.2 (reprise après coupure).
+- **Options** : (a) laisser les minuteries tourner ; (b) s'appuyer sur l'état du temps réel, déjà arrêté par `App` quand la fenêtre passe en arrière-plan.
+- **Décision** : option (b). La relecture périodique de la fiche ne fait aucune requête quand le temps réel est `Arrete` (arrière-plan ou déconnexion) : `OnDisappearing` n'est pas appelé quand l'application passe en arrière-plan. Au retour du réseau, `App.ReseauChange` relance tout de suite le temps réel s'il était en reconnexion, sans attendre le palier de 30 s ; sa reconnexion déclenche la relecture REST des écrans. Les gestionnaires `async void` de `App` et la déconnexion rattrapent leurs erreurs ; la déconnexion a lieu même si l'arrêt du temps réel échoue.
+- **Conséquences** : comportement à vérifier sur l'appareil (procès-verbal de recette, cas PV-07 et PV-08).
 

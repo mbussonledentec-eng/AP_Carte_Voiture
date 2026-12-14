@@ -44,6 +44,9 @@
   <data name="Cours_PerimeCourt" xml:space="preserve"><value>⚠ Périmé</value></data>
   <data name="Achat_CoursPerime" xml:space="preserve"><value>⚠ Le cours de cette carte n'est plus à jour. Le prix de l'offre est revérifié avant l'achat.</value></data>
   <data name="Achat_OffreDisparue" xml:space="preserve"><value>Cette offre n'est plus disponible : elle a été vendue, réservée ou retirée.</value></data>
+  <data name="Achat_NonConfirme" xml:space="preserve"><value>Achat non confirmé</value></data>
+  <data name="Achat_ResultatInconnu" xml:space="preserve"><value>Le serveur n'a pas confirmé l'achat, même après une seconde demande. Touchez « Réessayer » : la même demande sera renvoyée et ne peut pas être payée deux fois.</value></data>
+  <data name="Achat_PeutEtreDejaAchete" xml:space="preserve"><value>L'offre n'est plus disponible. Votre première demande, restée sans réponse, a peut-être abouti : vérifiez votre garage et votre historique avant d'acheter une autre offre.</value></data>
   <data name="Achat_PrixChange" xml:space="preserve"><value>Le prix de l'offre a changé : {0} → {1}. Vérifiez puis confirmez à nouveau.</value></data>
   <data name="Catalogue_HorsLigneCache" xml:space="preserve"><value>⚠ Hors ligne : ces cartes sont les dernières enregistrées sur l'appareil, leurs cours peuvent être périmés.</value></data>
   <data name="Catalogue_Reprise" xml:space="preserve"><value>Chargement interrompu : tirez la liste vers le bas pour reprendre là où il s'est arrêté.</value></data>

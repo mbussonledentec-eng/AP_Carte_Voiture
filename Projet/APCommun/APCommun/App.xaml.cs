@@ -30,7 +30,7 @@ namespace APCommun
             this.dialogue = dialogue;
 
             // Bandeau d'état : réseau perdu ou temps réel interrompu (UX002, EF023)
-            connectivity.ConnectivityChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ActualiserEtatConnexion);
+            connectivity.ConnectivityChanged += (_, _) => MainThread.BeginInvokeOnMainThread(ReseauChange);
             tempsReel.EtatChange += (_, _) => ActualiserEtatConnexion();
 
             // Alertes des événements importants (EF044, EF063)
@@ -52,12 +52,22 @@ namespace APCommun
             ActualiserEtatConnexion();
         }
 
+        // async void obligatoire (gestionnaire d'événement) : toute erreur est rattrapée ici,
+        // sinon elle fermerait l'application.
         private async void RetourConnexionAsync()
         {
-            await tempsReel.ArreterAsync();
-            authService.Deconnexion();
-            await navigation.AllerAsync("//Connexion");
-            await dialogue.InformerAsync(Textes.Erreur_SessionExpiree, Textes.Message_Reconnexion, Textes.Bouton_Ok);
+            try
+            {
+                try { await tempsReel.ArreterAsync(); }
+                catch (Exception ex) { Journal.Erreur("Arrêt du temps réel", ex); }
+                authService.Deconnexion();   // EF004 : toujours exécutée
+                await navigation.AllerAsync("//Connexion");
+                await dialogue.InformerAsync(Textes.Erreur_SessionExpiree, Textes.Message_Reconnexion, Textes.Bouton_Ok);
+            }
+            catch (Exception ex)
+            {
+                Journal.Erreur("Retour à la connexion", ex);
+            }
         }
 
         protected override Window CreateWindow(IActivationState? activationState)
@@ -65,13 +75,41 @@ namespace APCommun
             Window fenetre = new Window(services.GetRequiredService<AppShell>());
 
             // ENF010 : pas de connexion temps réel quand l'application est en arrière-plan…
-            fenetre.Stopped += async (_, _) => await tempsReel.ArreterAsync();
+            fenetre.Stopped += async (_, _) =>
+            {
+                try { await tempsReel.ArreterAsync(); }
+                catch (Exception ex) { Journal.Erreur("Arrêt du temps réel", ex); }
+            };
             // … et reprise au retour (avec resynchronisation REST, section 7.2).
             fenetre.Resumed += async (_, _) =>
             {
-                if (authService.EstAuthentifie) await tempsReel.DemarrerAsync();
+                try
+                {
+                    if (authService.EstAuthentifie) await tempsReel.DemarrerAsync();
+                }
+                catch (Exception ex) { Journal.Erreur("Reprise du temps réel", ex); }
             };
             return fenetre;
+        }
+
+        /// <summary>
+        /// Reprise réseau : sans attendre le prochain essai automatique (jusqu'à 30 s), on relance tout de
+        /// suite le temps réel ; sa reconnexion déclenche la relecture REST des écrans (section 7.2).
+        /// </summary>
+        private async void ReseauChange()
+        {
+            ActualiserEtatConnexion();
+            try
+            {
+                bool reseau = connectivity.NetworkAccess == NetworkAccess.Internet;
+                if (reseau && authService.EstAuthentifie
+                    && tempsReel.Etat is EtatTempsReel.Reconnexion or EtatTempsReel.Deconnecte)
+                {
+                    await tempsReel.ArreterAsync();
+                    await tempsReel.DemarrerAsync();
+                }
+            }
+            catch (Exception ex) { Journal.Erreur("Reprise réseau", ex); }
         }
 
         private void ActualiserEtatConnexion()

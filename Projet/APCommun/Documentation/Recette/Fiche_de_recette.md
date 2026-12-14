@@ -1,9 +1,9 @@
 # Fiche de recette — APCommun (annexe B du cahier des charges)
 
-Version testée : 1.2 · Appareil : ______________________ (modèle, version d'Android) · API : https://api-cartes-g4.fldsio.com
+Version testée : 1.3 · Appareil : ______________________ (modèle, version d'Android) · API : https://api-cartes-g4.fldsio.com
 Date : ____ / ____ / 2026 · Testeur : ______________________ · Comptes utilisés : A = ____________ , B = ____________
 
-Rapport des tests automatisés : `rapport-tests.html` (dans ce dossier, produit par `APCommun.Tests/lancer-tests.cmd`). Nombre de tests réussis : ______ / ______
+Procès-verbal d'exécution (contrôles 1.3, deux comptes, captures) : `Proces_verbal_recette.md`. Rapport des tests automatisés : `rapport-tests.html` (dans ce dossier, produit par `APCommun.Tests/lancer-tests.cmd`). Nombre de tests réussis : ______ / ______
 
 ## Avant de commencer
 
@@ -22,7 +22,7 @@ Rapport des tests automatisés : `rapport-tests.html` (dans ce dossier, produit 
 | REC03 | 1. Ouvrir la fiche d'une carte. 2. Attendre sans toucher l'écran (jusqu'à 1 minute) qu'un nouveau cours arrive du serveur. | Le cours, la variation (▲/▼) et l'heure « Mis à jour le … » changent seuls, en moins de 2 s après l'arrivée du cours, avec « ● En direct (temps réel) ». | | | |
 | REC04 | 1. Fiche d'une carte ouverte. 2. Activer le mode avion. 3. Attendre un peu plus d'une minute. | Le dernier prix reste affiché ; le bandeau « ⚠ Hors ligne » apparaît puis « ⚠ Cours périmé ». Désactiver le mode avion : retour à « En direct ». | | | |
 | REC05 | 1. Fiche → Acheter. 2. Choisir une offre moins chère que le solde. 3. Vérifier le récapitulatif puis Confirmer. | Un reçu avec un numéro de transaction ; le solde baisse ; la carte apparaît dans le Garage ; une seule ligne dans l'Historique. | | | |
-| REC06 | 1. Acheter : arriver au récapitulatif. 2. Activer le mode avion puis Confirmer. 3. Désactiver le mode avion et appuyer sur « Réessayer » puis Confirmer. | Au 1er essai : message de résultat inconnu (l'appli a relu l'historique sans trouver l'achat). Après la reprise : **une seule** transaction dans l'Historique (même clé d'idempotence). Si l'achat avait abouti, le reçu s'affiche directement. | | | |
+| REC06 | 1. Acheter : arriver au récapitulatif. 2. Activer le mode avion puis Confirmer. 3. Désactiver le mode avion et appuyer sur « Réessayer » puis Confirmer. | Mode avion avant Confirmer : l'appli ne peut pas relire l'offre et n'envoie rien (message de connexion). Pour une vraie réponse perdue, suivre le contrôle PV-03 du procès-verbal (mode avion juste **après** Confirmer) : « Achat non confirmé », puis après « Réessayer » un reçu, et **une seule** transaction dans l'Historique (même clé d'idempotence, renvoyée automatiquement une fois). | | | |
 | REC07 | 1. Avec A, ouvrir l'écran d'achat d'une carte mise en vente par B et choisir l'offre (sans confirmer). 2. Avec B (autre téléphone ou navigateur), retirer ou vendre cette offre. 3. Avec A, Confirmer. | « Cette offre n'est plus disponible… » ; aucun paiement ; la liste des offres est actualisée. | | | |
 | REC08 | 1. Acheter → Réserver une offre. 2. Ouvrir Échanges → Réservations et attendre la fin du compte à rebours (5 min). | Le compte à rebours s'arrête à « — », le statut passe à « Expirée » et le bouton « Annuler la réservation » disparaît ; l'état est relu par l'appli. | | | |
 | REC09 | 1. Échanges → Ordres : créer un ordre d'**achat** sur une carte avec un seuil **au-dessus** du cours actuel. 2. Attendre. | L'ordre passe à « Exécuté » sans recharger ; bandeau « ✅ Un ordre automatique a été exécuté » ; la carte apparaît dans le Garage. | | | |

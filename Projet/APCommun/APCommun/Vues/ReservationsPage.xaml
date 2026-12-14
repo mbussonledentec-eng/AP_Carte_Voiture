@@ -52,7 +52,7 @@
                 </VerticalStackLayout>
 
                 <VerticalStackLayout IsVisible="{Binding AucuneReservation}" Padding="0,40" Spacing="6" HorizontalOptions="Center">
-                    <Label Text="⏱️" FontSize="44" HorizontalOptions="Center" />
+                    <Label AutomationProperties.IsInAccessibleTree="False" Text="⏱️" FontSize="44" HorizontalOptions="Center" />
                     <Label Text="Aucune réservation" TextColor="{DynamicResource TextePrincipal}" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
                     <Label Text="Réservez une offre depuis la fiche d'une carte." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalOptions="Center" />
                 </VerticalStackLayout>

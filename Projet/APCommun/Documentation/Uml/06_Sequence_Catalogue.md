@@ -1,6 +1,6 @@
 # Diagramme de séquence — Catalogue et cours en temps réel
 
-Version du projet : 1.2 (version remise) — Exigences : EF010 à EF015, EF021, EF023, ENF004, ENF010, REC02 à REC04, REC14. Fichier : `06_Sequence_Catalogue.drawio`.
+Version du projet : 1.3 (version commune unique) — Exigences : EF010 à EF015, EF021, EF023, ENF004, ENF010, REC02 à REC04, REC14. Fichier : `06_Sequence_Catalogue.drawio`.
 
 ## Participants
 Utilisateur, CartePage, CarteListeViewModel, ServiceApi (catalogue), API REST, ITempsReel (SignalR), Cache (`CartesConnues` en mémoire et `ICacheCatalogue`, un fichier par compte).

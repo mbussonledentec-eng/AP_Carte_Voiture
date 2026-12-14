@@ -206,6 +206,10 @@ namespace APCommun.VueModels
                 while (!jeton.IsCancellationRequested)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(IntervalleSecondes), jeton);
+
+                    // ENF010 : application en arrière-plan (ou session fermée) → App a arrêté le temps réel.
+                    // La page n'a pas reçu OnDisappearing : on n'envoie aucune requête jusqu'au retour.
+                    if (tempsReel.Etat == EtatTempsReel.Arrete) continue;
                     tour++;
 
                     // Si le temps réel est connecté et vivant, il suffit : on ne relit pas le cours.

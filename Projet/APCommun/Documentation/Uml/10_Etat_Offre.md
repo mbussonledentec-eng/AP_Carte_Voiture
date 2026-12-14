@@ -1,6 +1,6 @@
 # Diagramme d'états — Offre de vente
 
-Version du projet : 1.2 (version remise) — Exigences : RM003 à RM005, EF024, EF031 à EF033, UX006, §7.3. Fichier : `10_Etat_Offre.drawio`. Chaque transition est notée « événement [garde] / résultat ».
+Version du projet : 1.3 (version commune unique) — Exigences : RM003 à RM005, EF024, EF031 à EF033, UX006, §7.3. Fichier : `10_Etat_Offre.drawio`. Chaque transition est notée « événement [garde] / résultat ».
 
 | De | Vers | Événement | Garde | Résultat |
 |---|---|---|---|---|

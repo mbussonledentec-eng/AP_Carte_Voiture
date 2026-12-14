@@ -38,7 +38,7 @@ namespace APCommun.Tests.VueModeles
                 C("Citroën", "DS", "epic", 200m),
                 C("Citroën", "2CV", "common", 20m),
             });
-            vm = new CarteListeViewModel(auth, catalogue, tempsReel, cache);
+            vm = new CarteListeViewModel(auth, catalogue, tempsReel, cache, Fabrique.Session());
         }
 
         [Fact]
@@ -139,7 +139,7 @@ namespace APCommun.Tests.VueModeles
 
             // Relance de l'appli sans réseau : la page 1 échoue
             FauxCatalogue horsLigne = new() { PageEnErreur = 1 };
-            CarteListeViewModel relance = new CarteListeViewModel(auth, horsLigne, tempsReel, cache);
+            CarteListeViewModel relance = new CarteListeViewModel(auth, horsLigne, tempsReel, cache, Fabrique.Session());
             await relance.ChargerCartesCommand.ExecuteAsync(null);
 
             Assert.Equal(8, relance.NombreTotal);
@@ -151,7 +151,7 @@ namespace APCommun.Tests.VueModeles
         {
             await vm.ChargerCartesCommand.ExecuteAsync(null);   // enregistré pour « leo »
             FauxAuthentification autre = new() { Profil = new Moi { Id = "u2", Username = "bob" } };
-            CarteListeViewModel vmBob = new CarteListeViewModel(autre, new FauxCatalogue { PageEnErreur = 1 }, tempsReel, cache);
+            CarteListeViewModel vmBob = new CarteListeViewModel(autre, new FauxCatalogue { PageEnErreur = 1 }, tempsReel, cache, Fabrique.Session());
 
             await vmBob.ChargerCartesCommand.ExecuteAsync(null);
 
@@ -209,7 +209,7 @@ namespace APCommun.Tests.VueModeles
         public VenteViewModelTests()
         {
             transactions.Portefeuille = new List<PositionPortefeuille> { golf };
-            vm = new VenteViewModel(transactions, dialogue);
+            vm = new VenteViewModel(transactions, dialogue, Fabrique.Session());
         }
 
         [Theory]
@@ -305,7 +305,7 @@ namespace APCommun.Tests.VueModeles
             {
                 new PositionPortefeuille { Id = "c1", Carte = clio, Quantite = 1 }
             };
-            vm = new OrdresViewModel(auth, catalogue, transactions, ordres, tempsReel, new HorlogeSysteme(), dialogue);
+            vm = new OrdresViewModel(auth, catalogue, transactions, ordres, tempsReel, new HorlogeSysteme(), dialogue, Fabrique.Session());
         }
 
         [Theory]

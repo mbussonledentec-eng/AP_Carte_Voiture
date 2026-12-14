@@ -2,7 +2,7 @@
 
 Document de la section 9.3 du cahier des charges (dictionnaire des données) : type, nullabilité, unité, exemple et règle de validation des champs échangés avec l'API.
 
-Version du projet : 1.2 (version remise) — Exigences concernées : §7.1, §8, RM011, RM012, annexe A.
+Version du projet : 1.3 (version commune unique) — Exigences concernées : §7.1, §8, RM011, RM012, annexe A.
 
 ## 1. Conventions générales
 

@@ -61,7 +61,8 @@
                 <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Lignes}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="models:LigneGarage">
-                            <Border Style="{StaticResource Tuile}" Padding="10" Stroke="{Binding Carte.RareteBrush}">
+                            <Border Style="{StaticResource Tuile}" Padding="10" Stroke="{Binding Carte.RareteBrush}"
+                                    SemanticProperties.Hint="Touchez pour ouvrir la fiche de la carte">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnLigneTapee" />
                                 </Border.GestureRecognizers>
@@ -107,7 +108,7 @@
 
                 <!-- Garage vide -->
                 <VerticalStackLayout IsVisible="{Binding EstVide}" Padding="0,40" Spacing="6" HorizontalOptions="Center">
-                    <Label Text="🏁" FontSize="44" HorizontalOptions="Center" />
+                    <Label AutomationProperties.IsInAccessibleTree="False" Text="🏁" FontSize="44" HorizontalOptions="Center" />
                     <Label Text="Votre garage est vide" TextColor="{DynamicResource TextePrincipal}" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
                     <Label Text="Achetez une carte sur le marché pour commencer votre collection." TextColor="{DynamicResource TexteSecondaire}"
                            FontSize="13" HorizontalTextAlignment="Center" />

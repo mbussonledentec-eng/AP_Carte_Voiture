@@ -66,6 +66,7 @@ namespace APCommun.Services
 
         public async Task<bool> AuthentifierAsync(AuthentificationRequete requete)
         {
+            int generation = session.Generation;
             jeton = "";
             string json = JsonConvert.SerializeObject(requete);
             using StringContent contenu = new StringContent(json, Encoding.UTF8, "application/json");
@@ -74,9 +75,10 @@ namespace APCommun.Services
             if (!reponse.IsSuccessStatusCode) { return false; }
 
             string corps = await reponse.Content.ReadAsStringAsync();
-            AuthentificationReponse resultat =
-                JsonConvert.DeserializeObject<AuthentificationReponse>(corps);
+            AuthentificationReponse? resultat =
+                JsonConvert.DeserializeObject<AuthentificationReponse>(corps);   // null si le corps est vide
             if (resultat == null || string.IsNullOrWhiteSpace(resultat.Jeton)) { return false; }
+            if (session.Generation != generation) { return false; }   // déconnecté pendant l'appel (DA-29)
 
             jeton = resultat.Jeton;
             jetonRenouvellement = resultat.JetonRenouvellement ?? string.Empty;
@@ -112,16 +114,23 @@ namespace APCommun.Services
         private async Task<bool> RenouvelerJetonAsync()
         {
             if (string.IsNullOrEmpty(jetonRenouvellement)) return false;
+            int generation = session.Generation;
             try
             {
                 string json = JsonConvert.SerializeObject(new { refreshToken = jetonRenouvellement });
                 using StringContent contenu = new StringContent(json, Encoding.UTF8, "application/json");
                 using HttpResponseMessage reponse = await client.PostAsync(urlBase + "auth/refresh", contenu);
-                if (!reponse.IsSuccessStatusCode) { jetonRenouvellement = string.Empty; return false; }
+                if (!reponse.IsSuccessStatusCode)
+                {
+                    if (session.Generation == generation) jetonRenouvellement = string.Empty;
+                    return false;
+                }
 
                 AuthentificationReponse? r = JsonConvert.DeserializeObject<AuthentificationReponse>(
                     await reponse.Content.ReadAsStringAsync());
                 if (r == null || string.IsNullOrWhiteSpace(r.Jeton)) return false;
+                // DA-29 : déconnecté pendant le renouvellement → ce jeton est celui de l'ancien compte, on l'oublie.
+                if (session.Generation != generation) return false;
 
                 jeton = r.Jeton;
                 if (!string.IsNullOrWhiteSpace(r.JetonRenouvellement)) jetonRenouvellement = r.JetonRenouvellement;
@@ -322,7 +331,23 @@ namespace APCommun.Services
             }
         }
 
+        /// <summary>Lecture (GET) protégée comme EnvoyerAsync : une réponse arrivée après une déconnexion est ignorée (DA-29).</summary>
         private async Task<string?> GetBrutAsync(string chemin, bool obligatoire, CancellationToken annulation = default)
+        {
+            int generation = session.Generation;
+            try
+            {
+                string? texte = await LireAsync(chemin, obligatoire, annulation);
+                VerifierGeneration(generation);
+                return texte;
+            }
+            catch (Exception) when (session.Generation != generation)
+            {
+                throw new SessionChangeeException();
+            }
+        }
+
+        private async Task<string?> LireAsync(string chemin, bool obligatoire, CancellationToken annulation)
         {
             try
             {

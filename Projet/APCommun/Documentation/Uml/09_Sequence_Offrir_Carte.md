@@ -1,6 +1,6 @@
 # Diagramme de séquence — Offrir une carte
 
-Version du projet : 1.2 (version remise) — Exigences : EF060, EF061, EF035, RM003, RM006, RM009, UX006, REC12, REC13. Fichier : `09_Sequence_Offrir_Carte.drawio`.
+Version du projet : 1.3 (version commune unique) — Exigences : EF060, EF061, EF035, RM003, RM006, RM009, UX006, REC12, REC13. Fichier : `09_Sequence_Offrir_Carte.drawio`.
 
 ## Participants
 Utilisateur, CadeauPage, CadeauViewModel, ServiceApi (activité), API REST, Notification.

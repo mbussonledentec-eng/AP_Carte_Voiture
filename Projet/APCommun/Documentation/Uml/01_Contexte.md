@@ -1,6 +1,6 @@
 # Diagramme de contexte
 
-Version du projet : 1.2 (version remise) — Exigences : §2, §2.3, RM001, ENF001. Fichier : `01_Contexte.drawio`.
+Version du projet : 1.3 (version commune unique) — Exigences : §2, §2.3, RM001, ENF001. Fichier : `01_Contexte.drawio`.
 
 ## Objectif
 Montrer la frontière du projet étudiant et les échanges avec le serveur fourni et avec les services de l'appareil.

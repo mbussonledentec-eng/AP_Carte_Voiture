@@ -6,13 +6,14 @@ using System.Collections.ObjectModel;
 
 namespace APCommun.VueModels
 {
-    public partial class ReservationsViewModel : ObservableObject
+    public partial class ReservationsViewModel : VueModeleCompte
     {
         private readonly ITransactionService transactionService;
         private readonly ITempsReel tempsReel;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public ReservationsViewModel(ITransactionService transactionService, ITempsReel tempsReel)
+        public ReservationsViewModel(ITransactionService transactionService, ITempsReel tempsReel, ISession session)
+            : base(session)
         {
             this.transactionService = transactionService;
             this.tempsReel = tempsReel;
@@ -25,6 +26,16 @@ namespace APCommun.VueModels
         [ObservableProperty] [NotifyPropertyChangedFor(nameof(AMessage))] private string message = "";
 
         public bool AMessage => !string.IsNullOrEmpty(Message);
+
+        /// <summary>DA-29 : déconnexion → plus aucune réservation du compte précédent.</summary>
+        protected override void ViderDonnees()
+        {
+            Reservations = new ObservableCollection<Reservation>();
+            expireesSignalees.Clear();
+            AucuneReservation = false;
+            Message = "";
+            EstOccupe = false;
+        }
 
         [RelayCommand]
         private async Task ChargerAsync()
@@ -40,6 +51,7 @@ namespace APCommun.VueModels
                 foreach (Reservation r in liste.Where(r => r.Expiree)) expireesSignalees.Add(r.Id);
                 AucuneReservation = liste.Count == 0;
             }
+            catch (OperationCanceledException) { /* réponse de l'ancien compte (DA-29) : ignorée */ }
             catch (Exception ex) { Message = ex is ApiException a ? $"{a.Titre} — {a.Message}" : ex.Message; }
             finally { EstOccupe = false; }
         }

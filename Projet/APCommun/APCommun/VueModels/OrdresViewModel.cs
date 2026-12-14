@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 
 namespace APCommun.VueModels
 {
-    public partial class OrdresViewModel : ObservableObject
+    public partial class OrdresViewModel : VueModeleCompte
     {
         private const string Achat = "Achat automatique";
         private const string Vente = "Vente automatique";
@@ -23,7 +23,9 @@ namespace APCommun.VueModels
 
         // Services fournis par l'injection de dépendances (MauiProgram)
         public OrdresViewModel(IAuthentificationService authService, ICatalogueService catalogueService, ITransactionService transactionService,
-                               IOrdreService ordreService, ITempsReel tempsReel, IHorloge horloge, IDialogueService dialogue)
+                               IOrdreService ordreService, ITempsReel tempsReel, IHorloge horloge, IDialogueService dialogue,
+                               ISession session)
+            : base(session)
         {
             this.dialogue = dialogue;
             this.authService = authService;
@@ -79,6 +81,7 @@ namespace APCommun.VueModels
         private void Info(string t) { CouleurMessage = Vert; Message = t; }
         private void Erreur(Exception ex)
         {
+            if (ex is OperationCanceledException) return;   // réponse de l'ancien compte (DA-29) : rien à afficher
             CouleurMessage = Rouge;
             Message = ex is ApiException a ? (a.Message != a.Titre ? $"{a.Titre} — {a.Message}" : a.Titre) : ex.Message;
         }
@@ -95,6 +98,7 @@ namespace APCommun.VueModels
                 if (catalogueService.CartesConnues.Count == 0)
                 {
                     try { await authService.AssurerAuthentificationAsync(); await catalogueService.RecupererCartesAsync(); }
+                    catch (OperationCanceledException) { return; }   // compte changé pendant le chargement
                     catch (Exception ex) { Erreur(ex); }
                 }
                 CartesDisponibles = new ObservableCollection<Carte>(
@@ -107,6 +111,7 @@ namespace APCommun.VueModels
                     CartesDisponibles = new ObservableCollection<Carte>(
                         catalogueService.CartesConnues.Values.OrderBy(c => c.NomComplet, StringComparer.Create(Affichage.Fr, true)));
                 }
+                catch (OperationCanceledException) { return; }
                 catch (Exception ex) { Erreur(ex); }
 
                 await RechargerOrdresAsync();
@@ -156,8 +161,11 @@ namespace APCommun.VueModels
                 }
                 else
                 {
-                    Carte carte = achat ? CarteChoisie! : ExemplaireChoisi!.Carte;
-                    await ordreService.CreerOrdreAsync(carte, achat ? null : ExemplaireChoisi, achat, seuil, DateExpiration, quantite);
+                    // Lecture sans « ! » : si rien n'est choisi, on le dit au lieu de planter.
+                    PositionPortefeuille? exemplaire = achat ? null : ExemplaireChoisi;
+                    Carte? carte = achat ? CarteChoisie : exemplaire?.Carte;
+                    if (carte == null) { Erreur(new Exception("Choisissez la carte de l'ordre.")); return; }
+                    await ordreService.CreerOrdreAsync(carte, exemplaire, achat, seuil, DateExpiration, quantite);
                     Info("Ordre créé.");
                 }
                 ReinitialiserFormulaire();
@@ -166,6 +174,18 @@ namespace APCommun.VueModels
             finally { EstOccupe = false; }
 
             await RechargerOrdresAsync();
+        }
+
+        /// <summary>DA-29 : déconnexion → ordres, exemplaires et formulaire du compte précédent effacés.</summary>
+        protected override void ViderDonnees()
+        {
+            ReinitialiserFormulaire();
+            Ordres = new ObservableCollection<OrdreAuto>();
+            Exemplaires = new ObservableCollection<PositionPortefeuille>();
+            CartesDisponibles = new ObservableCollection<Carte>();
+            AucunOrdre = false;
+            Message = "";
+            EstOccupe = false;
         }
 
         private void ReinitialiserFormulaire()

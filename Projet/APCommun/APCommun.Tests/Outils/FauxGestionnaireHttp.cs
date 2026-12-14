@@ -23,37 +23,63 @@ namespace APCommun.Tests.Outils
     {
         // Pour chaque « MÉTHODE chemin », la file des réponses à renvoyer dans l'ordre.
         // La dernière réponse d'une file est réutilisée pour les appels suivants.
-        private readonly Dictionary<string, Queue<Func<HttpResponseMessage>>> reponses = new();
+        private readonly Dictionary<string, Queue<Func<RequeteRecue, HttpResponseMessage>>> reponses = new();
+
+        // Requêtes « retenues » : le faux serveur attend le feu vert du test avant de répondre.
+        private readonly Dictionary<string, TaskCompletionSource> retenues = new();
 
         public List<RequeteRecue> Requetes { get; } = new();
 
         public void Repondre(string methode, string chemin, int statut, string json = "{}")
         {
-            Ajouter(methode, chemin, () => new HttpResponseMessage((HttpStatusCode)statut)
+            Ajouter(methode, chemin, _ => Reponse(statut, json));
+        }
+
+        /// <summary>
+        /// Réponse calculée d'après la requête reçue (corps, clé d'idempotence…) : sert à simuler
+        /// un serveur qui mémorise le résultat de chaque clé (RM006).
+        /// </summary>
+        public void RepondreSelon(string methode, string chemin, Func<RequeteRecue, HttpResponseMessage> reponse)
+        {
+            Ajouter(methode, chemin, reponse);
+        }
+
+        public static HttpResponseMessage Reponse(int statut, string json = "{}") =>
+            new HttpResponseMessage((HttpStatusCode)statut)
             {
                 Content = new StringContent(json, Encoding.UTF8, "application/json")
-            });
-        }
+            };
 
         /// <summary>Simule un réseau coupé (aucune réponse du serveur).</summary>
         public void CouperReseau(string methode, string chemin)
         {
-            Ajouter(methode, chemin, () => throw new HttpRequestException("Réseau coupé (test)"));
+            Ajouter(methode, chemin, _ => throw new HttpRequestException("Réseau coupé (test)"));
         }
 
         /// <summary>Simule un serveur trop lent (délai de la requête dépassé).</summary>
         public void DepasserDelai(string methode, string chemin)
         {
-            Ajouter(methode, chemin, () => throw new TaskCanceledException("Délai dépassé (test)"));
+            Ajouter(methode, chemin, _ => throw new TaskCanceledException("Délai dépassé (test)"));
+        }
+
+        /// <summary>
+        /// La prochaine requête « méthode chemin » reste en attente jusqu'à ce que le test appelle
+        /// SetResult() sur l'objet renvoyé : permet de se déconnecter pendant qu'une réponse est en route.
+        /// </summary>
+        public TaskCompletionSource Retenir(string methode, string chemin)
+        {
+            TaskCompletionSource feuVert = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            retenues[methode + " " + chemin] = feuVert;
+            return feuVert;
         }
 
         public int Nombre(string methode, string chemin) =>
             Requetes.Count(r => r.Methode == methode && r.Chemin == chemin);
 
-        private void Ajouter(string methode, string chemin, Func<HttpResponseMessage> reponse)
+        private void Ajouter(string methode, string chemin, Func<RequeteRecue, HttpResponseMessage> reponse)
         {
             string cle = methode + " " + chemin;
-            if (!reponses.ContainsKey(cle)) reponses[cle] = new Queue<Func<HttpResponseMessage>>();
+            if (!reponses.ContainsKey(cle)) reponses[cle] = new Queue<Func<RequeteRecue, HttpResponseMessage>>();
             reponses[cle].Enqueue(reponse);
         }
 
@@ -72,11 +98,14 @@ namespace APCommun.Tests.Outils
             Requetes.Add(recue);
 
             string cle = recue.Methode + " " + chemin;
+            if (retenues.Remove(cle, out TaskCompletionSource? feuVert))
+                await feuVert.Task;   // le test décide du moment où la réponse arrive
+
             if (!reponses.TryGetValue(cle, out var file) || file.Count == 0)
                 return new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("{}") };
 
-            Func<HttpResponseMessage> fabrique = file.Count > 1 ? file.Dequeue() : file.Peek();
-            return fabrique();
+            Func<RequeteRecue, HttpResponseMessage> fabrique = file.Count > 1 ? file.Dequeue() : file.Peek();
+            return fabrique(recue);
         }
     }
 }

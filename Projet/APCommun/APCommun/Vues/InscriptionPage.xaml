@@ -62,7 +62,9 @@
 
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="6">
                     <Label Text="Déjà un compte ?" TextColor="{DynamicResource TexteSecondaire}" FontSize="13" VerticalOptions="Center" />
-                    <Label Text="Se connecter" TextColor="{DynamicResource Accent}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center">
+                    <Label Text="Se connecter" TextColor="{DynamicResource Accent}" FontSize="13" FontAttributes="Bold" VerticalOptions="Center"
+                           MinimumHeightRequest="44" VerticalTextAlignment="Center"
+                           SemanticProperties.Hint="Revient à l'écran de connexion">
                         <Label.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding RetourCommand}" />
                         </Label.GestureRecognizers>

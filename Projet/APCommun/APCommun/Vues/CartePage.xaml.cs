@@ -36,7 +36,7 @@ public partial class CartePage : ContentPage
     {
         if (e.CurrentSelection.FirstOrDefault() is not Carte carte) return;
 
-        ((CollectionView)sender!).SelectedItem = null;   // pas de surbrillance persistante
+        if (sender is CollectionView liste) liste.SelectedItem = null;   // pas de surbrillance persistante
         await Shell.Current.GoToAsync(nameof(CarteDetailPage),
             new ShellNavigationQueryParameters { { "Carte", carte } });
     }

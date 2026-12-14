@@ -10,14 +10,15 @@ namespace APCommun.VueModels
     /// Garage = portefeuille / collection : cartes possédées, quantités, valeur,
     /// coût d'acquisition, gain / perte et performance globale.
     /// </summary>
-    public partial class GarageViewModel : ObservableObject
+    public partial class GarageViewModel : VueModeleCompte
     {
         #region Attributs
         private readonly ITransactionService transactionService;
         private readonly ITempsReel tempsReel;
 
         // Services fournis par l'injection de dépendances (MauiProgram)
-        public GarageViewModel(ITransactionService transactionService, ITempsReel tempsReel)
+        public GarageViewModel(ITransactionService transactionService, ITempsReel tempsReel, ISession session)
+            : base(session)
         {
             this.transactionService = transactionService;
             this.tempsReel = tempsReel;
@@ -81,6 +82,7 @@ namespace APCommun.VueModels
                 EstVide = liste.Count == 0;
                 CalculerResume(liste);
             }
+            catch (OperationCanceledException) { /* réponse de l'ancien compte (DA-29) : ignorée */ }
             catch (Exception ex)
             {
                 Message = ex is ApiException a ? a.Titre + " — " + a.Message : ex.Message;
@@ -119,6 +121,21 @@ namespace APCommun.VueModels
         #endregion
 
         #region Méthodes
+        /// <summary>DA-29 : déconnexion → plus aucune carte, valeur ni gain du compte précédent.</summary>
+        protected override void ViderDonnees()
+        {
+            Lignes = new ObservableCollection<LigneGarage>();
+            EstVide = false;
+            EstOccupe = false;
+            Message = "";
+            ValeurTotale = "—";
+            CoutTotal = "—";
+            GainTotal = "—";
+            Performance = "";
+            CouleurGain = Color.FromArgb("#8B93B8");
+            Resume = "";
+        }
+
         private void CalculerResume(List<LigneGarage> liste)
         {
             string? devise = liste.FirstOrDefault()?.Carte.Devise;

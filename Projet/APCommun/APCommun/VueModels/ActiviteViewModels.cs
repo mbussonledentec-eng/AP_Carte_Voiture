@@ -8,8 +8,10 @@ namespace APCommun.VueModels
 {
     internal static class MessagesErreur
     {
+        // Annulation ou réponse de l'ancien compte (DA-29) : aucun message à afficher.
         public static string Texte(Exception ex) =>
-            ex is ApiException a && a.Message != a.Titre ? $"{a.Titre} — {a.Message}"
+            ex is OperationCanceledException ? ""
+            : ex is ApiException a && a.Message != a.Titre ? $"{a.Titre} — {a.Message}"
             : ex is ApiException b ? b.Titre : ex.Message;
     }
 

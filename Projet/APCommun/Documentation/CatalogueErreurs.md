@@ -2,7 +2,7 @@
 
 Document de la section 9.3 du cahier des charges (catalogue des erreurs). Il décrit, pour chaque situation d'erreur, ce que reçoit l'application, ce que voit l'utilisateur, l'action de reprise et ce qui peut être journalisé.
 
-Version du projet : 1.2 (version remise) — Exigences concernées : EF003, EF036, UX002, ENF005, ENF008, RM004 à RM006, RM007.
+Version du projet : 1.3 (version commune unique) — Exigences concernées : EF003, EF036, UX002, ENF005, ENF008, RM004 à RM006, RM007.
 
 ## 1. Principe de traitement
 
@@ -70,7 +70,7 @@ Légende — **Journalisation** : ce que le journal technique peut contenir pour
 | Cours périmé à l'achat | Cours non rafraîchi depuis plus de 60 s | « Le cours de cette carte n'est plus à jour. Le prix de l'offre est revérifié avant l'achat. » | L'offre est relue avant l'envoi | Aucune | EF023 |
 | Conflit de propriété | Carte déjà vendue, réservée ou engagée (offre, réservation, ordre, cadeau) | Cadeau (409) : « Cette carte est engagée dans une vente, une réservation ou un ordre. Retirez l'offre ou l'ordre concerné, puis réessayez. » ; autres écrans : « Offre indisponible » | Bouton désactivé en amont ; sinon refus expliqué et état relu | Statut seulement | RM003, EF061, REC13 |
 | Ordre déjà exécuté | 409 sur l'annulation ou la modification d'un ordre non actif | « Cet ordre n'est plus annulable : il vient sans doute d'être exécuté. État actualisé ci-dessous. » | Relecture de la liste des ordres : l'état réel (« Exécuté ») est affiché, aucune fausse annulation | Statut seulement | RM007, EF043, REC10 |
-| Réponse inconnue | Délai dépassé, réseau coupé, 5xx ou statut absent / en attente sur un achat ou un cadeau | « Le serveur ne répond pas. » ou « Vérifiez votre historique avant de recommencer. » | Achat : l'historique est relu ; si l'achat y figure, le reçu est affiché ; sinon la relance réutilise la même clé `Idempotency-Key` (RM006, DA-27). Cadeau : même clé à la relance | Chemin et statut | RM005, RM006, §7.3, REC06 |
+| Réponse inconnue | Délai dépassé, réseau coupé, 5xx ou statut absent / en attente sur un achat ou un cadeau | Achat : « Achat non confirmé » + « Le serveur n'a pas confirmé l'achat, même après une seconde demande… » ; refus reçu après une demande perdue : « L'offre n'est plus disponible. Votre première demande… a peut-être abouti… » | Achat : la même demande est renvoyée une fois automatiquement avec la même clé `Idempotency-Key` ; le reçu affiché est celui renvoyé par le serveur. Toujours sans réponse : la clé est gardée, « Réessayer » renvoie encore la même demande (RM006, DA-27). Cadeau : même clé à la relance | Chemin et statut | RM005, RM006, §7.3, REC06 |
 
 ### 3.4 Erreurs de saisie et de données
 
@@ -101,13 +101,13 @@ Le cahier (§14.2) demande des réponses 400, 401, 403, 404, 409, 422, 429, 5xx,
 | Offre indisponible, prix modifié | `Offre_vendue_entre_temps_pas_d_achat`, `Prix_change_entre_temps_l_utilisateur_doit_reconfirmer` |
 | Conflit de propriété (cadeau), bénéficiaire inconnu | `EF061_REC13_carte_engagee_refus_explique`, `Beneficiaire_inconnu` |
 | Ordre déjà exécuté | `REC10_annuler_un_ordre_deja_execute_pas_de_faux_succes` |
-| Réponse inconnue | `RM006_resultat_inconnu_le_nouvel_essai_garde_la_meme_cle`, `RM006_reponse_inconnue_meme_cle_au_nouvel_essai` |
+| Réponse inconnue | `DA27_reponse_perdue_rejouee_automatiquement_avec_la_meme_cle`, `RM006_reponse_inconnue_meme_cle_au_nouvel_essai` |
 | Réponse invalide | `Reponse_incoherente_du_catalogue_refusee`, `RM005_sans_identifiant_de_transaction_pas_de_recu`, `Message_vide_ne_fait_pas_planter` |
 | Saisie locale invalide | `TryPrix_refuse_un_prix_vide_nul_ou_negatif`, `EF031_prix_invalide_refuse_avant_envoi`, `EF040_seuil_invalide_refuse`, `EF060_carte_et_beneficiaire_obligatoires` |
 
 | Code métier, corrélation, erreurs de validation | `Annexe_A_le_code_metier_choisit_le_message_et_la_reprise`, `Erreurs_de_validation_lues_champ_par_champ`, `ENF008_chaque_requete_porte_un_identifiant_de_correlation` |
 | Lecture rejouée, écriture jamais rejouée | `Lecture_rejouee_apres_une_erreur_passagere`, `POST_jamais_rejoue_automatiquement_sur_503` |
-| Achat au résultat inconnu retrouvé dans l'historique | `Section7_3_achat_retrouve_dans_l_historique`, `Section7_3_resultat_inconnu_mais_achat_retrouve_dans_l_historique` |
+| Achat au résultat inconnu : rejeu avec la même clé, reçu exact, aucune confusion entre deux offres semblables | `DA27_deux_offres_semblables_achetees_coup_sur_coup_ne_sont_jamais_confondues`, `DA27_toujours_sans_reponse_la_cle_est_gardee_pour_le_nouvel_essai` |
 | Hors ligne (catalogue enregistré) | `Section2_1_hors_ligne_le_catalogue_enregistre_est_affiche` |
 
 Limite connue : les codes métier réels du serveur restent à confirmer ; sans code connu, le traitement par statut HTTP s'applique.

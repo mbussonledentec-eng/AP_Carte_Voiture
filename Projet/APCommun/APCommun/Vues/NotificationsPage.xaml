@@ -36,7 +36,7 @@
                 </VerticalStackLayout>
 
                 <VerticalStackLayout IsVisible="{Binding EstVide}" Padding="0,40" Spacing="6" HorizontalOptions="Center">
-                    <Label Text="🔔" FontSize="44" HorizontalOptions="Center" />
+                    <Label AutomationProperties.IsInAccessibleTree="False" Text="🔔" FontSize="44" HorizontalOptions="Center" />
                     <Label Text="Aucune notification" TextColor="{DynamicResource TextePrincipal}" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
                     <Label Text="Les événements de votre compte apparaîtront ici." TextColor="{DynamicResource TexteSecondaire}" FontSize="13" HorizontalOptions="Center" />
                 </VerticalStackLayout>

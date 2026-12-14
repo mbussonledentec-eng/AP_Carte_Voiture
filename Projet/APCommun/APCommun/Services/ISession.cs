@@ -16,6 +16,12 @@ namespace APCommun.Services
         string EtatConnexionTexte { get; }
         string Alerte { get; }
 
+        /// <summary>Numéro de la session, augmenté à chaque <see cref="Vider"/> (DA-29).</summary>
+        int Generation { get; }
+
+        /// <summary>Envoyé à la fin de <see cref="Vider"/> : les écrans effacent les données du compte.</summary>
+        event EventHandler? Videe;
+
         void MettreAJour(Moi moi);
 
         /// <summary>Vrai si le solde n'a pas été relu depuis <paramref name="delai"/>.</summary>

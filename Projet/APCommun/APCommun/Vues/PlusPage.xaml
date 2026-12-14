@@ -25,7 +25,7 @@
                 <Grid ColumnDefinitions="52,*" ColumnSpacing="12">
                     <Border WidthRequest="52" HeightRequest="52" BackgroundColor="{DynamicResource FondSecondaire}" StrokeThickness="0">
                         <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>
-                        <Label Text="👤" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Label AutomationProperties.IsInAccessibleTree="False" Text="👤" FontSize="24" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                     <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
                         <Label Text="{Binding NomAffiche}" TextColor="{DynamicResource TextePrincipal}" FontAttributes="Bold" FontSize="17" />

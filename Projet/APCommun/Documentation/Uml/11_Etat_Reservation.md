@@ -1,6 +1,6 @@
 # Diagramme d'états — Réservation
 
-Version du projet : 1.2 (version remise) — Exigences : RM004, EF033, EF034, REC08. Fichier : `11_Etat_Reservation.drawio`. Chaque transition est notée « événement [garde] / résultat ».
+Version du projet : 1.3 (version commune unique) — Exigences : RM004, EF033, EF034, REC08. Fichier : `11_Etat_Reservation.drawio`. Chaque transition est notée « événement [garde] / résultat ».
 
 | De | Vers | Événement | Garde | Résultat |
 |---|---|---|---|---|

@@ -35,6 +35,14 @@ namespace APCommun.Services
         private CancellationTokenSource? minuteurAlerte;
         #endregion
 
+        #region Événements
+        /// <summary>
+        /// Prévient que la session vient d'être vidée (déconnexion ou session expirée).
+        /// Les ViewModels des onglets, qui restent en mémoire, effacent alors les données du compte.
+        /// </summary>
+        public event EventHandler? Videe;
+        #endregion
+
         #region Constructeurs
         public Session(IHorloge horloge) { this.horloge = horloge; }
         #endregion
@@ -44,6 +52,13 @@ namespace APCommun.Services
         public bool AAlerte => !string.IsNullOrEmpty(Alerte);
 
         public string SoldeAffiche => Solde is decimal s ? Affichage.Prix(s, null) : "—";
+
+        /// <summary>
+        /// Numéro de la session : il augmente à chaque déconnexion. ServiceApi le note avant chaque
+        /// requête ; s'il a changé quand la réponse arrive, la réponse vient de l'ancien compte et
+        /// elle est ignorée (DA-29).
+        /// </summary>
+        public int Generation { get; private set; }
         #endregion
 
         #region Méthodes
@@ -90,12 +105,15 @@ namespace APCommun.Services
 
         public void Vider()
         {
+            Generation++;   // les réponses encore en route pour l'ancien compte seront ignorées
+            minuteurAlerte?.Cancel();
             Solde = null;
             NomAffiche = "";
             Identifiant = "";
             derniereMiseAJour = DateTime.MinValue;
             Alerte = "";
             EtatConnexionTexte = "";
+            Videe?.Invoke(this, EventArgs.Empty);
         }
         #endregion
     }
